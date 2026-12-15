@@ -274,16 +274,16 @@ nav::after,#nav::after{display:none!important;content:none!important;}
 .aparicion.dentro{transform:var(--dentro);animation:respira 2.6s ease-in-out 1.1s infinite;}
 .aparicion.saliendo{transform:var(--fuera);transition:transform .8s cubic-bezier(.6,0,.8,.3);}
 @keyframes respira{50%{filter:brightness(.95) drop-shadow(0 0 18px rgba(0,0,0,.9));margin-top:-3px;margin-bottom:3px}}
-#btn-aparicion{display:flex;align-items:center;gap:8px;font-family:var(--cond);font-size:15px;color:var(--bright);background:#1a1614;border:2px solid var(--blood);padding:7px 12px;margin:8px 0;cursor:pointer;white-space:nowrap;box-shadow:3px 3px 0 #000;}
+#btn-aparicion{display:flex;align-items:center;gap:8px;font-family:var(--cond);font-size:15px;color:var(--bright);background:#1a1614;border:2px solid var(--blood);padding:7px 12px;margin:8px 0;cursor:var(--lo-ptr);white-space:nowrap;box-shadow:3px 3px 0 #000;}
 #btn-aparicion:hover{background:var(--blood);border-color:var(--lamp);}
 @media(max-width:520px){#btn-aparicion{font-size:0;padding:7px 10px;gap:0}#btn-aparicion span{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.aparicion{transition:opacity .3s!important;}.aparicion.dentro{animation:none}}
 .aparicion.espejo{scale:none!important;}
 .aparicion-nombre{position:fixed;z-index:61;pointer-events:none;font-family:var(--cond);font-size:13px;color:var(--bright);background:rgba(10,8,7,.85);border:1px solid var(--blood);padding:3px 8px;animation:aparNombre 5.5s ease both;}
 @keyframes aparNombre{0%,12%{opacity:0}20%,85%{opacity:1}100%{opacity:0}}
-.aparicion{pointer-events:auto!important;cursor:pointer;}
+.aparicion{pointer-events:auto!important;cursor:var(--lo-ptr);}
 .aparicion.saliendo{pointer-events:none!important;}
-#btn-auto{font-family:var(--cond);font-size:13px;color:var(--muted);background:transparent;border:1px solid var(--border);padding:6px 10px;margin:8px 0;cursor:pointer;white-space:nowrap;}
+#btn-auto{font-family:var(--cond);font-size:13px;color:var(--muted);background:transparent;border:1px solid var(--border);padding:6px 10px;margin:8px 0;cursor:var(--lo-ptr);white-space:nowrap;}
 #btn-auto:hover{color:var(--bright);border-color:var(--lamp);}
 #btn-auto.apagado{color:var(--dim);border-style:dashed;}
 /* ═══ EXTRAS ═══ */
