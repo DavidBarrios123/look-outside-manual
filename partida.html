@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Partida online · Look Outside</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0b0a;--panel:#171310;--panel2:#1f1915;--borde:#3d322b;--text:#e6dcc6;--muted:#a89c88;--dim:#5a4c40;--lamp:#f4c95d;--rojo:#d8433a;--verde:#7bc96f;--azul:#7fa6ff;--rosa:#e45fbf;
+ --cond:'Pixelify Sans','Courier New',monospace;--sans:'Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,sans-serif;--ptr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='26' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h4v8h2v-1h3v1h2v1h3v1h2v8h-1v3h-1v3h-12v-3h-2v-2h-2v-2h-2v-2h-1v-4h3v1h2z' fill='%23000'/%3E%3Cpath d='M7 1h2v10h1v-3h2v3h1v-2h2v3h1v-2h2v2h1v6h-1v3h-1v2h-10v-3h-2v-2h-2v-2h-2v-2h-1v-2h2v1h2v1h2z' fill='%23e6dcc6'/%3E%3Cpath d='M7 1h1v9h-1z' fill='%23fff'/%3E%3Cpath d='M9 24h10v1h-10z' fill='%23ac3232'/%3E%3C/svg%3E") 7 1,pointer}
+html{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='26' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-5v1h1v2h1v2h1v2h-2v1h-2v-1h-1v-2h-1v-2h-1v-1h-1v1h-1v1h-1v1h-2z' fill='%23000'/%3E%3Cpath d='M2 3h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-5v1h1v2h1v2h1v2h-2v-2h-1v-2h-1v-2h-2v1h-1v1h-1v1h-1z' fill='%23e6dcc6'/%3E%3Cpath d='M2 3h1v12h-1z' fill='%23fff'/%3E%3C/svg%3E") 1 1,auto}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px}
+body{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:var(--ptr)}
+a{color:var(--lamp)}
+.pix{font-family:var(--cond)}
+.oculto{display:none!important}
+.btn{background:#241e1a;border:2px solid var(--borde);box-shadow:3px 3px 0 #000;padding:7px 12px;font-family:var(--cond);font-size:14px;letter-spacing:.04em;color:var(--text);display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.btn:hover,.btn:focus-visible{border-color:var(--lamp);color:var(--lamp);outline:none}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:#3a1715;border-color:var(--rojo);color:#ffe9e0}
+.btn.pri:hover{background:#4a1d1a;color:#fff}
+.btn.peq{padding:3px 8px;min-height:28px;font-size:12px;box-shadow:2px 2px 0 #000}
+.btn.on{border-color:var(--lamp);color:var(--lamp);background:#2a2315}
+input[type=text],input[type=password],input[type=number],select,textarea{background:#0f0c0a;border:2px solid var(--borde);padding:7px 9px;width:100%;min-height:36px}
+input:focus,select:focus,textarea:focus{border-color:var(--lamp);outline:none}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.caja{background:var(--panel);border:3px solid #000;box-shadow:0 0 0 2px var(--borde),6px 6px 0 #000;padding:16px}
+h1,h2,h3{font-family:var(--cond);font-weight:600;letter-spacing:.03em;margin:0 0 10px}
+h1{font-size:34px;color:var(--lamp)}
+h2{font-size:20px;color:var(--lamp)}
+h3{font-size:15px;color:var(--lamp);text-transform:uppercase;letter-spacing:.12em}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nota{font-size:13px;color:var(--muted);line-height:1.5}
+.chip{display:inline-flex;align-items:center;gap:4px;font-family:var(--cond);font-size:11px;letter-spacing:.06em;padding:2px 6px;border:1px solid var(--borde);background:#0f0c0a}
+/* ---------- inicio ---------- */
+#inicio{height:100%;overflow:auto;padding:28px 16px 60px;background:radial-gradient(ellipse at top,#1d1512,#0c0b0a 70%)}
+#inicio .cont{max-width:1040px;margin:0 auto}
+#inicio .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+#inicio .sub{color:var(--muted);max-width:640px;line-height:1.55;margin:0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:760px){.dos{grid-template-columns:1fr}}
+.pj-opc{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.pj-opc label{display:flex;gap:8px;align-items:flex-start;color:var(--text);margin:0;padding:8px;border:1px solid var(--borde);background:#120f0d;cursor:var(--ptr)}
+.pj-opc input{margin-top:3px}
+.creacion{border:1px dashed var(--borde);padding:10px;margin-top:8px}
+.atr3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.atr3 .a{border:1px solid var(--borde);padding:6px;text-align:center;background:#0f0c0a}
+.atr3 .a b{display:block;font-family:var(--cond);font-size:22px;color:var(--lamp)}
+.avisos{margin-top:22px}
+/* ---------- app ---------- */
+#app{height:100%;display:grid;grid-template-rows:auto 1fr;}
+#barra{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#000;border-bottom:2px solid #5a1f1b;flex-wrap:wrap;min-height:52px}
+#barra .nombre{font-family:var(--cond);font-size:18px;color:var(--lamp);margin-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+#barra .codigo{font-family:var(--cond);font-size:14px;border:2px solid var(--borde);padding:4px 8px;background:#120f0d;letter-spacing:.2em}
+#barra .esp{flex:1}
+.estado-red{width:10px;height:10px;border-radius:50%;background:#555;display:inline-block}
+.estado-red.ok{background:var(--verde)}.estado-red.mal{background:var(--rojo)}
+#cuerpo{display:grid;grid-template-columns:1fr 360px;min-height:0}
+#cuerpo.dj{grid-template-columns:300px 1fr 340px}
+#escenas{position:relative;min-width:0;min-height:0;display:grid;gap:4px;background:#000;padding:4px}
+#escenas[data-n="1"]{grid-template-columns:1fr}
+#escenas[data-n="2"]{grid-template-columns:1fr 1fr}
+#escenas[data-n="4"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.panel{background:var(--panel);border-left:2px solid var(--borde);min-height:0;display:flex;flex-direction:column}
+#izq{border-left:0;border-right:2px solid var(--borde)}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;padding:6px 6px 0;background:#0d0a09;border-bottom:2px solid var(--borde)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:6px 8px;font-family:var(--cond);font-size:13px;color:var(--muted)}
+.tabs button[aria-selected=true]{color:var(--lamp);border-bottom-color:var(--lamp)}
+.tabcont{flex:1;overflow:auto;padding:10px 12px;min-height:0}
+/* panel de escena */
+.vista{position:relative;background:#050404;border:2px solid #241d18;overflow:hidden;min-height:200px;touch-action:none}
+.vista canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vista .cab{position:absolute;left:6px;top:6px;right:6px;z-index:3;display:flex;gap:6px;align-items:center;pointer-events:none}
+.vista .cab>*{pointer-events:auto}
+.vista .cab .tit{font-family:var(--cond);font-size:13px;background:rgba(0,0,0,.8);border:1px solid var(--borde);padding:3px 8px;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vista .cab select{width:auto;min-height:28px;padding:2px 6px;font-size:13px;background:rgba(0,0,0,.85);max-width:55%}
+.vista .herr{position:absolute;right:6px;bottom:6px;z-index:3;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.vista .herr button{width:36px;height:36px;padding:0;justify-content:center;font-size:16px}
+.vista .zoom{position:absolute;left:6px;bottom:6px;z-index:3;display:flex;gap:4px}
+.vista .zoom button{width:32px;height:32px;padding:0;justify-content:center}
+.vista.vacia::after{content:"Sin escena";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-family:var(--cond)}
+/* listas */
+.lista{display:flex;flex-direction:column;gap:6px}
+.it{display:flex;gap:8px;align-items:center;padding:6px;border:1px solid var(--borde);background:#120f0d}
+.it img{width:34px;height:34px;object-fit:contain;image-rendering:pixelated;background:#000;border:1px solid #000}
+.it .t{flex:1;min-width:0}
+.it .t b{display:block;font-family:var(--cond);font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .t small{color:var(--muted);font-size:12px}
+.buscador{margin-bottom:8px}
+.grupo-t{font-family:var(--cond);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px;border-bottom:1px dashed var(--borde);padding-bottom:3px}
+details.zona{border:1px solid var(--borde);background:#120f0d;margin-bottom:4px}
+details.zona summary{padding:6px 8px;cursor:var(--ptr);font-family:var(--cond);font-size:13px}
+details.zona .lista{padding:4px 6px 8px}
+/* ficha */
+.fi-cab{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.fi-cab .ret{width:56px;height:56px;border:2px solid #000;box-shadow:0 0 0 2px var(--borde);background:#000 center/cover;image-rendering:pixelated;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--cond);font-size:24px}
+.fi-cab b{font-family:var(--cond);font-size:18px;display:block}
+.barras{display:grid;grid-template-columns:1fr;gap:6px;margin:8px 0}
+.barra{display:grid;grid-template-columns:76px 1fr auto;gap:6px;align-items:center}
+.barra .l{font-family:var(--cond);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.barra .b{height:14px;background:#000;border:1px solid #000;box-shadow:0 0 0 1px var(--borde);position:relative}
+.barra .b i{position:absolute;inset:0 auto 0 0;background:var(--rojo)}
+.barra.est .b i{background:var(--rosa)}.barra.ene .b i{background:var(--lamp)}
+.barra .v{font-family:var(--cond);font-size:13px;white-space:nowrap;display:flex;gap:3px;align-items:center}
+.barra .v button{width:24px;height:24px;padding:0;justify-content:center;min-height:0}
+.atrs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}
+.atrs div{border:1px solid var(--borde);background:#0f0c0a;text-align:center;padding:4px 2px}
+.atrs b{display:block;font-family:var(--cond);font-size:20px;color:var(--lamp)}
+.atrs small{font-size:11px;color:var(--muted)}
+.ests{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.ests button{font-family:var(--cond);font-size:11px;padding:3px 6px;background:#0f0c0a;border:1px solid var(--borde);color:var(--muted)}
+.ests button.on{color:#fff;border-color:var(--rosa);background:#341629}
+.inv{display:flex;flex-direction:column;gap:3px}
+.inv .s{display:flex;gap:4px;align-items:center}
+.inv .s input{min-height:30px;padding:4px 6px;font-size:13px}
+.inv .s .k{font-family:var(--cond);font-size:10px;color:var(--muted);width:30px;flex:none;text-transform:uppercase}
+/* dados y chat */
+.dado-atr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dado-atr button{padding:10px 4px;flex-direction:column;justify-content:center}
+.dado-atr button b{font-size:22px;color:var(--lamp)}
+.difs{display:flex;gap:4px;flex-wrap:wrap}
+.difs button{flex:1}
+#log,.log{display:flex;flex-direction:column;gap:6px}
+.msg{border-left:3px solid var(--borde);padding:4px 8px;background:#120f0d;font-size:14px;line-height:1.45;word-wrap:break-word}
+.msg .de{font-family:var(--cond);font-size:12px;color:var(--lamp);margin-right:6px}
+.msg .h{font-size:11px;color:var(--dim);float:right}
+.msg.tirada{border-left-color:var(--azul)}
+.msg.priv{border-left-color:var(--rosa);background:#1c1018}
+.msg.sis{border-left-color:var(--dim);color:var(--muted);font-size:13px}
+.msg.exito .res{color:var(--verde)}.msg.fallo .res{color:var(--rojo)}
+.msg .res{font-family:var(--cond);font-size:18px}
+.chatbox{display:flex;gap:6px;padding:8px;border-top:2px solid var(--borde);background:#0d0a09}
+.chatbox select{width:120px;flex:none}
+/* toasts, modal */
+#toasts{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:9000;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast{background:#000;border:2px solid var(--lamp);box-shadow:4px 4px 0 #000;padding:8px 14px;font-family:var(--cond);font-size:14px;max-width:90vw;pointer-events:auto}
+.modal{position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal .caja{width:min(560px,100%);max-height:90vh;overflow:auto;position:relative}
+.modal .cerrar{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;justify-content:center}
+.menu-ctx{position:fixed;z-index:8500;background:#0d0a09;border:2px solid var(--borde);box-shadow:5px 5px 0 #000;min-width:200px;max-width:280px;padding:4px;display:flex;flex-direction:column}
+.menu-ctx button{background:none;border:0;text-align:left;padding:7px 10px;font-size:14px}
+.menu-ctx button:hover,.menu-ctx button:focus-visible{background:#2a2315;color:var(--lamp);outline:none}
+.menu-ctx .sep{border-top:1px solid var(--borde);margin:3px 0}
+.menu-ctx .tit{font-family:var(--cond);font-size:12px;color:var(--muted);padding:4px 10px;text-transform:uppercase;letter-spacing:.1em}
+/* mostrar imagen */
+#mostrar{position:fixed;inset:0;z-index:7000;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+#mostrar img{max-width:92vw;max-height:76vh;image-rendering:pixelated;border:3px solid #000;box-shadow:0 0 0 2px var(--borde)}
+#mostrar p{font-family:var(--cond);font-size:18px;color:var(--lamp);margin:0;text-align:center}
+/* orden de turnos */
+#turnos{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:4;display:flex;gap:4px;background:rgba(0,0,0,.85);border:1px solid var(--borde);padding:4px;max-width:90%;overflow:auto}
+#turnos .t{font-family:var(--cond);font-size:12px;padding:2px 6px;border:1px solid transparent;white-space:nowrap}
+#turnos .t.act{border-color:var(--lamp);color:var(--lamp)}
+/* móvil */
+#movtabs{display:none}
+@media(max-width:900px){
+ #cuerpo,#cuerpo.dj{grid-template-columns:1fr;grid-template-rows:1fr}
+ #cuerpo>.panel{position:fixed;inset:52px 0 56px 0;z-index:50;border:0}
+ #cuerpo>.panel:not(.visible){display:none}
+ #escenas{padding:0}
+ #movtabs{display:flex;position:fixed;left:0;right:0;bottom:0;height:56px;background:#000;border-top:2px solid #5a1f1b;z-index:60}
+ #movtabs button{flex:1;background:none;border:0;font-family:var(--cond);font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ #movtabs button[aria-selected=true]{color:var(--lamp)}
+ #movtabs .ico{font-size:18px}
+ #app{padding-bottom:56px}
+ #barra{flex-wrap:nowrap;gap:5px;padding:6px 6px;height:52px;overflow:hidden}
+ #barra .nombre{max-width:84px;font-size:15px}
+ #barra .codigo{font-size:12px;padding:3px 5px;letter-spacing:.12em}
+ #barra .btn.peq{padding:3px 6px}
+ #barra .ocm{display:none}
+ #escenas[data-n="2"],#escenas[data-n="4"]{grid-template-columns:1fr;grid-template-rows:none;overflow:auto}
+ #escenas[data-n="2"] .vista,#escenas[data-n="4"] .vista{min-height:60vh}
+}
+/* ---------- combate (estilo HUD del juego) ---------- */
+#combate{position:fixed;inset:0;z-index:6000;background:#000;display:flex;flex-direction:column;font-family:var(--cond)}
+#combate .cb-esc{position:relative;flex:1;min-height:0;background:#000 center/cover no-repeat;image-rendering:pixelated;overflow:hidden}
+#combate .cb-esc::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.55));pointer-events:none}
+#combate .cb-msj{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(760px,94%);z-index:3;background:rgba(0,0,0,.88);border:3px solid #fff;box-shadow:0 0 0 3px #000;padding:8px 14px;font-size:16px;line-height:1.4;min-height:48px;max-height:110px;overflow:auto}
+#combate .cb-msj div{margin:1px 0}
+#combate .cb-enes{position:absolute;inset:70px 0 0 0;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:2%;padding:0 3% 18px}
+.cb-ene{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;max-width:30%;min-width:90px;cursor:var(--ptr);transition:filter .1s}
+.cb-ene img{max-width:100%;max-height:min(46vh,380px);image-rendering:pixelated;filter:drop-shadow(0 8px 0 rgba(0,0,0,.45))}
+.cb-ene img.icono{width:min(150px,22vw);max-height:none}
+.cb-ene .nb{margin-top:6px;background:rgba(0,0,0,.85);border:2px solid #fff;padding:2px 8px;font-size:13px;text-align:center;white-space:nowrap}
+.cb-ene .hp{width:120px;height:8px;background:#300;border:1px solid #000;margin-top:3px;position:relative}
+.cb-ene .hp i{position:absolute;inset:0 auto 0 0;background:#e33}
+.cb-ene.muerto{filter:grayscale(1) brightness(.35)}
+.cb-ene.sel img{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px var(--lamp)) brightness(1.15)}
+.cb-ene.golpe{animation:cbGolpe .35s steps(3)}
+@keyframes cbGolpe{0%{transform:translateX(-8px)}50%{transform:translateX(8px)}100%{transform:none}}
+.cb-dano{position:absolute;top:30%;left:50%;transform:translateX(-50%);font-size:34px;color:#fff;text-shadow:3px 3px 0 #000,-2px -2px 0 #000;animation:cbNum 1s forwards;pointer-events:none;z-index:4}
+@keyframes cbNum{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-30px)}}
+#combate .cb-bajo{display:grid;grid-template-columns:230px 1fr;gap:6px;padding:6px;background:#000;border-top:3px solid #fff}
+.cb-menu{background:#000;border:3px solid #fff;box-shadow:inset 0 0 0 2px #000;padding:6px;display:flex;flex-direction:column;gap:2px;min-height:150px}
+.cb-menu .tt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;padding:2px 6px}
+.cb-menu button{background:none;border:0;text-align:left;font-family:var(--cond);font-size:17px;padding:5px 10px 5px 22px;position:relative;color:#fff}
+.cb-menu button:hover:not(:disabled),.cb-menu button:focus-visible{outline:none;color:var(--lamp)}
+.cb-menu button:hover:not(:disabled)::before,.cb-menu button:focus-visible::before{content:"▶";position:absolute;left:4px;font-size:12px;top:9px}
+.cb-menu button:disabled{color:#555}
+.cb-party{display:flex;gap:6px;overflow:auto;padding-top:10px;align-items:flex-start}
+.cb-pj{flex:1;min-width:150px;max-width:230px;background:#000;border:3px solid #fff;padding:8px 6px 6px;display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto auto auto;align-content:start;gap:3px 8px;align-items:center;position:relative;cursor:var(--ptr)}
+.cb-pj.act{border-color:var(--lamp);box-shadow:0 0 0 2px var(--lamp)}
+.cb-pj.hecho{opacity:.6}
+.cb-pj.caido{filter:grayscale(1);opacity:.5}
+.cb-pj .cara{width:52px;height:52px;background:#222 center/cover;image-rendering:pixelated;grid-row:span 3;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid #000}
+.cb-pj .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-pj .pos{position:absolute;top:-11px;right:6px;z-index:1;background:#000;border:2px solid #fff;font-size:10px;padding:0 5px;letter-spacing:.08em}
+.cb-pj .br{display:grid;grid-template-columns:24px 1fr 38px;gap:4px;align-items:center;font-size:11px}
+.cb-pj .br .b{height:7px;background:#222;position:relative}
+.cb-pj .br .b i{position:absolute;inset:0 auto 0 0}
+.cb-pj .est{grid-column:1/-1;font-size:10px;color:var(--rosa);min-height:12px}
+.cb-sup{position:absolute;right:10px;top:12px;z-index:4;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.cb-ronda{position:absolute;left:10px;top:12px;z-index:4;background:#000;border:2px solid #fff;padding:4px 10px;font-size:14px}
+@media(max-width:760px){
+ #combate .cb-bajo{grid-template-columns:1fr}
+ .cb-menu{min-height:0;flex-direction:row;flex-wrap:wrap}
+ .cb-menu button{font-size:15px;padding:6px 10px}
+ .cb-menu button::before{display:none}
+ .cb-pj{min-width:130px}
+ #combate .cb-msj{font-size:14px;max-height:80px}
+ .cb-sup{top:auto;bottom:8px}
+ .cb-ronda{display:none}
+ #combate .cb-msj{top:8px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- ================= INICIO ================= -->
+<section id="inicio">
+ <div class="cont">
+  <div class="top">
+   <div>
+    <h1>Partida online</h1>
+    <p class="sub">El DJ crea la sala y comparte el código. Hasta 8 jugadores se unen desde su navegador, sin instalar nada ni crear cuentas. La partida vive en el navegador del DJ: si el DJ cierra la pestaña, la partida se pausa hasta que vuelva.</p>
+   </div>
+   <a class="btn" href="index.html">← Volver al manual</a>
+  </div>
+  <div class="dos">
+   <div class="caja">
+    <h2>Soy el DJ</h2>
+    <label for="dj-partida">Nombre de la partida</label>
+    <input type="text" id="dj-partida" maxlength="40" placeholder="Los días del edificio">
+    <label for="dj-nombre">Tu nombre</label>
+    <input type="text" id="dj-nombre" maxlength="24" placeholder="DJ">
+    <label for="dj-pass">Contraseña de la sala (opcional)</label>
+    <input type="password" id="dj-pass" maxlength="30" autocomplete="new-password">
+    <div class="fila" style="margin-top:14px">
+     <button class="btn pri" id="b-crear">Crear sala</button>
+     <button class="btn" id="b-cargar-arch">Cargar partida de un archivo</button>
+     <input type="file" id="f-cargar" accept=".json,application/json" class="oculto">
+    </div>
+    <div id="dj-guardadas" class="avisos"></div>
+   </div>
+   <div class="caja">
+    <h2>Soy jugador</h2>
+    <label for="j-codigo">Código de la sala</label>
+    <input type="text" id="j-codigo" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:.3em;font-family:var(--cond);font-size:20px">
+    <label for="j-nombre">Tu nombre</label>
+    <input type="text" id="j-nombre" maxlength="24" placeholder="Cómo te llamas">
+    <label for="j-pass">Contraseña (si la sala tiene)</label>
+    <input type="password" id="j-pass" maxlength="30" autocomplete="off">
+    <label>Personaje</label>
+    <div class="pj-opc" id="pj-opc"></div>
+    <div class="creacion oculto" id="creacion">
+     <label for="c-nombre">Nombre del personaje</label><input type="text" id="c-nombre" maxlength="30">
+     <label for="c-clase">Clase</label><select id="c-clase"></select>
+     <p class="nota" id="c-clase-d"></p>
+     <label>Atributos: cada uno empieza en 1 y repartes 5 puntos más</label>
+     <div class="atr3" id="c-atr"></div>
+     <label for="c-arma">Arma inicial</label><select id="c-arma"></select>
+    </div>
+    <label class="fila" style="color:var(--text);margin-top:12px"><input type="checkbox" id="j-espectador" style="width:auto;min-height:0"> Entrar solo a mirar (espectador, no ocupa plaza)</label>
+    <div class="fila" style="margin-top:14px"><button class="btn pri" id="b-unirse">Unirse</button></div>
+   </div>
+  </div>
+  <div class="caja avisos">
+   <h3>Antes de empezar</h3>
+   <p class="nota">La conexión es directa entre navegadores (WebRTC). Funciona en casi todas las redes; si alguien no consigue entrar desde una red muy cerrada (algunas redes de empresa o universidad), que pruebe con los datos del móvil. El DJ juega mejor desde un ordenador; los jugadores pueden usar el móvil. Los cambios en tu personaje se guardan también en tu <a href="ficha.html">ficha del manual</a> de este navegador.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ================= APP ================= -->
+<section id="app" class="oculto">
+ <header id="barra">
+  <span class="estado-red" id="red" title="Conexión"></span>
+  <span class="nombre" id="b-nombre">Partida</span>
+  <button class="codigo pix" id="b-codigo" title="Copiar enlace para invitar">-----</button>
+  <span class="chip" id="b-dia">Día 1/15</span>
+  <span class="chip ocm" id="b-jug">0/8</span>
+  <span class="esp"></span>
+  <button class="btn peq" id="b-sonido" title="Música">♪ <span class="ocm">Sonido</span></button>
+  <button class="btn peq oculto" id="b-guardar" title="Guardar partida en un archivo">Guardar</button>
+  <button class="btn peq" id="b-salir" aria-label="Salir">⏻<span class="ocm"> Salir</span></button>
+ </header>
+ <div id="cuerpo">
+  <aside class="panel oculto" id="izq"></aside>
+  <main id="escenas" data-n="1"></main>
+  <aside class="panel" id="der"></aside>
+ </div>
+ <nav id="movtabs"></nav>
+</section>
+
+<div id="toasts" aria-live="polite"></div>
+<div id="mostrar" class="oculto" role="dialog" aria-modal="true"><img alt=""><p></p><button class="btn" id="mostrar-x">Cerrar</button></div>
+<div id="combate" class="oculto" role="dialog" aria-modal="true" aria-label="Combate"></div>
+<audio id="musica" loop preload="none"></audio>
+<script src="vendor/peerjs.min.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   Partida online · Look Outside (manual de rol de fans)
+   Conexión directa entre navegadores con PeerJS (WebRTC). El navegador del
+   DJ guarda el estado de la partida y se lo reparte a los jugadores.
+   ===================================================================== */
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rnd = n => 1 + Math.floor(Math.random() * n);
+const uid = (n = 8) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ahora = () => Date.now();
+const hora = t => new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+const PARAMS = new URLSearchParams(location.search);
+const KEY_FICHA = 'lookoutside_ficha_v1', KEY_FICHA_P = 'lookoutside_ficha_partida', KEY_JUG = 'lo_partida_jug', KEY_DJ = 'lo_partida_dj';
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch (e) { return false } } };
+const ATR = ['Fuerza', 'Destreza', 'Control'];
+const CELDA = 48;
+const COLORES = ['#e0533d', '#4fa3e0', '#7bc96f', '#e0b23d', '#b46fe0', '#3dd0c0', '#e07ab4', '#c8c8c8'];
+const ESTADOS = [['sang', 'Sangrando', 'S', '#d8433a', 1], ['ard', 'Ardiendo', 'A', '#ff8a2a', 1], ['env', 'Envenenado', 'E', '#7bc96f', 1],
+  ['atur', 'Aturdido', 'At', '#f4c95d'], ['corr', 'Corroído', 'C', '#a0ff2a'], ['panico', 'Pánico', 'P', '#e45fbf'], ['caido', 'Caído', 'X', '#888'],
+  ['furia', 'Furia', 'F', '#ff3030'], ['cegado', 'Cegado', 'Ce', '#bbb'], ['ralent', 'Ralentizado', 'R', '#88ccff'], ['sueno', 'Sueño', 'Z', '#7fa6ff'], ['encanto', 'Encanto', 'En', '#ff9bd2']];
+const ESTADO_DE = { 'Sangrando': 'sang', 'Sangrado': 'sang', 'Ardiendo': 'ard', 'Envenenado': 'env', 'Aturdido': 'atur', 'Congelado': 'atur', 'Paralizado': 'atur', 'Inmovilizado': 'atur', 'Dormido': 'sueno',
+  'Corroído': 'corr', 'Pánico': 'panico', 'Confusión': 'panico', 'Caído': 'caido', 'Furia': 'furia', 'Cegado': 'cegado', 'Ralentizado': 'ralent', 'Sueño': 'sueno', 'Encanto': 'encanto' };
+
+let D = null;                 // datos del juego (partida/datos.json)
+async function cargaDatos() {
+  const r = await fetch('partida/datos.json', { cache: 'force-cache' });
+  if (!r.ok) throw new Error('No se pudieron cargar los datos (' + r.status + ')');
+  D = await r.json();
+  D.eneN = {}; D.enemigos.forEach(e => D.eneN[e.i] = e);
+  D.armaN = {}; D.armas.forEach(a => D.armaN[a.n] = a);
+}
+
+/* ---------- dados ---------- */
+function parseDado(s) {
+  s = String(s || '').toLowerCase().replace(/\s/g, '').replace(/[−–]/g, '-');
+  let m = s.match(/^(\d*)d(\d+)([+-]\d+)?$/);
+  if (m) return { n: +(m[1] || 1), c: +m[2], k: m[3] ? +m[3] : 0 };
+  m = s.match(/^[+-]?\d+$/); if (m) return { n: 0, c: 0, k: +s };
+  return null;
+}
+function tiraDado(s) {
+  const d = parseDado(s); if (!d) return null;
+  const r = []; for (let i = 0; i < Math.min(d.n, 50); i++) r.push(rnd(d.c));
+  return { expr: s, r, k: d.k, total: r.reduce((a, b) => a + b, 0) + d.k, max: d.n * d.c + d.k };
+}
+
+/* ---------- ficha (mismo formato que ficha.html) ---------- */
+const eqd = () => ({ n: '', k: 'armadura', ci: -1, a: 0, e: '' });
+const slotd = () => ({ n: '', k: '', ci: -1, d: '', tipo: '', alc: '', e: '', frag: false, ones: 0, rota: false, big: false, nt: '' });
+const fichaVacia = () => ({ name: '', player: '', age: '', job: '', home: '', gen: '', look: 'no', cls: '', clsName: '', portrait: '',
+  pts: [0, 0, 0], day: 1, pg: null, stress: 0, energy: 5, pos: 'Frente',
+  st: { sang: 0, ard: 0, env: 0, atur: false, corr: false, panico: false, caido: false },
+  abil: {}, habNotes: '', equip: { cuerpo: eqd(), cabeza: eqd(), pies: eqd(), acc: eqd() }, natArm: 0,
+  inv: Array.from({ length: 12 }, () => slotd()), small: '',
+  colA: [0, 0, 0].map(() => ({ n: '', c: '', b: '' })), colB: Array.from({ length: 6 }, () => ({ n: '', c: '', b: '', f: '' })),
+  comps: [{ n: '', pg: 4, foto: '' }, { n: '', pg: 4, foto: '' }], compMode: 'dos', ses: 0, bio: {}, bosses: 0,
+  ofr: [0, 0, 0, 0].map(() => ({ n: '', ok: false })), neigh: [{ n: '', p: '', nt: '', v: false }], diario: '' });
+function mezcla(d, s) {
+  if (Array.isArray(d)) return Array.isArray(s) && s.length ? s.map((x, i) => d[i] !== undefined && typeof d[i] === 'object' && x && typeof x === 'object' ? mezcla(d[i], x) : x) : d;
+  if (d && typeof d === 'object') { const o = { ...d }; if (s && typeof s === 'object') for (const k in s) o[k] = (k in d) ? mezcla(d[k], s[k]) : s[k]; return o }
+  return s === undefined || s === null ? d : s;
+}
+const normFicha = f => mezcla(fichaVacia(), f || {});
+const claseDe = f => D.clases.find(c => c.n === f.cls);
+function atributos(f) {
+  const c = claseDe(f);
+  return [0, 1, 2].map(i => 1 + (+f.pts[i] || 0) + (c ? c.mod[i] : 0) + ((i === 2 && f.look === 'no') ? 1 : 0));
+}
+const nColB = f => f.colB.filter(x => x.n && x.n.trim()).length;
+const nColA = f => f.colA.filter(x => x.n && x.n.trim()).length;
+function eqPG(f) { let t = 0; ['cuerpo', 'cabeza', 'pies', 'acc'].forEach(k => { const e = f.equip[k]; if (!e || !e.n) return; const m = String(e.e || '').match(/([+−-])\s*(\d+)\s*PG máxim/); if (m) t += (m[1] === '+' ? 1 : -1) * (+m[2]) }); return t }
+const pgMax = f => Math.max(1, 12 + 2 * atributos(f)[0] + 2 * nColB(f) + eqPG(f));
+function armadura(f) { const c = claseDe(f), e = f.equip; let a = (c ? c.arm : 0) + ['cuerpo', 'cabeza', 'pies'].reduce((s, k) => s + Math.max(0, +e[k].a || 0), 0) + (+f.natArm || 0) - (f.st.corr ? 1 : 0); return clamp(a, 0, 3) }
+const pgDe = f => f.pg === null || f.pg === undefined ? pgMax(f) : f.pg;
+const energiaMax = 5;
+function armasDe(f) {
+  const L = [{ n: 'Manos vacías', d: '1d4', tipo: 'Contundente', alc: 'CaC', slot: -1 }];
+  f.inv.forEach((s, i) => { if (s.n && s.n.trim() && (s.k === 'arma' || parseDado(s.d))) L.push({ n: s.n, d: s.d || '1d4', tipo: s.tipo || 'Contundente', alc: s.alc || 'CaC', slot: i, rota: s.rota }) });
+  return L;
+}
+const alcance = a => /dist|lanz|dispar/i.test(a.alc || '') ? (/(cac|cuerpo)/i.test(a.alc || '') ? 'ambos' : 'dist') : /ext|largo/i.test(a.alc || '') ? 'ext' : 'cac';
+function resumenFicha(f) { const a = atributos(f); return { n: f.name || 'Sin nombre', cls: f.cls || '—', pg: pgDe(f), pgMax: pgMax(f), est: f.stress || 0, ctrl: a[2], en: f.energy ?? 5, ar: armadura(f), atr: a } }
+
+/* =================== RED (PeerJS) =================== */
+const PREFIJO = 'lookoutside-manual-';
+function opcionesPeer() {
+  const o = { debug: 1, config: { iceServers: [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] } };
+  // para pruebas locales: ?ph=localhost&pp=9000
+  if (PARAMS.get('ph')) { o.host = PARAMS.get('ph'); o.port = +(PARAMS.get('pp') || 9000); o.path = PARAMS.get('pt') || '/'; o.secure = location.protocol === 'https:' && PARAMS.get('ps') !== '0'; if (PARAMS.get('ps') === '0') o.secure = false; o.config = { iceServers: [] } }
+  return o;
+}
+const Red = {
+  peer: null, rol: null, conns: new Map(), dj: null, abierta: false, reintentos: 0,
+  pon(ok) { const r = $('#red'); if (r) { r.className = 'estado-red ' + (ok ? 'ok' : 'mal'); r.title = ok ? 'Conectado' : 'Sin conexión' } },
+  // ---- DJ ----
+  host(codigo, alListo) {
+    this.rol = 'dj';
+    const p = this.peer = new Peer(PREFIJO + codigo, opcionesPeer());
+    p.on('open', () => { this.abierta = true; this.reintentos = 0; this.pon(true); alListo && alListo(); alListo = null });
+    p.on('connection', c => this.acepta(c));
+    p.on('disconnected', () => { this.pon(false); setTimeout(() => { try { p.reconnect() } catch (e) { } }, 1500) });
+    p.on('error', e => {
+      if (e.type === 'unavailable-id') {
+        if (this.reintentos++ < 6) { aviso('El código aún está ocupado por la sesión anterior. Reintentando…'); p.destroy(); setTimeout(() => this.host(codigo, alListo), 3000) }
+        else aviso('Ese código de sala está en uso. Crea una sala nueva.', 8000);
+        return;
+      }
+      if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') { this.pon(false); aviso('Problema con el servidor de conexión. Reintentando…') }
+      console.warn('peer', e.type, e);
+    });
+  },
+  acepta(c) {
+    c.on('data', m => { try { DJ.recibe(c, m) } catch (e) { console.error(e) } });
+    c.on('close', () => DJ.desconecta(c));
+    c.on('error', () => DJ.desconecta(c));
+  },
+  envia(c, m) { try { if (c && c.open) c.send(m) } catch (e) { console.warn('envía', e) } },
+  // ---- jugador ----
+  une(codigo, hola, alAbrir, alError) {
+    this.rol = 'jug';
+    const p = this.peer = new Peer(opcionesPeer());
+    let hecho = false;
+    const t = setTimeout(() => { if (!hecho) { alError && alError('No se encuentra la sala ' + codigo + '. Comprueba el código y que el DJ tenga la partida abierta.') } }, 15000);
+    p.on('open', () => {
+      const c = this.dj = p.connect(PREFIJO + codigo, { reliable: true, metadata: { v: 1 } });
+      c.on('open', () => { hecho = true; clearTimeout(t); this.pon(true); this.envia(c, { t: 'hola', ...hola }); alAbrir && alAbrir() });
+      c.on('data', m => { try { Cli.recibe(m) } catch (e) { console.error(e) } });
+      c.on('close', () => { this.pon(false); Cli.perdida() });
+      c.on('error', () => { this.pon(false) });
+    });
+    p.on('error', e => {
+      if (e.type === 'peer-unavailable') { hecho = true; clearTimeout(t); alError && alError('No hay ninguna sala con el código ' + codigo + ' abierta ahora mismo.') }
+      else if (!hecho) { console.warn(e) }
+    });
+    p.on('disconnected', () => { try { p.reconnect() } catch (e) { } });
+  },
+  aDJ(m) { this.envia(this.dj, m) },
+  cierra() { try { this.peer && this.peer.destroy() } catch (e) { } this.peer = null; this.conns.clear(); this.dj = null }
+};
+
+/* =================== ESCENAS =================== */
+const _escCache = {};
+function escInfo(id) {
+  if (!id) return null;
+  if (_escCache[id]) return _escCache[id];
+  let r = null;
+  if (id[0] === 's') {
+    const s = D.salas[id.slice(1)]; if (!s) return null;
+    let g = s.g, b = s.b;
+    if (!g || !b) { g = Array.from({ length: 14 }, () => '.'.repeat(18)); b = [0, 0, 18, 14] }
+    const cols = g[0].length, rows = g.length, fx = Math.floor(b[0]), fy = Math.floor(b[1]);
+    r = { id, tipo: 'sala', n: s.n, z: s.z, img: s.img, g, cols, rows, ix: b[0] - fx, iy: b[1] - fy, iw: b[2] - b[0], ih: b[3] - b[1], notas: s.notas || [], ref: s };
+    r.puertas = (s.p || []).map(p => ({ ...p, dest: destino(p.a) }));
+  } else if (id[0] === 'f') {
+    const p = D.pisos.find(x => x.id === id.slice(1)); if (!p || !p.img) return null;
+    const cols = p.cols, rows = p.rows;
+    r = { id, tipo: 'piso', n: p.n + ' · pasillo', img: p.img, g: null, cols, rows, ix: 0, iy: 0, iw: cols, ih: rows, notas: [], ref: p };
+    r.puertas = (p.p || []).map(q => ({ ...q, dest: destino(q.a) }));
+  }
+  if (r) r.puertas.forEach((p, i) => { p.i = i; p.gx = r.ix + p.x / 100 * r.iw; p.gy = r.iy + p.y / 100 * r.ih; p.cx = clamp(Math.floor(p.gx), 0, r.cols - 1); p.cy = clamp(Math.floor(p.gy), 0, r.rows - 1) });
+  return _escCache[id] = r;
+}
+function destino(a) { if (D.salas[a]) return 's' + a; if (D.suelo && D.suelo[a]) return 'f' + D.suelo[a]; return null }
+const muro = (e, x, y) => !e.g ? (x < 0 || y < 0 || x >= e.cols || y >= e.rows) : (y < 0 || y >= e.rows || x < 0 || x >= e.cols || e.g[y][x] === '#');
+const libre = (e, x, y) => !e.g ? (x >= 0 && y >= 0 && x < e.cols && y < e.rows) : (y >= 0 && y < e.rows && x >= 0 && x < e.cols && e.g[y][x] === '.');
+function celdaLibreCerca(e, x, y, ocupadas) {
+  const oc = ocupadas || new Set();
+  for (let r = 0; r < Math.max(e.cols, e.rows); r++)
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const cx = x + dx, cy = y + dy;
+      if (libre(e, cx, cy) && !oc.has(cx + ',' + cy)) return [cx, cy];
+    }
+  return [clamp(x, 0, e.cols - 1), clamp(y, 0, e.rows - 1)];
+}
+function nombreEsc(id) { const e = escInfo(id); if (!e) return id; if (e.tipo === 'sala') { const z = D.zonas[e.z]; return (z ? z.n + ' · ' : '') + e.n } return e.n }
+/* visión: celdas visibles desde varias fuentes, con paredes */
+function vision(e, fuentes, radio) {
+  const vis = new Float32Array(e.cols * e.rows); // 0 = no se ve; >0 = luz
+  for (const [sx, sy] of fuentes) {
+    const R = radio, x0 = sx + .5, y0 = sy + .5;
+    for (let y = Math.max(0, Math.floor(sy - R)); y <= Math.min(e.rows - 1, Math.ceil(sy + R)); y++)
+      for (let x = Math.max(0, Math.floor(sx - R)); x <= Math.min(e.cols - 1, Math.ceil(sx + R)); x++) {
+        const d = Math.hypot(x - sx, y - sy); if (d > R + .3) continue;
+        const x1 = x + .5, y1 = y + .5, n = Math.ceil(d * 3) + 1; let ok = true;
+        for (let k = 1; k < n; k++) { const cx = Math.floor(x0 + (x1 - x0) * k / n), cy = Math.floor(y0 + (y1 - y0) * k / n); if ((cx !== x || cy !== y) && (cx !== sx || cy !== sy) && muro(e, cx, cy)) { ok = false; break } }
+        if (ok) { const l = 1 - Math.pow(Math.min(1, d / (R + .5)), 2) * .75; const i = y * e.cols + x; if (l > vis[i]) vis[i] = l }
+      }
+  }
+  return vis;
+}
+
+/* =================== ESTADO =================== */
+function estadoNuevo(nombre, djNombre, pass) {
+  return { v: 1, codigo: codigoNuevo(), nombre: nombre || 'Partida sin nombre', dj: djNombre || 'DJ', pass: pass || '', creada: ahora(),
+    opc: { niebla: 'luz', radio: 6, mover: 'libre', paredes: true, inicio: 's3', vision: 'grupo' },
+    jugadores: {}, tokens: {}, puertas: {}, trazos: {}, explorado: {}, log: [], vetados: [],
+    campana: { dia: 1, inventario: [], vecinos: [], botin: [], notas: '' }, musica: { pista: -1, t: 0 }, mostrar: null, turnos: { lista: [], i: 0 }, combate: null, imgs: {} };
+}
+function codigoNuevo() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 5; i++) s += A[rnd(A.length) - 1]; return s }
+
+let E = null;              // estado (el DJ tiene el completo; el jugador, su versión filtrada)
+let YO = { rol: null, pid: null, nombre: '' };
+const esDJ = () => YO.rol === 'dj';
+const miJug = () => E && YO.pid ? E.jugadores[YO.pid] : null;
+const tokensDe = esc => Object.values(E.tokens).filter(t => t.esc === esc);
+const tokenJug = pid => Object.values(E.tokens).find(t => t.tipo === 'jug' && t.pid === pid);
+
+/* ---------- imágenes grandes (retratos, imágenes subidas): se mandan una vez ---------- */
+function imgRef(dataUrl) {
+  if (!dataUrl || !dataUrl.startsWith('data:')) return dataUrl || '';
+  let h = 0; for (let i = 0; i < dataUrl.length; i += Math.max(1, dataUrl.length >> 12)) h = (h * 31 + dataUrl.charCodeAt(i)) | 0;
+  const k = 'img:' + (h >>> 0).toString(36) + dataUrl.length.toString(36);
+  E.imgs[k] = dataUrl; return k;
+}
+const imgSrc = k => !k ? '' : k.startsWith('img:') ? (E && E.imgs[k]) || '' : k;
+
+/* =================== DJ =================== */
+const DJ = {
+  pendiente: null, guardarT: null,
+  inicia(estado) {
+    E = estado; YO = { rol: 'dj', pid: 'dj', nombre: E.dj };
+    Object.values(E.jugadores).forEach(j => j.on = false);
+    E.combate && (E.combate.minDJ = false);
+    Red.host(E.codigo, () => { UI.arranca(); this.sis('Sala abierta. Código: ' + E.codigo) });
+  },
+  // ---- mensajes de los jugadores
+  recibe(c, m) {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'hola') return this.hola(c, m);
+    const pid = c.pid; if (!pid || !E.jugadores[pid]) return;
+    if (m.t === 'acc') this.aplica(m.a, pid);
+    else if (m.t === 'mov') this.aplica({ tipo: 'mov', ...m }, pid);
+  },
+  hola(c, m) {
+    const pid = String(m.pid || '').slice(0, 20) || uid();
+    if (E.vetados.includes(pid)) { Red.envia(c, { t: 'fuera', motivo: 'El DJ te ha expulsado de esta sala.' }); setTimeout(() => c.close(), 400); return }
+    if (E.pass && m.pass !== E.pass) { Red.envia(c, { t: 'fuera', motivo: 'Contraseña incorrecta.' }); setTimeout(() => c.close(), 400); return }
+    let j = E.jugadores[pid];
+    const rol = m.rol === 'esp' ? 'esp' : 'jug';
+    if (!j) {
+      const n = Object.values(E.jugadores).filter(x => x.rol === 'jug').length;
+      if (rol === 'jug' && n >= 8) { Red.envia(c, { t: 'fuera', motivo: 'La sala está llena (8 jugadores). Puedes entrar como espectador.' }); setTimeout(() => c.close(), 400); return }
+      const usados = Object.values(E.jugadores).map(x => x.color);
+      j = E.jugadores[pid] = { pid, nombre: String(m.nombre || 'Jugador').slice(0, 24), rol, color: COLORES.find(x => !usados.includes(x)) || COLORES[0], ficha: null, guardaLocal: !!m.guardaLocal, desde: ahora() };
+      if (rol === 'jug') { j.ficha = normFicha(m.ficha); j.ficha.portrait = imgRef(j.ficha.portrait); if (j.ficha.pg === null) j.ficha.pg = pgMax(j.ficha); this.ponTokenJug(j) }
+      this.sis(j.nombre + (rol === 'esp' ? ' mira la partida.' : ' se ha unido' + (j.ficha.name ? ' con ' + j.ficha.name : '') + '.'));
+    } else {
+      j.nombre = String(m.nombre || j.nombre).slice(0, 24);
+      if (rol === 'jug' && m.ficha && m.recargarFicha) { j.ficha = normFicha(m.ficha); j.ficha.portrait = imgRef(j.ficha.portrait) }
+      this.sis(j.nombre + ' ha vuelto.');
+    }
+    const prev = [...Red.conns.entries()].find(([k, v]) => v.pid === pid);
+    if (prev && prev[0] !== c) { try { prev[0].close() } catch (e) { } Red.conns.delete(prev[0]) }
+    c.pid = pid; c.vistos = new Set(); Red.conns.set(c, { pid }); j.on = true;
+    Red.envia(c, { t: 'bienvenida', pid, codigo: E.codigo });
+    this.cambio(true);
+  },
+  desconecta(c) {
+    if (!Red.conns.has(c)) return; Red.conns.delete(c);
+    const j = E.jugadores[c.pid]; if (j && ![...Red.conns.values()].some(v => v.pid === c.pid)) { j.on = false; this.sis(j.nombre + ' se ha desconectado.'); this.cambio() }
+  },
+  ponTokenJug(j) {
+    const esc = E.opc.inicio && escInfo(E.opc.inicio) ? E.opc.inicio : 's3', e = escInfo(esc);
+    const oc = new Set(tokensDe(esc).map(t => t.x + ',' + t.y));
+    const [x, y] = celdaLibreCerca(e, Math.floor(e.cols / 2), Math.floor(e.rows / 2), oc);
+    const id = 't' + uid(6);
+    E.tokens[id] = { id, tipo: 'jug', pid: j.pid, esc, x, y, n: j.ficha.name || j.nombre, color: j.color, est: {}, tam: 1 };
+    this.explora(esc);
+  },
+  sis(txt, priv) { this.log({ tipo: 'sis', txt, priv }) },
+  log(m) { m.id = uid(5); m.t = ahora(); E.log.push(m); if (E.log.length > 300) E.log.splice(0, E.log.length - 300); this.cambio() },
+  // ---- cambios: guardar y repartir
+  cambio(ya) {
+    if (ya) { clearTimeout(this.pendiente); this.pendiente = null; this.reparte() }
+    else if (!this.pendiente) this.pendiente = setTimeout(() => { this.pendiente = null; this.reparte() }, 90);
+    UI.pinta();
+    clearTimeout(this.guardarT); this.guardarT = setTimeout(() => this.guardaLocal(), 1500);
+  },
+  guardaLocal() {
+    const copia = { ...E, imgs: E.imgs }; const ok = ls.set(KEY_DJ, { guardada: ahora(), estado: copia });
+    if (!ok) { const sin = { ...E, imgs: {} }; ls.set(KEY_DJ, { guardada: ahora(), estado: sin }) }
+  },
+  para(pid) {
+    const j = E.jugadores[pid];
+    const tok = {}; for (const [k, t] of Object.entries(E.tokens)) if (!t.oculto || (t.tipo === 'jug' && t.pid === pid)) tok[k] = t;
+    const jug = {}; for (const [k, x] of Object.entries(E.jugadores)) jug[k] = x;
+    const log = E.log.filter(m => !m.priv || m.priv.includes(pid) || m.de === pid);
+    const cmb = E.combate && (E.combate.jug.some(x => x.pid === pid) || (j && j.rol === 'esp')) ? E.combate : (E.combate ? { activo: true, ronda: E.combate.ronda, solo: true } : null);
+    return { v: E.v, codigo: E.codigo, nombre: E.nombre, dj: E.dj, opc: E.opc, jugadores: jug, tokens: tok, puertas: E.puertas, trazos: E.trazos, explorado: E.explorado,
+      log, campana: { ...E.campana, notas: '' }, musica: E.musica, mostrar: E.mostrar, turnos: E.turnos, combate: cmb };
+  },
+  reparte() {
+    for (const [c, info] of Red.conns) {
+      if (!c.open) continue;
+      const st = this.para(info.pid), nuevas = {};
+      for (const k in E.imgs) if (!c.vistos.has(k)) { nuevas[k] = E.imgs[k]; c.vistos.add(k) }
+      Red.envia(c, { t: 'estado', e: st, imgs: nuevas });
+    }
+  },
+  aTodos(m, menos) { for (const [c, info] of Red.conns) if (c.open && info.pid !== menos) Red.envia(c, m) },
+  aJug(pid, m) { for (const [c, info] of Red.conns) if (c.open && info.pid === pid) Red.envia(c, m) },
+  explora(esc) {
+    const e = escInfo(esc); if (!e) return;
+    const f = tokensDe(esc).filter(t => t.tipo === 'jug').map(t => [t.x, t.y]); if (!f.length) return;
+    const v = vision(e, f, E.opc.radio);
+    let s = E.explorado[esc] || '0'.repeat(e.cols * e.rows); const a = s.split('');
+    let cambio = false; for (let i = 0; i < v.length; i++) if (v[i] > 0 && a[i] !== '1') { a[i] = '1'; cambio = true }
+    if (cambio) E.explorado[esc] = a.join('');
+  },
+  // ---- acciones (todo pasa por aquí: DJ y jugadores)
+  aplica(a, quien) {
+    if (!a || typeof a !== 'object') return;
+    const dj = quien === 'dj', j = E.jugadores[quien];
+    const propio = t => t && (dj || (t.tipo === 'jug' && t.pid === quien) || (t.dueno === quien));
+    const F = ACC[a.tipo]; if (!F) return;
+    if (!dj && !F.jug) return;
+    try { F.f(a, { quien, dj, j, propio }) } catch (e) { console.error('acción', a.tipo, e) }
+  }
+};
+// acciones: jug=true si un jugador puede pedirla
+const ACC = {
+  mov: { jug: 1, f(a, c) {
+    const t = E.tokens[a.tid]; if (!c.propio(t)) return; const e = escInfo(t.esc);
+    let x = clamp(Math.round(a.x), 0, e.cols - 1), y = clamp(Math.round(a.y), 0, e.rows - 1);
+    if (!c.dj && E.opc.paredes && muro(e, x, y)) { DJ.aJug(c.quien, { t: 'aviso', txt: 'Ahí hay una pared.' }); DJ.cambio(true); return }
+    if (!c.dj && E.opc.mover === 'aprobar') { DJ.pideAprobar(c.quien, t, x, y); return }
+    t.x = x; t.y = y; if (t.tipo === 'jug') DJ.explora(t.esc);
+    DJ.aTodos({ t: 'mov', tid: t.id, x, y }, null); DJ.cambio();
+  } },
+  puerta: { jug: 1, f(a, c) {
+    const t = E.tokens[a.tid]; if (!c.propio(t)) return; const e = escInfo(t.esc); const p = e && e.puertas[a.i]; if (!p || !p.dest) return;
+    const est = E.puertas[t.esc + ':' + a.i];
+    if (!c.dj && est === 'bloqueada') { DJ.aJug(c.quien, { t: 'aviso', txt: 'Esa puerta está bloqueada.' }); return }
+    if (!c.dj && est === 'cerrada') { DJ.aJug(c.quien, { t: 'aviso', txt: 'La puerta está cerrada. Pide al DJ que la abra o fuérzala.' }); DJ.sis((t.n) + ' intenta abrir la puerta hacia ' + p.n + ', pero está cerrada.', ['dj']); return }
+    DJ.mueveAEscena(t, p.dest, t.esc);
+    DJ.log({ tipo: 'sis', txt: t.n + ' pasa a ' + nombreEsc(p.dest) + '.' });
+  } },
+  chat: { jug: 1, f(a, c) {
+    const txt = String(a.txt || '').slice(0, 600).trim(); if (!txt) return;
+    const para = a.para && a.para !== 'todos' ? [a.para] : null;
+    DJ.log({ tipo: 'chat', de: c.quien, deN: c.dj ? E.dj + ' (DJ)' : (c.j ? (c.j.ficha && c.j.ficha.name ? c.j.ficha.name + ' · ' : '') + c.j.nombre : '?'), txt, priv: para ? [...para, c.quien] : null, color: c.j ? c.j.color : '#f4c95d' });
+  } },
+  tirada: { jug: 1, f(a, c) {
+    const pid = c.dj && a.pid ? a.pid : c.quien; const j = E.jugadores[pid];
+    const i = clamp(+a.atr || 0, 0, 2); let base = j && j.ficha ? atributos(j.ficha)[i] : 0; if (c.dj && !j) base = +a.base || 0;
+    let dif = +a.dif || 12; const v = !!a.vent, d = !!a.desv || (j && j.ficha && j.ficha.st.panico) || (i === 0 && j && j.ficha && j.ficha.st.env > 0);
+    if (v && !d) dif = 8; else if (d && !v) dif = 16;
+    const r = rnd(20), tot = r + base, ok = r === 20 || (r !== 1 && tot >= dif);
+    const quien = c.dj && !j ? E.dj + ' (DJ)' : (j.ficha && j.ficha.name) || j.nombre;
+    DJ.log({ tipo: 'tirada', de: pid, deN: quien, atr: ATR[i], r, base, tot, dif, ok, crit: r === 20, pifia: r === 1, motivo: String(a.motivo || '').slice(0, 80), priv: a.secreta ? ['dj', pid] : null, color: j ? j.color : '#f4c95d' });
+    if (a.respuesta) { E.peticiones = (E.peticiones || []).filter(x => !(x.id === a.respuesta && x.pid === pid)) }
+  } },
+  dado: { jug: 1, f(a, c) {
+    const r = tiraDado(a.expr); if (!r) return; const j = c.j;
+    DJ.log({ tipo: 'dado', de: c.quien, deN: c.dj ? E.dj + ' (DJ)' : (j.ficha && j.ficha.name) || j.nombre, expr: r.expr, r: r.r, k: r.k, tot: r.total, priv: a.secreta ? ['dj', c.quien] : null, color: j ? j.color : '#f4c95d' });
+  } },
+  ping: { jug: 1, f(a, c) { DJ.aTodos({ t: 'ping', esc: a.esc, x: +a.x, y: +a.y, color: c.j ? c.j.color : '#f4c95d' }); UI.ping(a.esc, +a.x, +a.y, c.j ? c.j.color : '#f4c95d') } },
+  trazo: { jug: 1, f(a, c) {
+    if (!Array.isArray(a.pts) || a.pts.length < 2) return; const L = E.trazos[a.esc] = E.trazos[a.esc] || [];
+    L.push({ id: uid(5), de: c.quien, c: String(a.c || '#f4c95d').slice(0, 9), w: clamp(+a.w || 3, 1, 12), pts: a.pts.slice(0, 600).map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]) });
+    if (L.length > 200) L.shift(); DJ.cambio();
+  } },
+  borrarTrazos: { jug: 1, f(a, c) { const L = E.trazos[a.esc]; if (!L) return; E.trazos[a.esc] = c.dj && !a.propios ? [] : L.filter(t => t.de !== c.quien); DJ.cambio() } },
+  ficha: { jug: 1, f(a, c) {
+    const pid = c.dj ? a.pid : c.quien; const j = E.jugadores[pid]; if (!j || j.rol !== 'jug') return;
+    const viejo = j.ficha; const f = normFicha(a.ficha); f.portrait = imgRef(f.portrait);
+    if (!c.dj && E.combate && E.combate.jug.some(x => x.pid === pid)) { f.pg = viejo.pg; f.stress = viejo.stress } // en combate lo lleva el combate
+    j.ficha = f; f.pg = clamp(pgDe(f), 0, pgMax(f));
+    const t = tokenJug(pid); if (t) t.n = f.name || j.nombre;
+    DJ.revisaColapso(pid); DJ.cambio();
+  } },
+  cambia: { jug: 1, f(a, c) { // cambios rápidos de PG, Estrés, Energía, estados
+    const pid = c.dj ? a.pid : c.quien; const j = E.jugadores[pid]; if (!j || !j.ficha) return; const f = j.ficha;
+    if (a.campo === 'pg') f.pg = clamp(pgDe(f) + (+a.d || 0), 0, pgMax(f));
+    else if (a.campo === 'stress') { f.stress = Math.max(0, (+f.stress || 0) + (+a.d || 0)); DJ.revisaColapso(pid) }
+    else if (a.campo === 'energy') f.energy = clamp((+f.energy || 0) + (+a.d || 0), 0, 9);
+    else if (a.campo === 'st') { const k = a.k; if (k in { sang: 1, ard: 1, env: 1 }) f.st[k] = clamp((+f.st[k] || 0) + (+a.d || 0), 0, 3); else f.st[k] = !f.st[k] }
+    else if (a.campo === 'pos') f.pos = f.pos === 'Fondo' ? 'Frente' : 'Fondo';
+    DJ.cambio();
+  } },
+  mirar: { jug: 1, f(a, c) {
+    const pid = c.dj ? a.pid : c.quien; const j = E.jugadores[pid]; if (!j || !j.ficha || j.ficha.look === 'si') return;
+    j.ficha.look = 'si'; DJ.log({ tipo: 'evento', txt: ((j.ficha.name || j.nombre) + ' ha mirado fuera.'), clase: 'mirado' });
+    DJ.aTodos({ t: 'efecto', k: 'mirado', pid }); UI.efecto('mirado', pid); DJ.cambio();
+  } },
+  colapso: { jug: 1, f(a, c) { const pid = c.dj ? a.pid : c.quien; DJ.tiraColapso(pid) } },
+  coger: { jug: 1, f(a, c) {
+    const b = E.campana.botin, it = b[a.i]; if (it === undefined || !c.j || !c.j.ficha) return;
+    const f = c.j.ficha, slot = f.inv.findIndex(s => !s.n || !s.n.trim());
+    if (slot < 0) { DJ.aJug(c.quien, { t: 'aviso', txt: 'No te cabe nada más en el inventario.' }); return }
+    const arma = D.armaN[it] || D.armas.find(w => w.full === it || w.n === String(it).split(' / ')[0]);
+    f.inv[slot] = { ...slotd(), n: it, k: arma ? 'arma' : 'objeto', d: arma ? arma.dice : '', tipo: arma ? arma.dt : '', alc: arma ? (arma.melee ? (arma.ext ? 'Extendido' : 'CaC') : 'Distancia') : '' };
+    b.splice(a.i, 1); DJ.log({ tipo: 'sis', txt: (f.name || c.j.nombre) + ' coge ' + it + '.' });
+  } },
+  inventarioComun: { jug: 1, f(a, c) {
+    const L = E.campana.inventario;
+    if (a.op === 'mas' && a.txt) L.push(String(a.txt).slice(0, 60)); else if (a.op === 'menos') L.splice(a.i, 1);
+    DJ.cambio();
+  } },
+  cmb: { jug: 1, f(a, c) { Combate.accion(a, c) } },
+  // ----- solo DJ
+  ponEne: { f(a) {
+    const en = D.eneN[a.eid]; if (!en) return; const e = escInfo(a.esc); if (!e) return;
+    const oc = new Set(tokensDe(a.esc).map(t => t.x + ',' + t.y));
+    const [x, y] = a.x !== undefined ? [clamp(a.x, 0, e.cols - 1), clamp(a.y, 0, e.rows - 1)] : celdaLibreCerca(e, Math.floor(e.cols / 2), Math.floor(e.rows / 2), oc);
+    const id = 't' + uid(6);
+    E.tokens[id] = { id, tipo: 'ene', eid: en.i, esc: a.esc, x, y, n: en.n, pg: en.pg, pgMax: en.pg, est: {}, tam: a.tam || 1, modo: a.modo || 'icono', oculto: !!a.oculto };
+    DJ.cambio();
+  } },
+  ponTok: { f(a) {
+    const e = escInfo(a.esc); if (!e) return; const id = 't' + uid(6);
+    E.tokens[id] = { id, tipo: a.ttipo || 'npc', esc: a.esc, x: a.x ?? Math.floor(e.cols / 2), y: a.y ?? Math.floor(e.rows / 2), n: String(a.n || 'Vecino').slice(0, 30), img: imgRef(a.img || ''), color: a.color || '#c8c8c8', est: {}, tam: a.tam || 1, oculto: !!a.oculto };
+    DJ.cambio();
+  } },
+  borraTok: { f(a) { (a.tids || [a.tid]).forEach(id => { const t = E.tokens[id]; if (t && t.tipo !== 'jug') delete E.tokens[id] }); DJ.cambio() } },
+  tokProp: { f(a) { const t = E.tokens[a.tid]; if (!t) return; const p = a.p || {};
+    ['n', 'pg', 'pgMax', 'tam', 'modo', 'oculto', 'color', 'muerto'].forEach(k => { if (k in p) t[k] = p[k] });
+    if (p.est) { t.est = t.est || {}; for (const k in p.est) { if (p.est[k]) t.est[k] = p.est[k]; else delete t.est[k] } }
+    if (t.tipo === 'jug' && p.est) { const f = E.jugadores[t.pid] && E.jugadores[t.pid].ficha; if (f) for (const k in p.est) if (k in f.st) f.st[k] = typeof f.st[k] === 'number' ? (+p.est[k] || 0) : !!p.est[k] }
+    DJ.cambio() } },
+  moverA: { f(a) { (a.tids || [a.tid]).forEach(id => { const t = E.tokens[id]; if (t) DJ.mueveAEscena(t, a.esc, null, a.x, a.y) }); DJ.cambio() } },
+  puertaEstado: { f(a) { const k = a.esc + ':' + a.i; if (!a.estado || a.estado === 'abierta') delete E.puertas[k]; else E.puertas[k] = a.estado; DJ.cambio() } },
+  opc: { f(a) { Object.assign(E.opc, a.opc || {}); Object.keys(E.tokens).forEach(k => { const t = E.tokens[k]; if (t.tipo === 'jug') DJ.explora(t.esc) }); DJ.cambio() } },
+  revelar: { f(a) { const e = escInfo(a.esc); if (!e) return; if (a.todo) E.explorado[a.esc] = '1'.repeat(e.cols * e.rows); else { delete E.explorado[a.esc]; DJ.explora(a.esc) } DJ.cambio() } },
+  dia: { f(a) { E.campana.dia = clamp(+a.dia || 1, 1, 99); Object.values(E.jugadores).forEach(j => { if (j.ficha) j.ficha.day = E.campana.dia }); DJ.log({ tipo: 'evento', txt: 'Empieza el día ' + E.campana.dia + '.' }) } },
+  campana: { f(a) { const C = E.campana;
+    if (a.op === 'botin+' && a.txt) C.botin.push(String(a.txt).slice(0, 60));
+    else if (a.op === 'botin-') C.botin.splice(a.i, 1);
+    else if (a.op === 'vecino+' && a.n) C.vecinos.push({ n: String(a.n).slice(0, 40), nt: String(a.nt || '').slice(0, 120) });
+    else if (a.op === 'vecino-') C.vecinos.splice(a.i, 1);
+    else if (a.op === 'notas') C.notas = String(a.txt || '').slice(0, 20000);
+    DJ.cambio() } },
+  musica: { f(a) { E.musica = { pista: +a.pista, t: ahora() }; DJ.cambio(); UI.musica() } },
+  mostrar: { f(a) { E.mostrar = a.img ? { id: uid(5), img: imgRef(a.img), txt: String(a.txt || '').slice(0, 140) } : null; DJ.cambio(true) } },
+  expulsar: { f(a) { const j = E.jugadores[a.pid]; if (!j) return; E.vetados.push(a.pid); DJ.aJug(a.pid, { t: 'fuera', motivo: 'El DJ te ha expulsado de la partida.' });
+    setTimeout(() => { for (const [cn, i] of Red.conns) if (i.pid === a.pid) cn.close() }, 300);
+    Object.keys(E.tokens).forEach(k => { if (E.tokens[k].pid === a.pid) delete E.tokens[k] }); delete E.jugadores[a.pid]; DJ.sis(j.nombre + ' ha sido expulsado.') } },
+  turnos: { f(a) { const T = E.turnos;
+    if (a.op === 'poner') { T.lista = a.lista.filter(id => E.tokens[id]); T.i = 0 } else if (a.op === 'sig') T.i = T.lista.length ? (T.i + 1) % T.lista.length : 0; else if (a.op === 'quitar') { T.lista = []; T.i = 0 }
+    DJ.cambio() } },
+  pedirTirada: { f(a) { const id = uid(5); (a.pids || []).forEach(pid => DJ.aJug(pid, { t: 'pideTirada', id, atr: +a.atr, dif: +a.dif || 12, motivo: String(a.motivo || '').slice(0, 80), secreta: !!a.secreta })); DJ.sis('El DJ pide una tirada de ' + ATR[+a.atr] + ' (' + (+a.dif || 12) + ')' + (a.motivo ? ': ' + a.motivo : '') + '.') } },
+  combateIni: { f(a) { Combate.inicia(a) } },
+  combateFin: { f(a) { Combate.termina(a) } }
+};
+DJ.pideAprobar = function (pid, t, x, y) {
+  const j = E.jugadores[pid];
+  UI.pregunta((j ? j.nombre : '?') + ' quiere mover a ' + t.n + '.', [['Aceptar', () => { t.x = x; t.y = y; if (t.tipo === 'jug') DJ.explora(t.esc); DJ.aTodos({ t: 'mov', tid: t.id, x, y }); DJ.cambio() }], ['Rechazar', () => { DJ.aJug(pid, { t: 'aviso', txt: 'El DJ no ha aceptado el movimiento.' }); DJ.cambio(true) }]]);
+};
+DJ.mueveAEscena = function (t, dest, desde, x, y) {
+  const e = escInfo(dest); if (!e) return;
+  let cx = x, cy = y;
+  if (cx === undefined) {
+    const vuelta = desde ? e.puertas.find(p => p.dest === desde) : null;
+    const oc = new Set(tokensDe(dest).map(q => q.x + ',' + q.y));
+    [cx, cy] = celdaLibreCerca(e, vuelta ? vuelta.cx : Math.floor(e.cols / 2), vuelta ? vuelta.cy : Math.floor(e.rows / 2), oc);
+  }
+  t.esc = dest; t.x = cx; t.y = cy;
+  if (t.tipo === 'jug') DJ.explora(dest);
+  DJ.cambio(true);
+};
+DJ.revisaColapso = function (pid) {
+  const j = E.jugadores[pid]; if (!j || !j.ficha) return; const f = j.ficha, ctrl = atributos(f)[2];
+  if ((+f.stress || 0) >= ctrl && ctrl > 0) DJ.tiraColapso(pid);
+};
+DJ.tiraColapso = function (pid) {
+  const j = E.jugadores[pid]; if (!j || !j.ficha) return; const f = j.ficha;
+  const tabla = (f.look === 'si' || nColA(f) >= 3) ? 'B' : 'A';
+  const T = D.colapsos[tabla] || []; if (!T.length) return;
+  const cat = T[rnd(T.length) - 1], ent = cat.e[rnd(cat.e.length) - 1];
+  const L = tabla === 'A' ? f.colA : f.colB; let k = L.findIndex(x => !x.n || !x.n.trim());
+  if (k < 0) { L.push(tabla === 'A' ? { n: '', c: '', b: '' } : { n: '', c: '', b: '', f: '' }); k = L.length - 1 }
+  L[k] = tabla === 'A' ? { n: ent.n, c: ent.c, b: ent.b } : { n: ent.n, c: ent.c, b: ent.b, f: ent.f || '' };
+  f.stress = 0; f.pg = clamp(pgDe(f), 0, pgMax(f));
+  DJ.log({ tipo: 'evento', clase: 'colapso', txt: (f.name || j.nombre) + ' sufre un Colapso (tabla ' + tabla + ', ' + cat.t + '): ' + ent.n + '. Consecuencia: ' + ent.c + ' Beneficio: ' + ent.b });
+  DJ.aTodos({ t: 'efecto', k: 'colapso', pid }); UI.efecto('colapso', pid);
+};
+
+/* =================== JUGADOR =================== */
+const Cli = {
+  hola: null, perdidaT: null,
+  pide(a) { if (esDJ()) DJ.aplica(a, 'dj'); else Red.aDJ({ t: 'acc', a }) },
+  recibe(m) {
+    if (m.t === 'bienvenida') { YO.pid = m.pid; ls.set(KEY_JUG, { codigo: m.codigo, pid: m.pid, nombre: YO.nombre, rol: YO.rol2, guardaLocal: this.hola.guardaLocal }) }
+    else if (m.t === 'estado') {
+      const primera = !E; const imgs = (E && E.imgs) || {};
+      E = m.e; E.imgs = Object.assign(imgs, m.imgs || {});
+      if (primera) UI.arranca();
+      this.guardaFicha(); UI.pinta(); UI.musica();
+    }
+    else if (m.t === 'mov') { const t = E && E.tokens[m.tid]; if (t) { t.x = m.x; t.y = m.y; UI.pintaEscenas() } }
+    else if (m.t === 'ping') UI.ping(m.esc, m.x, m.y, m.color);
+    else if (m.t === 'aviso') aviso(m.txt);
+    else if (m.t === 'efecto') UI.efecto(m.k, m.pid);
+    else if (m.t === 'pideTirada') UI.pideTirada(m);
+    else if (m.t === 'fuera') { ls.set(KEY_JUG, null); UI.fuera(m.motivo) }
+  },
+  guardaFicha() {
+    const j = miJug(); if (!j || !j.ficha || !this.hola) return;
+    const f = { ...j.ficha, portrait: imgSrc(j.ficha.portrait) };
+    if (this.hola.guardaLocal) ls.set(KEY_FICHA, f); else ls.set(KEY_FICHA_P, f);
+  },
+  perdida() {
+    aviso('Se ha perdido la conexión con el DJ. Reintentando…', 6000);
+    clearTimeout(this.perdidaT);
+    this.perdidaT = setTimeout(() => { if (!Red.dj || !Red.dj.open) { const c = ls.get(KEY_JUG); if (c && c.codigo) { Red.cierra(); Red.une(c.codigo, { ...this.hola, pid: YO.pid }, () => aviso('Conectado de nuevo.'), () => this.perdida()) } } }, 4000);
+  }
+};
+
+/* =================== VISTA DE ESCENA (canvas) =================== */
+const IMG = {};
+function imagen(src, alCargar) {
+  if (!src) return null; let im = IMG[src];
+  if (!im) { im = IMG[src] = new Image(); im.decoding = 'async'; im.onload = () => { UI.pintaEscenas() }; im.src = src }
+  return im;
+}
+const PINGS = [];
+class Vista {
+  constructor(el, idx) {
+    this.el = el; this.idx = idx; this.esc = null; this.zoom = 1; this.px = 0; this.py = 0; this.ajustada = false;
+    this.herr = 'mano'; this.sel = new Set(); this.arr = null; this.punteros = new Map(); this.trazo = null; this.colorLapiz = '#f4c95d';
+    el.classList.add('vista');
+    el.innerHTML = `<canvas></canvas><div class="cab"></div><div class="zoom"><button class="btn" data-z="1" aria-label="Acercar">+</button><button class="btn" data-z="-1" aria-label="Alejar">−</button><button class="btn" data-z="0" aria-label="Encuadrar">⤢</button></div>
+     <div class="herr"><button class="btn on" data-h="mano" title="Mover y seleccionar" aria-label="Mover">✋</button><button class="btn" data-h="ping" title="Señalar un punto" aria-label="Señalar">◎</button><button class="btn" data-h="lapiz" title="Dibujar" aria-label="Dibujar">✎</button><button class="btn" data-h="borrar" title="Borrar mis dibujos" aria-label="Borrar dibujos">⌫</button></div>`;
+    this.cv = $('canvas', el); this.cx = this.cv.getContext('2d');
+    $$('[data-z]', el).forEach(b => b.onclick = () => { const z = +b.dataset.z; if (!z) this.encuadra(); else this.zoomEn(this.cv.clientWidth / 2, this.cv.clientHeight / 2, z > 0 ? 1.25 : .8) });
+    $$('[data-h]', el).forEach(b => b.onclick = () => {
+      if (b.dataset.h === 'borrar') { if (this.esc) Cli.pide({ tipo: 'borrarTrazos', esc: this.esc, propios: !esDJ() || !confirm('¿Borrar todos los dibujos de esta escena? (Cancelar = solo los tuyos)') ? true : false }); return }
+      this.herr = b.dataset.h; $$('[data-h]', el).forEach(x => x.classList.toggle('on', x === b)); this.cv.style.cursor = this.herr === 'mano' ? '' : 'crosshair' });
+    this.eventos();
+    new ResizeObserver(() => this.pinta()).observe(el);
+  }
+  pon(esc) { if (esc !== this.esc) { this.esc = esc; this.ajustada = false; this.sel.clear() } this.el.classList.toggle('vacia', !esc); this.cabecera(); this.pinta() }
+  cabecera() {
+    const c = $('.cab', this.el);
+    if (esDJ()) {
+      const activas = [...new Set(Object.values(E.tokens).map(t => t.esc))];
+      if (this.esc && !activas.includes(this.esc)) activas.unshift(this.esc);
+      c.innerHTML = `<select aria-label="Escena de este panel">${!this.esc ? '<option value="">— Elige escena —</option>' : ''}${activas.map(id => `<option value="${id}" ${id === this.esc ? 'selected' : ''}>${esc(nombreEsc(id))}${Object.values(E.tokens).some(t => t.esc === id && t.tipo === 'jug') ? ' ●' : ''}</option>`).join('')}</select>`;
+      $('select', c).onchange = ev => { this.pon(ev.target.value); UI.djVistas[this.idx] = ev.target.value };
+    } else c.innerHTML = this.esc ? `<span class="tit">${esc(nombreEsc(this.esc))}</span>` : '';
+  }
+  // ---- coordenadas
+  tam() { const r = this.cv.getBoundingClientRect(); return [r.width, r.height] }
+  encuadra() {
+    const e = escInfo(this.esc); if (!e) return; const [w, h] = this.tam(); if (!w || !h) return;
+    this.zoom = Math.min(w / (e.cols * CELDA), h / (e.rows * CELDA)) * .96;
+    this.px = (w - e.cols * CELDA * this.zoom) / 2; this.py = (h - e.rows * CELDA * this.zoom) / 2; this.ajustada = true;
+    const mio = !esDJ() && tokensDe(this.esc).find(t => t.tipo === 'jug' && t.pid === YO.pid), minZ = (w < 600 ? 34 : 26) / CELDA;
+    if (mio && this.zoom < minZ) { this.zoom = minZ; this.px = w / 2 - (mio.x + .5) * CELDA * this.zoom; this.py = h / 2 - (mio.y + .5) * CELDA * this.zoom }
+    this.pinta();
+  }
+  aMundo(sx, sy) { return [(sx - this.px) / this.zoom / CELDA, (sy - this.py) / this.zoom / CELDA] }
+  zoomEn(sx, sy, f) { const z = clamp(this.zoom * f, .15, 6); this.px = sx - (sx - this.px) * (z / this.zoom); this.py = sy - (sy - this.py) * (z / this.zoom); this.zoom = z; this.pinta() }
+  // ---- qué ve este usuario
+  visibilidad(e) {
+    if (E.opc.niebla === 'todo') return null;
+    let fuentes;
+    if (esDJ()) { if (!UI.djNiebla) return null; fuentes = tokensDe(e.id).filter(t => t.tipo === 'jug') }
+    else if (E.opc.vision === 'propia') fuentes = tokensDe(e.id).filter(t => t.tipo === 'jug' && t.pid === YO.pid);
+    else fuentes = tokensDe(e.id).filter(t => t.tipo === 'jug');
+    return vision(e, fuentes.map(t => [t.x, t.y]), E.opc.radio);
+  }
+  pinta() {
+    const cv = this.cv, [w, h] = this.tam(), dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr) }
+    const x = this.cx; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); x.imageSmoothingEnabled = false;
+    const e = escInfo(this.esc); if (!e || !E) return;
+    if (!this.ajustada && w > 0) { this.ajustada = true; this.encuadra(); return }
+    x.save(); x.translate(this.px, this.py); x.scale(this.zoom, this.zoom);
+    const W = e.cols * CELDA, H = e.rows * CELDA;
+    x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+    const im = imagen(e.img); if (im && im.complete && im.naturalWidth) x.drawImage(im, e.ix * CELDA, e.iy * CELDA, e.iw * CELDA, e.ih * CELDA);
+    if (UI.rejilla) { x.strokeStyle = 'rgba(255,255,255,.07)'; x.lineWidth = 1 / this.zoom; x.beginPath(); for (let i = 0; i <= e.cols; i++) { x.moveTo(i * CELDA, 0); x.lineTo(i * CELDA, H) } for (let j = 0; j <= e.rows; j++) { x.moveTo(0, j * CELDA); x.lineTo(W, j * CELDA) } x.stroke() }
+    const vis = this.visibilidad(e), expl = E.explorado[e.id];
+    const seVe = (cx, cy) => !vis || vis[cy * e.cols + cx] > 0;
+    // dibujos
+    (E.trazos[e.id] || []).concat(this.trazo ? [this.trazo] : []).forEach(t => { x.strokeStyle = t.c; x.lineWidth = t.w * 2; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); t.pts.forEach((p, i) => { const X = p[0] * CELDA, Y = p[1] * CELDA; i ? x.lineTo(X, Y) : x.moveTo(X, Y) }); x.stroke() });
+    // puertas
+    e.puertas.forEach(p => {
+      if (!esDJ() && vis && !seVe(p.cx, p.cy) && !(expl && expl[p.cy * e.cols + p.cx] === '1')) return;
+      const st = E.puertas[e.id + ':' + p.i], X = p.gx * CELDA, Y = p.gy * CELDA;
+      x.fillStyle = st === 'bloqueada' ? 'rgba(216,67,58,.85)' : st === 'cerrada' ? 'rgba(244,201,93,.85)' : 'rgba(127,166,255,.75)';
+      x.strokeStyle = '#000'; x.lineWidth = 2; const r = CELDA * .28;
+      x.beginPath(); x.moveTo(X, Y - r); x.lineTo(X + r, Y); x.lineTo(X, Y + r); x.lineTo(X - r, Y); x.closePath(); x.fill(); x.stroke();
+    });
+    // tokens
+    const toks = tokensDe(e.id).sort((a, b) => (a.tipo === 'jug') - (b.tipo === 'jug') || a.y - b.y);
+    for (const t of toks) {
+      if (!esDJ() && t.tipo !== 'jug' && (t.oculto || !seVe(t.x, t.y))) continue;
+      this.pintaToken(x, t, e);
+    }
+    // niebla
+    if (vis) {
+      const f = document.createElement('canvas'); f.width = e.cols; f.height = e.rows; const fx = f.getContext('2d'), d = fx.createImageData(e.cols, e.rows);
+      const djA = esDJ() ? .55 : 1;
+      for (let i = 0; i < vis.length; i++) { const v = vis[i]; let a; if (v > 0) a = (1 - v) * .55; else a = expl && expl[i] === '1' ? .72 : 1; d.data[i * 4 + 3] = Math.round(a * 255 * djA) }
+      fx.putImageData(d, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(f, 0, 0, W, H); x.imageSmoothingEnabled = false;
+    }
+    // pings
+    const ya = ahora();
+    for (let i = PINGS.length - 1; i >= 0; i--) {
+      const p = PINGS[i]; if (ya - p.t > 2200) { PINGS.splice(i, 1); continue } if (p.esc !== e.id) continue;
+      const k = (ya - p.t) / 2200; x.strokeStyle = p.color; x.globalAlpha = 1 - k; x.lineWidth = 4;
+      for (const s of [0, .33]) { const r = CELDA * (.3 + ((k + s) % 1) * 1.6); x.beginPath(); x.arc(p.x * CELDA, p.y * CELDA, r, 0, Math.PI * 2); x.stroke() }
+      x.globalAlpha = 1;
+    }
+    x.restore();
+    if (PINGS.some(p => p.esc === e.id)) requestAnimationFrame(() => this.pinta());
+  }
+  pintaToken(x, t, e) {
+    const s = (t.tam || 1) * CELDA, X = t.x * CELDA, Y = t.y * CELDA, arr = this.arr && this.arr.t === t;
+    const dx = arr ? this.arr.wx * CELDA - s / 2 : X, dy = arr ? this.arr.wy * CELDA - s / 2 : Y;
+    let src = '', borde = '#888';
+    if (t.tipo === 'jug') { const j = E.jugadores[t.pid]; src = j && j.ficha ? imgSrc(j.ficha.portrait) : ''; borde = t.color || (j && j.color) || '#fff' }
+    else if (t.tipo === 'ene') { const en = D.eneN[t.eid]; src = en ? (t.modo === 'cuerpo' && en.full ? en.full : en.ic || en.full) : ''; borde = '#d8433a' }
+    else { src = imgSrc(t.img); borde = t.color || '#c8c8c8' }
+    x.globalAlpha = t.oculto ? .45 : 1;
+    const cuerpo = t.tipo === 'ene' && t.modo === 'cuerpo';
+    if (!cuerpo) { x.fillStyle = '#000'; x.fillRect(dx + 2, dy + 2, s - 4, s - 4) }
+    const im = imagen(src);
+    if (im && im.complete && im.naturalWidth) {
+      if (cuerpo) { const k = Math.min(s * 1.6 / im.naturalWidth, s * 2 / im.naturalHeight); const iw = im.naturalWidth * k, ih = im.naturalHeight * k; x.drawImage(im, dx + s / 2 - iw / 2, dy + s - ih, iw, ih) }
+      else { const k = Math.min((s - 6) / im.naturalWidth, (s - 6) / im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k; x.drawImage(im, dx + s / 2 - iw / 2, dy + s / 2 - ih / 2, iw, ih) }
+    } else if (!cuerpo) { x.fillStyle = borde; x.font = `bold ${s * .5}px Pixelify Sans, monospace`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((t.n || '?')[0].toUpperCase(), dx + s / 2, dy + s / 2 + 2) }
+    if (!cuerpo) { x.strokeStyle = borde; x.lineWidth = 3; x.strokeRect(dx + 2, dy + 2, s - 4, s - 4) }
+    if (this.sel.has(t.id)) { x.strokeStyle = '#f4c95d'; x.lineWidth = 3; x.setLineDash([6, 4]); x.strokeRect(dx - 2, dy - 2, s + 4, s + 4); x.setLineDash([]) }
+    if (t.muerto) { x.strokeStyle = '#d8433a'; x.lineWidth = 4; x.beginPath(); x.moveTo(dx + 6, dy + 6); x.lineTo(dx + s - 6, dy + s - 6); x.moveTo(dx + s - 6, dy + 6); x.lineTo(dx + 6, dy + s - 6); x.stroke() }
+    // estados
+    const est = t.tipo === 'jug' ? estadosFicha(t.pid) : Object.keys(t.est || {}).filter(k => t.est[k]);
+    est.slice(0, 5).forEach((k, i) => { const d = ESTADOS.find(q => q[0] === k); if (!d) return; x.fillStyle = d[3]; x.fillRect(dx + s - 12, dy + 2 + i * 11, 11, 10); x.fillStyle = '#000'; x.font = 'bold 8px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(d[2][0], dx + s - 6.5, dy + 7.5 + i * 11) });
+    // vida (DJ ve la de enemigos; todos ven la de jugadores)
+    let pg = null, mx = null;
+    if (t.tipo === 'jug') { const j = E.jugadores[t.pid]; if (j && j.ficha) { pg = pgDe(j.ficha); mx = pgMax(j.ficha) } }
+    else if (esDJ() && t.pgMax) { pg = t.pg; mx = t.pgMax }
+    if (mx) { x.fillStyle = '#300'; x.fillRect(dx + 4, dy + s - 7, s - 8, 5); x.fillStyle = t.tipo === 'jug' ? '#7bc96f' : '#e33'; x.fillRect(dx + 4, dy + s - 7, (s - 8) * clamp(pg / mx, 0, 1), 5) }
+    // nombre
+    if (UI.nombres) { x.font = '11px Pixelify Sans, monospace'; x.textAlign = 'center'; x.textBaseline = 'top'; const n = (t.n || '').slice(0, 16), tw = x.measureText(n).width + 6; x.fillStyle = 'rgba(0,0,0,.75)'; x.fillRect(dx + s / 2 - tw / 2, dy + s + 1, tw, 14); x.fillStyle = '#e6dcc6'; x.fillText(n, dx + s / 2, dy + s + 2) }
+    x.globalAlpha = 1;
+  }
+  tokenEn(wx, wy) {
+    const L = tokensDe(this.esc).filter(t => esDJ() || t.tipo === 'jug' || !t.oculto).reverse();
+    return L.find(t => wx >= t.x && wx < t.x + (t.tam || 1) && wy >= t.y && wy < t.y + (t.tam || 1));
+  }
+  puertaEn(wx, wy) { const e = escInfo(this.esc); return e && e.puertas.find(p => Math.abs(p.gx - wx) < .45 && Math.abs(p.gy - wy) < .45) }
+  puedeMover(t) { return esDJ() || (t.tipo === 'jug' && t.pid === YO.pid) || t.dueno === YO.pid }
+  // ---- entrada (ratón, táctil, lápiz)
+  eventos() {
+    const cv = this.cv; let largo = null, movido = false, ini = null, dist0 = 0, zoom0 = 1, centro0 = null;
+    const pos = ev => { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top] };
+    cv.addEventListener('contextmenu', ev => ev.preventDefault());
+    cv.addEventListener('wheel', ev => { ev.preventDefault(); const [sx, sy] = pos(ev); this.zoomEn(sx, sy, ev.deltaY < 0 ? 1.12 : .89) }, { passive: false });
+    cv.addEventListener('pointerdown', ev => {
+      if (!this.esc) return; cv.setPointerCapture(ev.pointerId); const [sx, sy] = pos(ev); this.punteros.set(ev.pointerId, [sx, sy]);
+      UI.vistaActiva = this.idx;
+      if (this.punteros.size === 2) { clearTimeout(largo); this.arr = null; this.trazo = null; const p = [...this.punteros.values()]; dist0 = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); zoom0 = this.zoom; centro0 = [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2, this.px, this.py]; return }
+      const [wx, wy] = this.aMundo(sx, sy); movido = false; ini = { sx, sy, px: this.px, py: this.py, wx, wy, boton: ev.button };
+      if (ev.button === 2) { this.menu(ev, wx, wy); ini = null; return }
+      if (this.herr === 'ping' || ev.altKey) { Cli.pide({ tipo: 'ping', esc: this.esc, x: wx, y: wy }); ini = null; return }
+      if (this.herr === 'lapiz') { this.trazo = { c: this.colorLapiz, w: 3, pts: [[wx, wy]] }; return }
+      const t = this.tokenEn(wx, wy);
+      if (t && this.puedeMover(t)) { this.arr = { t, wx, wy, ox: wx - t.x - .5, oy: wy - t.y - .5 }; if (esDJ() && ev.shiftKey) { this.sel.has(t.id) ? this.sel.delete(t.id) : this.sel.add(t.id); this.arr = null; this.pinta() } }
+      largo = setTimeout(() => { if (!movido) { this.arr = null; this.menu(ev, wx, wy); ini = null } }, 550);
+    });
+    cv.addEventListener('pointermove', ev => {
+      if (!this.punteros.has(ev.pointerId)) return; const [sx, sy] = pos(ev); this.punteros.set(ev.pointerId, [sx, sy]);
+      if (this.punteros.size === 2 && centro0) { const p = [...this.punteros.values()]; const d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); const c = [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2]; const z = clamp(zoom0 * d / (dist0 || 1), .15, 6);
+        this.px = c[0] - (centro0[0] - centro0[2]) * (z / zoom0); this.py = c[1] - (centro0[1] - centro0[3]) * (z / zoom0); this.zoom = z; this.pinta(); return }
+      if (!ini) return; if (Math.hypot(sx - ini.sx, sy - ini.sy) > 6) { movido = true; clearTimeout(largo) }
+      const [wx, wy] = this.aMundo(sx, sy);
+      if (this.trazo) { const u = this.trazo.pts[this.trazo.pts.length - 1]; if (Math.hypot(u[0] - wx, u[1] - wy) > .08) this.trazo.pts.push([wx, wy]); this.pinta(); return }
+      if (this.arr) { this.arr.wx = wx - this.arr.ox; this.arr.wy = wy - this.arr.oy; this.pinta(); return }
+      if (movido) { this.px = ini.px + sx - ini.sx; this.py = ini.py + sy - ini.sy; this.pinta() }
+    });
+    const fin = ev => {
+      clearTimeout(largo); this.punteros.delete(ev.pointerId); if (this.punteros.size < 2) centro0 = null;
+      if (this.trazo) { if (this.trazo.pts.length > 1) Cli.pide({ tipo: 'trazo', esc: this.esc, pts: this.trazo.pts, c: this.trazo.c, w: this.trazo.w }); this.trazo = null; this.pinta(); return }
+      if (!ini) return; const i0 = ini; ini = null;
+      if (this.arr) {
+        const a = this.arr; this.arr = null;
+        if (movido) { const nx = Math.round(a.wx - (a.t.tam || 1) / 2), ny = Math.round(a.wy - (a.t.tam || 1) / 2); if (nx !== a.t.x || ny !== a.t.y) { if (esDJ() && this.sel.has(a.t.id) && this.sel.size > 1) { const ddx = nx - a.t.x, ddy = ny - a.t.y; this.sel.forEach(id => { const q = E.tokens[id]; if (q) Cli.pide({ tipo: 'mov', tid: id, x: q.x + ddx, y: q.y + ddy }) }) } else { if (!esDJ()) { a.t.x = nx; a.t.y = ny } Cli.pide({ tipo: 'mov', tid: a.t.id, x: nx, y: ny }) } } this.pinta(); return }
+      }
+      if (!movido && i0.boton === 0) this.clic(ev, i0.wx, i0.wy);
+    };
+    cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+    cv.addEventListener('keydown', ev => { if (ev.key === 'Escape') { this.sel.clear(); this.pinta() } });
+    cv.tabIndex = 0;
+  }
+  clic(ev, wx, wy) {
+    const p = this.puertaEn(wx, wy), t = this.tokenEn(wx, wy);
+    if (p) return this.menuPuerta(ev, p);
+    if (t) { if (esDJ()) { if (ev.shiftKey || ev.ctrlKey || ev.metaKey) { this.sel.has(t.id) ? this.sel.delete(t.id) : this.sel.add(t.id) } else { this.sel.clear(); this.sel.add(t.id) } this.pinta(); UI.pintaSel(this) } else if (t.tipo === 'jug') UI.verFicha(t.pid); return }
+    if (esDJ() && !ev.shiftKey) { this.sel.clear(); this.pinta(); UI.pintaSel(this) }
+  }
+  menuPuerta(ev, p) {
+    const e = escInfo(this.esc), st = E.puertas[e.id + ':' + p.i] || 'abierta', it = [];
+    it.push(['tit', (p.n || 'Puerta') + ' · ' + st]);
+    if (esDJ()) {
+      if (p.dest) it.push(['Ver ' + nombreEsc(p.dest), () => { UI.abreEnVista(p.dest) }]);
+      if (this.sel.size && p.dest) it.push(['Llevar los seleccionados ahí', () => { Cli.pide({ tipo: 'moverA', tids: [...this.sel], esc: p.dest }); this.sel.clear() }]);
+      it.push(['sep']); ['abierta', 'cerrada', 'bloqueada'].forEach(s => it.push([(s === st ? '● ' : '○ ') + 'Puerta ' + s, () => Cli.pide({ tipo: 'puertaEstado', esc: e.id, i: p.i, estado: s })]));
+    } else {
+      const mio = tokensDe(this.esc).find(t => t.tipo === 'jug' && t.pid === YO.pid);
+      if (mio && p.dest) { const d = Math.hypot(mio.x + .5 - p.gx, mio.y + .5 - p.gy); it.push([d <= 2.6 ? 'Cruzar a ' + (p.n || nombreEsc(p.dest)) : 'Acércate para cruzar (' + (p.n || '') + ')', d <= 2.6 ? () => Cli.pide({ tipo: 'puerta', tid: mio.id, i: p.i }) : null]) }
+      else it.push(['No tienes un personaje aquí', null]);
+    }
+    UI.menu(ev.clientX, ev.clientY, it);
+  }
+  menu(ev, wx, wy) {
+    const t = this.tokenEn(wx, wy), e = escInfo(this.esc), it = [];
+    if (t) {
+      it.push(['tit', t.n]);
+      if (t.tipo === 'jug') it.push(['Ver ficha', () => UI.verFicha(t.pid)]);
+      if (esDJ()) {
+        if (t.tipo !== 'jug') { it.push(['Cambiar PG…', () => { const v = prompt('PG de ' + t.n + ' (actual ' + t.pg + '/' + t.pgMax + ')', t.pg); if (v !== null && v !== '') Cli.pide({ tipo: 'tokProp', tid: t.id, p: { pg: +v } }) }]);
+          it.push([t.oculto ? 'Mostrar a los jugadores' : 'Ocultar a los jugadores', () => Cli.pide({ tipo: 'tokProp', tid: t.id, p: { oculto: !t.oculto } })]);
+          if (t.tipo === 'ene') it.push([t.modo === 'cuerpo' ? 'Ver como icono' : 'Ver a cuerpo entero', () => Cli.pide({ tipo: 'tokProp', tid: t.id, p: { modo: t.modo === 'cuerpo' ? 'icono' : 'cuerpo' } })]);
+          it.push(['Tamaño ' + ((t.tam || 1) % 3 + 1) + '×', () => Cli.pide({ tipo: 'tokProp', tid: t.id, p: { tam: (t.tam || 1) % 3 + 1 } })]);
+          it.push([t.muerto ? 'Quitar marca de muerto' : 'Marcar como muerto', () => Cli.pide({ tipo: 'tokProp', tid: t.id, p: { muerto: !t.muerto } })]);
+        }
+        it.push(['sep'], ['tit', 'Estados']);
+        ESTADOS.forEach(([k, n]) => { const on = t.tipo === 'jug' ? estadosFicha(t.pid).includes(k) : !!(t.est || {})[k]; it.push([(on ? '● ' : '○ ') + n, () => { if (t.tipo === 'jug') Cli.pide({ tipo: 'cambia', pid: t.pid, campo: 'st', k, d: on ? -9 : 1 }); else Cli.pide({ tipo: 'tokProp', tid: t.id, p: { est: { [k]: on ? 0 : 1 } } }) }]) });
+        it.push(['sep']);
+        const sel = this.sel.size ? [...this.sel] : [t.id];
+        if (sel.some(id => E.tokens[id] && E.tokens[id].tipo === 'ene')) it.push(['⚔ Iniciar combate con ' + sel.filter(id => E.tokens[id] && E.tokens[id].tipo === 'ene').length + ' enemigo(s)…', () => UI.dialogoCombate(sel)]);
+        it.push(['Añadir al orden de turnos', () => Cli.pide({ tipo: 'turnos', op: 'poner', lista: [...new Set([...E.turnos.lista, ...sel])] })]);
+        if (t.tipo !== 'jug') it.push(['Borrar ' + (sel.length > 1 ? sel.length + ' tokens' : 'token'), () => { Cli.pide({ tipo: 'borraTok', tids: sel }); this.sel.clear() }]);
+      }
+    } else {
+      it.push(['Señalar aquí', () => Cli.pide({ tipo: 'ping', esc: this.esc, x: wx, y: wy })]);
+      if (esDJ()) {
+        it.push(['Poner enemigo aquí…', () => UI.elegirEnemigo(id => Cli.pide({ tipo: 'ponEne', eid: id, esc: this.esc, x: Math.floor(wx), y: Math.floor(wy) }))]);
+        it.push(['Poner vecino / PNJ aquí…', () => { const n = prompt('Nombre del vecino o PNJ'); if (n) Cli.pide({ tipo: 'ponTok', esc: this.esc, x: Math.floor(wx), y: Math.floor(wy), n }) }]);
+        if (this.sel.size) it.push(['Mover seleccionados aquí', () => { [...this.sel].forEach((id, k) => Cli.pide({ tipo: 'mov', tid: id, x: Math.floor(wx) + (k % 3), y: Math.floor(wy) + Math.floor(k / 3) })) }]);
+        it.push(['sep'], ['Revelar toda la sala', () => Cli.pide({ tipo: 'revelar', esc: this.esc, todo: true })], ['Volver a ocultar lo explorado', () => Cli.pide({ tipo: 'revelar', esc: this.esc, todo: false })]);
+      }
+    }
+    UI.menu(ev.clientX, ev.clientY, it);
+  }
+}
+function estadosFicha(pid) { const j = E.jugadores[pid]; if (!j || !j.ficha) return []; const s = j.ficha.st; return Object.keys(s).filter(k => s[k]) }
+
+/* =================== COMBATE =================== */
+const Combate = {
+  // ---------- lado DJ (reglas) ----------
+  inicia(a) {
+    const enes = (a.tids || []).map(id => E.tokens[id]).filter(t => t && t.tipo === 'ene');
+    const pids = (a.pids || []).filter(p => E.jugadores[p] && E.jugadores[p].ficha);
+    if (!enes.length || !pids.length) return;
+    const C = E.combate = { id: uid(6), fondo: a.fondo || D.fondos[0].img, ronda: 1, fase: a.emboscada ? 'ene' : 'jug', msj: [], fx: [],
+      ene: enes.map((t, k) => { const en = D.eneN[t.eid] || {}; return { k: 'e' + k, tid: t.id, eid: t.eid, n: t.n, full: en.full || '', ic: en.ic || '', pg: t.pg ?? en.pg, pgMax: t.pgMax ?? en.pg, ar: en.ar || 0, dmg: en.dmg || '1d4', dt: en.dt || 'Contundente', w: en.w || [], r: en.r || [], rng: !!en.rng, hits: en.hits || 1, fx: en.fx || [], sp: en.sp || '', st: { ...(t.est || {}) }, muerto: false, hecho: false } }),
+      jug: pids.map(pid => ({ pid, hecho: false, huido: false })) };
+    this.m(a.emboscada ? '¡Emboscada! Los enemigos actúan primero.' : '¡Empieza el combate! Actúan los jugadores, en el orden que prefieran.');
+    DJ.log({ tipo: 'evento', txt: 'Combate: ' + pids.map(p => this.nom(p)).join(', ') + ' contra ' + C.ene.map(e => e.n).join(', ') + '.' });
+    DJ.musicaAntes = E.musica.pista; if (a.musica) { E.musica = { pista: 2, t: ahora() } }
+    DJ.cambio(true);
+  },
+  termina(a) {
+    const C = E.combate; if (!C) return;
+    C.ene.forEach(e => { const t = E.tokens[e.tid]; if (!t) return; t.pg = Math.max(0, e.pg); t.est = { ...e.st }; if (e.muerto) { if (a && a.borrar) delete E.tokens[e.tid]; else t.muerto = true } });
+    C.jug.forEach(j => { const f = this.f(j.pid); if (f) { f.st.atur = false } });
+    DJ.log({ tipo: 'evento', txt: 'Fin del combate' + (a && a.motivo ? ': ' + a.motivo : '') + '.' });
+    if (a && a.musica !== false && DJ.musicaAntes !== undefined && E.musica.pista === 2) E.musica = { pista: DJ.musicaAntes, t: ahora() };
+    E.combate = null; DJ.cambio(true);
+  },
+  f: pid => E.jugadores[pid] && E.jugadores[pid].ficha,
+  nom(pid) { const j = E.jugadores[pid]; return j ? (j.ficha && j.ficha.name) || j.nombre : '?' },
+  m(txt) { const C = E.combate; C.msj.push({ id: uid(4), txt }); if (C.msj.length > 40) C.msj.shift() },
+  efecto(k, v, tipo) { const C = E.combate; C.fx.push({ id: uid(5), k, v, tipo }); if (C.fx.length > 12) C.fx.shift() },
+  vivosEne() { return E.combate.ene.filter(e => !e.muerto) },
+  activos() { return E.combate.jug.filter(j => !j.huido && this.f(j.pid) && !this.f(j.pid).st.caido) },
+  salv(pid, i, dc) { const f = this.f(pid), a = atributos(f)[i]; let d = dc; if (f.st.panico || (i === 0 && f.st.env > 0)) d = 16; const r = rnd(20); return { r, tot: r + a, ok: r === 20 || (r !== 1 && r + a >= d), dc: d } },
+  danoPJ(pid, n, psiq) {
+    const f = this.f(pid); if (!f) return;
+    if (psiq) { const s = Math.max(1, Math.floor(n / 2)); f.stress = (+f.stress || 0) + s; this.m(this.nom(pid) + ' gana ' + s + ' de Estrés.'); this.efecto('p:' + pid, '+' + s + ' E', 'est'); DJ.revisaColapso(pid); return }
+    if (f.st.caido) { this.m(this.nom(pid) + ' estaba Caído y recibe otro golpe: muere, salvo que el DJ diga otra cosa.'); return }
+    f.pg = Math.max(0, pgDe(f) - n); this.efecto('p:' + pid, '-' + n, 'pg');
+    if (f.pg <= 0) {
+      const s = this.salv(pid, 0, 12);
+      if (s.ok) { f.pg = 1; this.m(this.nom(pid) + ' cae a 0 PG, pero aguanta (Fuerza ' + s.r + '+' + (s.tot - s.r) + '=' + s.tot + '): se queda a 1 PG.') }
+      else { f.pg = 0; f.st.caido = true; this.m(this.nom(pid) + ' cae (Fuerza ' + s.tot + ' contra ' + s.dc + '). Queda Caído y sufre una herida crítica a elección del DJ.') }
+    }
+  },
+  ponEstadoPJ(pid, nombre) {
+    const f = this.f(pid), k = ESTADO_DE[nombre]; if (!f || !k) { this.m(this.nom(pid) + ' sufre ' + nombre + '.'); return }
+    if (k in { sang: 1, ard: 1, env: 1 }) f.st[k] = clamp((+f.st[k] || 0) + 1, 0, 3); else f.st[k] = true;
+    this.m(this.nom(pid) + ' queda ' + nombre + '.');
+  },
+  accion(a, c) {
+    const C = E.combate; if (!C) return;
+    const op = a.op, djOp = c.dj;
+    // ---- operaciones del DJ
+    if (djOp && op === 'faseEne') { C.fase = 'ene'; this.m('Turno de los enemigos.'); return DJ.cambio(true) }
+    if (djOp && op === 'finRonda') return this.finRonda();
+    if (djOp && op === 'pgEne') { const e = C.ene.find(x => x.k === a.k); if (e) { e.pg = clamp(e.pg + (+a.d || 0), 0, 999); e.muerto = e.pg <= 0; this.efecto('e:' + e.k, (a.d > 0 ? '+' : '') + a.d, 'pg') } return DJ.cambio(true) }
+    if (djOp && op === 'estEne') { const e = C.ene.find(x => x.k === a.k); if (e) { if (e.st[a.st]) delete e.st[a.st]; else e.st[a.st] = 1 } return DJ.cambio(true) }
+    if (djOp && op === 'pgPJ') { const f = this.f(a.pid); if (f) { if (a.campo === 'stress') { f.stress = Math.max(0, (+f.stress || 0) + (+a.d || 0)); DJ.revisaColapso(a.pid) } else { f.pg = clamp(pgDe(f) + (+a.d || 0), 0, pgMax(f)); if (f.pg > 0 && f.st.caido && a.d > 0) f.st.caido = false } this.efecto('p:' + a.pid, (a.d > 0 ? '+' : '') + a.d, a.campo === 'stress' ? 'est' : 'pg') } return DJ.cambio(true) }
+    if (djOp && op === 'anadeEne') { const t = E.tokens[a.tid]; if (t && !C.ene.some(e => e.tid === t.id)) { const en = D.eneN[t.eid] || {}; C.ene.push({ k: 'e' + C.ene.length, tid: t.id, eid: t.eid, n: t.n, full: en.full || '', ic: en.ic || '', pg: t.pg ?? en.pg, pgMax: t.pgMax ?? en.pg, ar: en.ar || 0, dmg: en.dmg || '1d4', dt: en.dt, w: en.w || [], r: en.r || [], rng: !!en.rng, hits: en.hits || 1, fx: en.fx || [], sp: en.sp || '', st: {}, muerto: false, hecho: false }); this.m(t.n + ' se une al combate.') } return DJ.cambio(true) }
+    if (djOp && (op === 'eneAtaca' || op === 'eneEspecial' || op === 'enePasa')) return this.turnoEne(a);
+    // ---- acciones de un jugador (o del DJ en su nombre)
+    const pid = djOp && a.pid ? a.pid : c.quien; const jc = C.jug.find(x => x.pid === pid); const f = this.f(pid);
+    if (!jc || !f) return;
+    if (C.fase !== 'jug' && !djOp) { DJ.aJug(pid, { t: 'aviso', txt: 'Ahora es el turno de los enemigos.' }); return }
+    if (jc.hecho || jc.huido) return;
+    if (f.st.caido) { this.m(this.nom(pid) + ' está Caído y no puede actuar.'); jc.hecho = true; return this.tras() }
+    const n = this.nom(pid), atr = atributos(f);
+    if (f.st.atur || f.st.sueno) { f.st.atur = false; this.m(n + ' está aturdido y pierde la acción.'); jc.hecho = true; return this.tras() }
+    if (op === 'atacar') {
+      const w = armasDe(f)[a.arma] || armasDe(f)[0]; const e = C.ene.find(x => x.k === a.obj && !x.muerto);
+      if (!e) return; const al = alcance(w);
+      if ((f.pos || 'Frente') === 'Fondo' && al === 'cac') { DJ.aJug(pid, { t: 'aviso', txt: 'Desde el Fondo solo puedes atacar con armas a distancia o de alcance extendido.' }); return }
+      const dd = parseDado(w.d) || parseDado('1d4'); const tira = () => { const t = tiraDado(w.d) || { total: 1, r: [1], max: 4 }; return t };
+      let t1 = tira(); if (f.st.furia) { const t2 = tira(); if (t2.total > t1.total) t1 = t2 }
+      let v = t1.total, txt = n + ' ataca a ' + e.n + ' con ' + w.n + ': saca ' + v;
+      if (f.st.furia && /contund|cortan|punzan|bal/i.test(w.tipo)) { v += 2; txt += ' +2 de Furia' }
+      if (f.st.cegado) { v = Math.max(1, Math.floor(v / 2)); txt += ', a la mitad por Cegado' }
+      if (e.w.includes(w.tipo)) { v *= 2; txt += ', ×2 por debilidad a ' + w.tipo }
+      else if (e.r.includes(w.tipo)) { v = Math.max(1, Math.floor(v / 2)); txt += ', ÷2 por resistencia a ' + w.tipo }
+      const ar = Math.max(0, (e.ar || 0) - (e.st.corr ? 1 : 0)); const dmg = Math.max(1, v - ar); if (ar) txt += ', −' + ar + ' de armadura';
+      e.pg = Math.max(0, e.pg - dmg); txt += '. ' + dmg + ' de daño.'; this.efecto('e:' + e.k, '-' + dmg, 'pg');
+      const arma = D.armaN[w.n] || D.armas.find(x => x.full === w.n); if (arma && arma.onmax && t1.total >= t1.max && ESTADO_DE[arma.onmax]) { e.st[ESTADO_DE[arma.onmax]] = Math.min(3, (+e.st[ESTADO_DE[arma.onmax]] || 0) + 1); txt += ' Saca su máximo: ' + arma.onmax + '.' }
+      if (e.pg <= 0) { e.muerto = true; txt += ' ' + e.n + ' cae.' }
+      this.m(txt);
+    } else if (op === 'habilidad') {
+      const cl = claseDe(f), h = cl && cl.hab.find(x => x.n === a.n); if (!h) return;
+      if (h.t !== 'P') { if ((+f.energy || 0) < 1) { DJ.aJug(pid, { t: 'aviso', txt: 'No te queda Energía.' }); return } f.energy = (+f.energy || 0) - 1 }
+      this.m(n + ' usa ' + h.n + (h.t !== 'P' ? ' (−1 Energía)' : '') + ': ' + h.d);
+    } else if (op === 'objeto') {
+      const s = f.inv[a.slot]; if (!s || !s.n) return; const ob = D.objetos.find(o => s.n.toLowerCase().startsWith(o.n.toLowerCase()) || o.n.toLowerCase().startsWith(s.n.toLowerCase().split(' /')[0]));
+      const obj = a.obj && this.f(a.obj) ? a.obj : pid, fo = this.f(obj); let txt = n + ' usa ' + s.n + (obj !== pid ? ' con ' + this.nom(obj) : '');
+      if (ob && ob.dice && (ob.k === 'heal' || /recupera/i.test(ob.d))) { const t = tiraDado(ob.dice); if (t) { fo.pg = clamp(pgDe(fo) + t.total, 0, pgMax(fo)); if (fo.st.caido && fo.pg > 0) fo.st.caido = false; txt += ': recupera ' + t.total + ' PG'; this.efecto('p:' + obj, '+' + t.total, 'cura') } }
+      if (ob && ob.cures && ob.cures.length) { ob.cures.forEach(cn => { const k = ESTADO_DE[cn]; if (k) fo.st[k] = typeof fo.st[k] === 'number' ? 0 : false }); txt += (ob.dice ? ' y' : ':') + ' se quita ' + ob.cures.join(', ') }
+      if (!ob) txt += '. El DJ decide qué hace.';
+      if (a.gastar) { f.inv[a.slot] = slotd(); txt += ' (gastado)' }
+      this.m(txt + '.');
+    } else if (op === 'posicion') { f.pos = (f.pos || 'Frente') === 'Frente' ? 'Fondo' : 'Frente'; this.m(n + ' pasa al ' + f.pos + '.') }
+    else if (op === 'quitar') {
+      const k = a.k; if (!f.st[k]) return; const i = k === 'ard' ? 1 : (k === 'sang' || k === 'env') ? 0 : 2; const s = this.salv(pid, i, 12);
+      if (s.ok) { f.st[k] = typeof f.st[k] === 'number' ? 0 : false; this.m(n + ' se quita ' + ESTADOS.find(q => q[0] === k)[1] + ' (' + ATR[i] + ' ' + s.tot + ').') } else this.m(n + ' intenta quitarse ' + ESTADOS.find(q => q[0] === k)[1] + ', pero falla (' + ATR[i] + ' ' + s.tot + ' contra ' + s.dc + ').');
+    } else if (op === 'huir') {
+      const dc = (f.pos || 'Frente') === 'Fondo' ? 8 : 16, s = this.salv(pid, 1, dc);
+      if (s.ok) { jc.huido = true; this.m(n + ' huye (Destreza ' + s.tot + ' contra ' + s.dc + ').') }
+      else { this.m(n + ' intenta huir y falla (Destreza ' + s.tot + ' contra ' + s.dc + '). Un enemigo puede hacerle un ataque gratuito.' + (s.r === 1 ? ' ¡Un 1 natural: tropieza o pierde algo importante!' : '')) }
+    } else if (op === 'pasar') this.m(n + ' espera.');
+    else return;
+    if (f.st.panico && op !== 'quitar') f.st.panico = false;
+    jc.hecho = true; this.tras();
+  },
+  tras() {
+    const C = E.combate;
+    if (!this.vivosEne().length) { this.m('No queda ningún enemigo en pie. ¡Victoria!'); C.fase = 'fin'; return DJ.cambio(true) }
+    if (C.fase === 'jug' && this.activos().every(j => j.hecho)) { C.fase = 'ene'; this.m('Turno de los enemigos.') }
+    DJ.cambio(true);
+  },
+  turnoEne(a) {
+    const C = E.combate, e = C.ene.find(x => x.k === a.k); if (!e || e.muerto || e.hecho) return;
+    if (C.fase !== 'ene') C.fase = 'ene';
+    if (e.st.atur || e.st.sueno) { delete e.st.atur; this.m(e.n + ' está aturdido y pierde el turno.'); e.hecho = true; return this.trasEne() }
+    if (a.op === 'enePasa') { this.m(e.n + ' no hace nada.'); e.hecho = true; return this.trasEne() }
+    if (a.op === 'eneEspecial') { this.m(e.n + ' usa su habilidad especial. ' + (e.sp ? e.sp.slice(0, 300) : '')); e.hecho = true; return this.trasEne() }
+    const vivos = C.jug.filter(j => !j.huido && this.f(j.pid));
+    let obj = a.obj && vivos.find(j => j.pid === a.obj) ? a.obj : null;
+    if (!obj) { const pie = vivos.filter(j => !this.f(j.pid).st.caido); const frente = pie.filter(j => (this.f(j.pid).pos || 'Frente') === 'Frente'); const L = e.rng ? pie : (frente.length ? frente : pie); if (!L.length) { this.m(e.n + ' no tiene a nadie a quien atacar.'); e.hecho = true; return this.trasEne() } obj = L[rnd(L.length) - 1].pid }
+    const f = this.f(obj), ar = armadura(f), psiq = /ps[ií]q/i.test(e.dt || '');
+    for (let h = 0; h < (e.hits || 1); h++) {
+      const t = tiraDado(e.dmg) || { total: 1 }; let v = t.total; if (e.st.cegado) v = Math.max(1, Math.floor(v / 2));
+      const dmg = psiq ? v : Math.max(1, v - ar);
+      this.m(e.n + ' ataca a ' + this.nom(obj) + ' (' + e.dmg + ' ' + (e.dt || '') + '): ' + v + (psiq ? '' : (ar ? ' − ' + ar + ' de armadura' : '')) + ' = ' + dmg + (psiq ? ' de daño psíquico.' : ' de daño.'));
+      this.danoPJ(obj, dmg, psiq);
+      (e.fx || []).forEach(fx => { if (!fx || !fx.st) return; if (rnd(100) > (fx.pct || 100)) return; if (fx.save) { const i = Math.max(0, ATR.indexOf(fx.save.a)); const s = this.salv(obj, i, fx.save.dc || 12); if (s.ok) { this.m(this.nom(obj) + ' resiste ' + fx.st + ' (' + ATR[i] + ' ' + s.tot + ').'); return } } this.ponEstadoPJ(obj, fx.st) });
+    }
+    e.hecho = true; this.trasEne();
+  },
+  trasEne() { const C = E.combate; if (C.ene.every(e => e.muerto || e.hecho)) this.m('Todos los enemigos han actuado. El DJ cierra la ronda.'); DJ.cambio(true) },
+  finRonda() {
+    const C = E.combate;
+    C.jug.forEach(j => { if (j.huido) return; const f = this.f(j.pid); if (!f) return; const d = (+f.st.sang || 0) + (+f.st.ard || 0) + (+f.st.env || 0); if (d > 0 && !f.st.caido) { this.m(this.nom(j.pid) + ' pierde ' + d + ' PG por sus estados.'); this.danoPJ(j.pid, d) } });
+    C.ene.forEach(e => { if (e.muerto) return; const d = (+e.st.sang || 0) + (+e.st.ard || 0) + (+e.st.env || 0); if (d > 0) { e.pg = Math.max(0, e.pg - d); this.efecto('e:' + e.k, '-' + d, 'pg'); this.m(e.n + ' pierde ' + d + ' PG por sus estados.' + (e.pg <= 0 ? ' Cae.' : '')); if (e.pg <= 0) e.muerto = true } });
+    C.ronda++; C.fase = 'jug'; C.jug.forEach(j => j.hecho = false); C.ene.forEach(e => e.hecho = false);
+    if (!this.vivosEne().length) { this.m('¡Victoria!'); C.fase = 'fin' } else this.m('Ronda ' + C.ronda + '. Turno de los jugadores.');
+    DJ.cambio(true);
+  },
+
+  // ---------- interfaz (HUD estilo juego) ----------
+  vistos: new Set(), modo: null, sub: null, eneSel: null,
+  pinta() {
+    const C = E && E.combate, el = $('#combate');
+    const yoEn = C && !C.solo && (esDJ() || (C.jug || []).some(j => j.pid === YO.pid) || (miJug() && miJug().rol === 'esp'));
+    UI.bannerCombate(C && (C.solo || (esDJ() && UI.cbMin)));
+    if (!C || C.solo || !yoEn || (esDJ() && UI.cbMin)) { el.classList.add('oculto'); this.modo = null; return }
+    el.classList.remove('oculto');
+    const yo = C.jug.find(j => j.pid === YO.pid), fy = yo && Combate.f(YO.pid);
+    let html = `<div class="cb-esc" style="background-image:url('${esc(C.fondo)}')"><div class="cb-ronda">Ronda ${C.ronda} · ${C.fase === 'jug' ? 'Jugadores' : C.fase === 'ene' ? 'Enemigos' : 'Fin'}</div>
+      <div class="cb-msj" aria-live="polite">${C.msj.slice(-5).map(m => `<div>${esc(m.txt)}</div>`).join('')}</div>
+      <div class="cb-enes">${C.ene.map(e => `<div class="cb-ene ${e.muerto ? 'muerto' : ''} ${this.eneSel === e.k ? 'sel' : ''}" data-k="${e.k}" role="button" tabindex="0" aria-label="${esc(e.n)}">
+        <img src="${esc(e.full || e.ic)}" class="${e.full ? '' : 'icono'}" alt=""><div class="nb">${esc(e.n)}${Object.keys(e.st).filter(k => e.st[k]).map(k => ' · ' + (ESTADOS.find(q => q[0] === k) || [k, k])[1]).join('')}</div>
+        ${esDJ() ? `<div class="hp"><i style="width:${clamp(e.pg / (e.pgMax || 1), 0, 1) * 100}%"></i></div><div style="font-size:11px">${e.pg}/${e.pgMax} PG · Arm ${e.ar}${e.hecho ? ' · ya actuó' : ''}</div>` : `<div class="hp"><i style="width:${clamp(e.pg / (e.pgMax || 1), 0, 1) * 100}%"></i></div>`}</div>`).join('')}</div>
+      <div class="cb-sup">${esDJ() ? `<button class="btn peq" data-cb="min">Minimizar</button><button class="btn peq" data-cb="fin">Terminar combate</button>` : ''}</div></div>
+     <div class="cb-bajo"><div class="cb-menu" id="cb-menu"></div><div class="cb-party">${C.jug.map(j => this.cajaPJ(j, C)).join('')}</div></div>`;
+    el.innerHTML = html;
+    this.menu(C, yo, fy);
+    // números flotantes
+    C.fx.forEach(fx => { if (this.vistos.has(fx.id)) return; this.vistos.add(fx.id);
+      const tgt = fx.k.startsWith('e:') ? $(`.cb-ene[data-k="${fx.k.slice(2)}"]`, el) : $(`.cb-pj[data-pid="${fx.k.slice(2)}"]`, el); if (!tgt) return;
+      const n = document.createElement('div'); n.className = 'cb-dano'; n.textContent = fx.v; n.style.color = fx.tipo === 'cura' ? '#7bc96f' : fx.tipo === 'est' ? '#e45fbf' : '#fff'; tgt.appendChild(n); if (fx.k.startsWith('e:') && fx.tipo === 'pg' && String(fx.v)[0] === '-') tgt.classList.add('golpe'); setTimeout(() => n.remove(), 1100) });
+    // eventos
+    $$('.cb-ene', el).forEach(d => d.onclick = ev => this.clicEne(d.dataset.k, ev));
+    $$('.cb-pj', el).forEach(d => d.onclick = ev => this.clicPJ(d.dataset.pid, ev));
+    $$('[data-cb]', el).forEach(b => b.onclick = () => { if (b.dataset.cb === 'min') { UI.cbMin = true; this.pinta() } else UI.finCombate() });
+  },
+  cajaPJ(j, C) {
+    const f = this.f(j.pid); if (!f) return ''; const r = resumenFicha(f), jj = E.jugadores[j.pid];
+    const cara = imgSrc(f.portrait), st = Object.keys(f.st).filter(k => f.st[k]).map(k => (ESTADOS.find(q => q[0] === k) || [k, k])[1] + (typeof f.st[k] === 'number' && f.st[k] > 1 ? ' ' + f.st[k] : '')).join(' · ');
+    return `<div class="cb-pj ${j.pid === YO.pid ? 'act' : ''} ${j.hecho ? 'hecho' : ''} ${f.st.caido ? 'caido' : ''}" data-pid="${j.pid}" style="${j.huido ? 'opacity:.35' : ''}">
+      <span class="pos">${j.huido ? 'HUYÓ' : (f.pos || 'Frente').toUpperCase()}</span>
+      <div class="cara" style="${cara ? `background-image:url('${esc(cara)}')` : `background:${jj ? jj.color : '#444'}`}">${cara ? '' : esc((r.n || '?')[0])}</div>
+      <div class="nm">${esc(r.n)}</div>
+      <div class="br"><span>PG</span><span class="b"><i style="width:${clamp(r.pg / r.pgMax, 0, 1) * 100}%;background:#e33"></i></span><span>${r.pg}/${r.pgMax}</span></div>
+      <div class="br"><span>EST</span><span class="b"><i style="width:${clamp(r.est / Math.max(1, r.ctrl), 0, 1) * 100}%;background:#e45fbf"></i></span><span>${r.est}/${r.ctrl}</span></div>
+      <div class="est">${esc(st)}${j.hecho && !j.huido ? (st ? ' · ' : '') + 'ya actuó' : ''} · En ${r.en}</div></div>`;
+  },
+  menu(C, yo, f) {
+    const m = $('#cb-menu'); let h = '';
+    const B = (id, txt, dis) => `<button data-op="${id}" ${dis ? 'disabled' : ''}>${esc(txt)}</button>`;
+    if (esDJ()) {
+      if (C.fase === 'fin') h = `<span class="tt">Combate terminado</span>${B('dj:fin', 'Cerrar combate')}`;
+      else if (C.fase === 'jug') { const faltan = this.activos().filter(j => !j.hecho).map(j => this.nom(j.pid)); h = `<span class="tt">Turno de los jugadores</span><div style="font-size:13px;padding:2px 6px;color:#ccc">${faltan.length ? 'Faltan: ' + esc(faltan.join(', ')) : 'Todos han actuado.'}</div>${B('dj:faseEne', 'Pasar al turno de los enemigos')}` }
+      else { const e = C.ene.find(x => x.k === this.eneSel && !x.muerto && !x.hecho) || C.ene.find(x => !x.muerto && !x.hecho); this.eneSel = e ? e.k : null;
+        h = e ? `<span class="tt">${esc(e.n)} · ${esc(e.dmg)} ${esc(e.dt || '')}${e.rng ? ' · distancia' : ''}</span>${B('dj:ataca', 'Atacar (objetivo al azar)')}${B('dj:atacaA', 'Atacar a… (pulsa un jugador)')}${B('dj:especial', 'Habilidad especial')}${B('dj:pasa', 'No hace nada')}${B('dj:finRonda', 'Cerrar la ronda')}`
+          : `<span class="tt">Todos los enemigos han actuado</span>${B('dj:finRonda', 'Cerrar la ronda y aplicar estados')}` }
+    } else if (yo && f) {
+      const caido = f.st.caido;
+      if (yo.huido) h = '<span class="tt">Has huido del combate</span>';
+      else if (C.fase !== 'jug') h = '<span class="tt">Turno de los enemigos…</span>';
+      else if (yo.hecho) h = '<span class="tt">Ya has actuado esta ronda</span>';
+      else if (caido) h = '<span class="tt">Estás Caído</span>' + B('pasar', 'No puedes actuar');
+      else if (this.modo === 'objetivo') h = `<span class="tt">Elige a qué enemigo atacas</span>${B('cancel', '← Volver')}`;
+      else if (this.modo === 'objAliado') h = `<span class="tt">Pulsa a quién se lo das (o a ti)</span>${B('cancel', '← Volver')}`;
+      else if (this.sub === 'armas') h = `<span class="tt">Atacar con…</span>` + armasDe(f).map((w, i) => { const al = alcance(w), no = (f.pos || 'Frente') === 'Fondo' && al === 'cac'; return B('arma:' + i, w.n + ' · ' + w.d + ' ' + w.tipo + (no ? ' (no llega desde el Fondo)' : ''), no) }).join('') + B('cancel', '← Volver');
+      else if (this.sub === 'hab') { const cl = claseDe(f); h = `<span class="tt">Habilidades · Energía ${f.energy}</span>` + (cl ? cl.hab.filter(x => x.t !== 'P' && x.t !== 'U' && (!Object.keys(f.abil || {}).length || f.abil[x.n])).map(x => B('hab:' + x.n, x.n + ' (1 En)', (+f.energy || 0) < 1)).join('') : '') + B('cancel', '← Volver') }
+      else if (this.sub === 'obj') h = `<span class="tt">Usar objeto</span>` + f.inv.map((s, i) => s.n && s.n.trim() ? B('obj:' + i, s.n) : '').join('') + B('cancel', '← Volver');
+      else if (this.sub === 'quitar') h = `<span class="tt">Quitarse un estado (tirada 12)</span>` + Object.keys(f.st).filter(k => f.st[k] && k !== 'caido').map(k => B('quitar:' + k, (ESTADOS.find(q => q[0] === k) || [k, k])[1])).join('') + B('cancel', '← Volver');
+      else h = `<span class="tt">${esc(this.nom(YO.pid))} · ronda ${C.ronda} · ¿Qué haces?</span>${B('sub:armas', 'Atacar')}${B('sub:hab', 'Habilidad')}${B('sub:obj', 'Objeto')}${B('posicion', 'Ir al ' + ((f.pos || 'Frente') === 'Frente' ? 'Fondo' : 'Frente'))}${B('sub:quitar', 'Quitarse un estado', !Object.keys(f.st).some(k => f.st[k] && k !== 'caido'))}${B('huir', 'Huir')}${B('pasar', 'Esperar')}`;
+    } else h = '<span class="tt">Mirando el combate</span>';
+    m.innerHTML = h;
+    $$('button[data-op]', m).forEach(b => b.onclick = () => this.op(b.dataset.op));
+    const p = $('button:not(:disabled)', m); if (p && document.activeElement && document.activeElement.closest && document.activeElement.closest('#combate')) p.focus();
+  },
+  op(o) {
+    const [k, v] = o.split(/:(.*)/s);
+    if (k === 'cancel') { this.modo = null; this.sub = null; this.pendiente = null; return this.pinta() }
+    if (k === 'sub') { this.sub = v; return this.pinta() }
+    if (k === 'arma') { this.pendiente = { op: 'atacar', arma: +v }; this.modo = 'objetivo'; this.sub = null; return this.pinta() }
+    if (k === 'hab') { Cli.pide({ tipo: 'cmb', op: 'habilidad', n: v }); this.sub = null; return }
+    if (k === 'obj') { const f = this.f(YO.pid), s = f.inv[+v]; const gastar = confirm('¿Se gasta "' + s.n + '" al usarlo? (Aceptar = sí, se quita del inventario)'); this.pendiente = { op: 'objeto', slot: +v, gastar }; this.modo = 'objAliado'; this.sub = null; return this.pinta() }
+    if (k === 'quitar') { Cli.pide({ tipo: 'cmb', op: 'quitar', k: v }); this.sub = null; return }
+    if (k === 'dj') {
+      const e = this.eneSel;
+      if (v === 'fin') return UI.finCombate();
+      if (v === 'faseEne') return Cli.pide({ tipo: 'cmb', op: 'faseEne' });
+      if (v === 'finRonda') return Cli.pide({ tipo: 'cmb', op: 'finRonda' });
+      if (v === 'ataca') return Cli.pide({ tipo: 'cmb', op: 'eneAtaca', k: e });
+      if (v === 'atacaA') { this.modo = 'djObj'; aviso('Pulsa la caja del jugador al que ataca ' + (E.combate.ene.find(x => x.k === e) || {}).n); return }
+      if (v === 'especial') return Cli.pide({ tipo: 'cmb', op: 'eneEspecial', k: e });
+      if (v === 'pasa') return Cli.pide({ tipo: 'cmb', op: 'enePasa', k: e });
+    }
+    Cli.pide({ tipo: 'cmb', op: k });
+  },
+  clicEne(k, ev) {
+    if (this.modo === 'objetivo' && this.pendiente) { Cli.pide({ tipo: 'cmb', ...this.pendiente, obj: k }); this.modo = null; this.pendiente = null; return }
+    if (esDJ()) {
+      const C = E.combate, e = C.ene.find(x => x.k === k); this.eneSel = k; this.pinta();
+      UI.menu(ev.clientX, ev.clientY, [['tit', e.n + ' · ' + e.pg + '/' + e.pgMax + ' PG'], ['−1 PG', () => Cli.pide({ tipo: 'cmb', op: 'pgEne', k, d: -1 })], ['−5 PG', () => Cli.pide({ tipo: 'cmb', op: 'pgEne', k, d: -5 })], ['+1 PG', () => Cli.pide({ tipo: 'cmb', op: 'pgEne', k, d: 1 })], ['+5 PG', () => Cli.pide({ tipo: 'cmb', op: 'pgEne', k, d: 5 })], ['sep'], ['tit', 'Estados'],
+        ...ESTADOS.filter(q => q[0] !== 'caido').map(([s, n]) => [(e.st[s] ? '● ' : '○ ') + n, () => Cli.pide({ tipo: 'cmb', op: 'estEne', k, st: s })]), ['sep'], ['Ver ficha del bestiario', () => UI.fichaEnemigo(e.eid)]]);
+    } else { const e = E.combate.ene.find(x => x.k === k); if (e) aviso(e.n + (e.muerto ? ' (caído)' : '')) }
+  },
+  clicPJ(pid, ev) {
+    if (this.modo === 'objAliado' && this.pendiente) { Cli.pide({ tipo: 'cmb', ...this.pendiente, obj: pid }); this.modo = null; this.pendiente = null; return }
+    if (esDJ() && this.modo === 'djObj') { Cli.pide({ tipo: 'cmb', op: 'eneAtaca', k: this.eneSel, obj: pid }); this.modo = null; return }
+    if (esDJ()) UI.menu(ev.clientX, ev.clientY, [['tit', this.nom(pid)], ['−1 PG', () => Cli.pide({ tipo: 'cmb', op: 'pgPJ', pid, d: -1 })], ['−3 PG', () => Cli.pide({ tipo: 'cmb', op: 'pgPJ', pid, d: -3 })], ['+1 PG', () => Cli.pide({ tipo: 'cmb', op: 'pgPJ', pid, d: 1 })], ['+3 PG', () => Cli.pide({ tipo: 'cmb', op: 'pgPJ', pid, d: 3 })], ['+1 Estrés', () => Cli.pide({ tipo: 'cmb', op: 'pgPJ', pid, campo: 'stress', d: 1 })], ['−1 Estrés', () => Cli.pide({ tipo: 'cmb', op: 'pgPJ', pid, campo: 'stress', d: -1 })], ['sep'], ['Actuar por este jugador…', () => this.actuarPor(pid, ev)], ['Ver ficha', () => UI.verFicha(pid)]]);
+    else UI.verFicha(pid);
+  },
+  actuarPor(pid, ev) {
+    const f = this.f(pid); const it = [['tit', 'Acción de ' + this.nom(pid)]];
+    armasDe(f).forEach((w, i) => E.combate.ene.filter(e => !e.muerto).forEach(e => it.push(['Atacar a ' + e.n + ' con ' + w.n, () => Cli.pide({ tipo: 'cmb', op: 'atacar', pid, arma: i, obj: e.k })])));
+    it.push(['Cambiar de posición', () => Cli.pide({ tipo: 'cmb', op: 'posicion', pid })], ['Huir', () => Cli.pide({ tipo: 'cmb', op: 'huir', pid })], ['Esperar', () => Cli.pide({ tipo: 'cmb', op: 'pasar', pid })]);
+    UI.menu(ev.clientX, ev.clientY, it);
+  }
+};
+
+/* =================== INTERFAZ =================== */
+function aviso(txt, ms = 3800) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = txt; $('#toasts').appendChild(t); setTimeout(() => t.remove(), ms) }
+const UI = {
+  vistas: [], djVistas: ['s3', null, null, null], nVistas: 1, vistaActiva: 0, djNiebla: true, rejilla: false, nombres: true, cbMin: false,
+  tabIzq: 'escenas', tabDer: null, firmas: {}, sonido: false, mostrarVisto: null, buscaEsc: '', buscaEne: '',
+  arranca() {
+    $('#inicio').classList.add('oculto'); $('#app').classList.remove('oculto');
+    $('#b-codigo').textContent = E.codigo;
+    $('#b-codigo').onclick = () => { const u = location.origin + location.pathname + '?sala=' + E.codigo; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => aviso('Enlace copiado: ' + u), () => prompt('Copia este enlace para invitar', u)) };
+    $('#b-salir').onclick = () => { if (confirm(esDJ() ? '¿Cerrar la sala? La partida queda guardada en este navegador y puedes continuarla luego.' : '¿Salir de la partida?')) { if (esDJ()) DJ.guardaLocal(); else ls.set(KEY_JUG, { ...(ls.get(KEY_JUG) || {}), salio: true }); Red.cierra(); location.href = location.pathname } };
+    $('#b-sonido').onclick = () => { this.sonido = !this.sonido; $('#b-sonido').classList.toggle('on', this.sonido); this.musica(); aviso(this.sonido ? 'Música activada.' : 'Música apagada.') };
+    if (esDJ()) { $('#b-guardar').classList.remove('oculto'); $('#b-guardar').onclick = () => this.descarga(); $('#izq').classList.remove('oculto'); $('#cuerpo').classList.add('dj'); this.tabDer = 'registro' }
+    else this.tabDer = 'ficha';
+    $('#mostrar-x').onclick = () => { this.mostrarVisto = E.mostrar && E.mostrar.id; $('#mostrar').classList.add('oculto') };
+    this.movtabs(); this.montaVistas(); this.pinta();
+    window.addEventListener('resize', () => this.pintaEscenas());
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { $$('.menu-ctx').forEach(m => m.remove()) } });
+    setInterval(() => { if (PINGS.length) this.pintaEscenas() }, 1000);
+  },
+  descarga() { const b = new Blob([JSON.stringify({ tipo: 'lookoutside-partida', guardada: ahora(), estado: E })], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'partida ' + E.nombre.replace(/[^\w\s-]/g, '') + ' ' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) },
+  movtabs() {
+    const t = esDJ() ? [['mapa', '▦', 'Mapa'], ['izq', '☰', 'DJ'], ['der', '✉', 'Registro']] : [['mapa', '▦', 'Mapa'], ['ficha', '☺', 'Ficha'], ['dados', '⚀', 'Dados'], ['chat', '✉', 'Chat'], ['grupo', '♟', 'Grupo']];
+    $('#movtabs').innerHTML = t.map(([k, i, n], j) => `<button data-m="${k}" aria-selected="${j === 0}"><span class="ico">${i}</span>${n}</button>`).join('');
+    $$('#movtabs button').forEach(b => b.onclick = () => {
+      $$('#movtabs button').forEach(x => x.setAttribute('aria-selected', x === b)); const k = b.dataset.m;
+      $('#izq').classList.toggle('visible', k === 'izq'); $('#der').classList.toggle('visible', k !== 'mapa' && k !== 'izq');
+      if (!esDJ() && k !== 'mapa') { this.tabDer = k; this.firmas.der = null; this.pintaDer() }
+      if (k === 'mapa') setTimeout(() => this.pintaEscenas(), 30);
+    });
+  },
+  montaVistas() {
+    const c = $('#escenas'), n = esDJ() ? this.nVistas : 1; c.dataset.n = n; c.innerHTML = '';
+    this.vistas = [];
+    for (let i = 0; i < n; i++) { const d = document.createElement('div'); c.appendChild(d); this.vistas.push(new Vista(d, i)) }
+    const tr = document.createElement('div'); tr.id = 'turnos'; tr.className = 'oculto'; c.appendChild(tr);
+  },
+  ponVistas(n) { this.nVistas = n; this.montaVistas(); this.pintaEscenas() },
+  abreEnVista(esc) { if (!esDJ()) return; const i = clamp(this.vistaActiva, 0, this.vistas.length - 1); this.djVistas[i] = esc; this.vistas[i].pon(esc); this.firmas.izq = null },
+  pinta() {
+    if (!E || $('#app').classList.contains('oculto')) return;
+    $('#b-nombre').textContent = E.nombre; $('#b-dia').textContent = 'Día ' + E.campana.dia + '/15';
+    $('#b-jug').textContent = Object.values(E.jugadores).filter(j => j.rol === 'jug').length + '/8';
+    this.pintaEscenas(); if (esDJ()) this.pintaIzq(); this.pintaDer(); this.pintaTurnos(); this.pintaMostrar(); Combate.pinta();
+    const mf = this.modalFicha; if (mf && document.body.contains(mf.m) && !this.ocupado(mf.m) && E.jugadores[mf.pid] && this.firma('mf', [mf.pid, E.jugadores[mf.pid]])) mf.pinta();
+  },
+  pintaEscenas() {
+    if (!E) return;
+    this.vistas.forEach((v, i) => {
+      let esc = esDJ() ? this.djVistas[i] : null;
+      if (!esDJ()) { const t = tokenJug(YO.pid); esc = t ? t.esc : (this.escEsp && E.tokens && Object.values(E.tokens).some(q => q.esc === this.escEsp) ? this.escEsp : (Object.values(E.tokens).find(q => q.tipo === 'jug') || {}).esc) }
+      if (esc !== v.esc) v.pon(esc); else { v.cabecera(); v.pinta() }
+    });
+  },
+  pintaTurnos() { const T = E.turnos, el = $('#turnos'); if (!el) return; if (!T || !T.lista.length) { el.classList.add('oculto'); return } el.classList.remove('oculto'); el.innerHTML = T.lista.map((id, i) => `<span class="t ${i === T.i ? 'act' : ''}">${esc((E.tokens[id] || {}).n || '—')}</span>`).join('') + (esDJ() ? '<button class="btn peq" id="t-sig">Siguiente</button><button class="btn peq" id="t-x">✕</button>' : ''); if (esDJ()) { $('#t-sig').onclick = () => Cli.pide({ tipo: 'turnos', op: 'sig' }); $('#t-x').onclick = () => Cli.pide({ tipo: 'turnos', op: 'quitar' }) } },
+  pintaMostrar() { const m = E.mostrar, el = $('#mostrar'); if (!m || m.id === this.mostrarVisto) { el.classList.add('oculto'); return } $('img', el).src = imgSrc(m.img); $('p', el).textContent = m.txt || ''; el.classList.remove('oculto') },
+  bannerCombate(on) { let b = $('#b-cmb'); if (!on) { b && b.remove(); return } if (!b) { b = document.createElement('button'); b.id = 'b-cmb'; b.className = 'btn peq pri'; b.textContent = '⚔ Combate en curso'; $('#barra').insertBefore(b, $('#barra .esp')); b.onclick = () => { if (esDJ()) { this.cbMin = false; Combate.pinta() } else aviso('Hay un combate en marcha en el que no estás.') } } },
+  musica() {
+    const a = $('#musica'), m = E && E.musica; if (!m || m.pista < 0 || !this.sonido) { a.pause(); if (m && m.pista >= 0 && !this.sonido && !this.avisoSonido) { this.avisoSonido = 1; aviso('Suena música en la partida. Pulsa ♪ Sonido para oírla.') } return }
+    const src = D.musica[m.pista] && D.musica[m.pista].src; if (!src) return;
+    if (!a.src.endsWith(src)) { a.src = src; a.volume = .6 } a.play().catch(() => { });
+  },
+  ping(escId, x, y, color) { PINGS.push({ esc: escId, x, y, color, t: ahora() }); this.vistas.forEach(v => v.esc === escId && v.pinta()) },
+  efecto(k, pid) {
+    const j = E.jugadores[pid], n = j ? (j.ficha && j.ficha.name) || j.nombre : '';
+    if (k === 'mirado') { aviso(n + ' ha mirado fuera.', 6000); document.body.animate([{ filter: 'invert(1) hue-rotate(180deg)' }, { filter: 'none' }], { duration: 900, easing: 'steps(6)' }) }
+    if (k === 'colapso') { aviso(n + ' sufre un Colapso. Mirad el registro.', 6000); document.body.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 300, iterations: 2 }) }
+  },
+  fuera(m) { Red.cierra(); alert(m || 'Has salido de la partida.'); location.href = location.pathname },
+  // ---------- utilidades de interfaz
+  menu(x, y, items) {
+    $$('.menu-ctx').forEach(m => m.remove()); const m = document.createElement('div'); m.className = 'menu-ctx'; m.setAttribute('role', 'menu');
+    items.forEach(it => { if (it[0] === 'sep') { m.insertAdjacentHTML('beforeend', '<div class="sep"></div>'); return } if (it[0] === 'tit') { const d = document.createElement('div'); d.className = 'tit'; d.textContent = it[1]; m.appendChild(d); return }
+      const b = document.createElement('button'); b.textContent = it[0]; b.setAttribute('role', 'menuitem'); if (!it[1]) b.disabled = true; else b.onclick = () => { m.remove(); it[1]() }; m.appendChild(b) });
+    document.body.appendChild(m); const r = m.getBoundingClientRect();
+    m.style.left = clamp(x, 4, innerWidth - r.width - 4) + 'px'; m.style.top = clamp(y, 4, innerHeight - r.height - 4) + 'px';
+    m.style.maxHeight = (innerHeight - 8) + 'px'; m.style.overflow = 'auto';
+    setTimeout(() => { const f = e => { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', f, true) } }; document.addEventListener('pointerdown', f, true) }, 0);
+    const p = $('button:not(:disabled)', m); p && p.focus();
+  },
+  modal(html, alMontar) {
+    const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="caja" role="dialog" aria-modal="true"><button class="btn cerrar" aria-label="Cerrar">✕</button>${html}</div>`;
+    document.body.appendChild(m); const cierra = () => m.remove(); $('.cerrar', m).onclick = cierra; m.addEventListener('pointerdown', e => { if (e.target === m) cierra() });
+    m.addEventListener('keydown', e => { if (e.key === 'Escape') cierra() }); alMontar && alMontar(m, cierra); const f = $('input,select,textarea,button:not(.cerrar)', m); f && f.focus(); return m;
+  },
+  pregunta(txt, botones) { this.modal(`<h2>Petición</h2><p>${esc(txt)}</p><div class="fila">${botones.map((b, i) => `<button class="btn ${i ? '' : 'pri'}" data-i="${i}">${esc(b[0])}</button>`).join('')}</div>`, (m, c) => $$('[data-i]', m).forEach(b => b.onclick = () => { c(); botones[+b.dataset.i][1]() })) },
+  pideTirada(p) {
+    const f = miJug() && miJug().ficha; const v = f ? atributos(f)[p.atr] : 0;
+    this.modal(`<h2>El DJ te pide una tirada</h2><p>${esc(ATR[p.atr])} · dificultad ${p.dif}${p.motivo ? '<br><span class="nota">' + esc(p.motivo) + '</span>' : ''}</p><p class="nota">Tiras 1d20 + ${esc(ATR[p.atr])} (${v}).</p><button class="btn pri" id="pt-ok">Tirar</button>`, (m, c) => { $('#pt-ok', m).onclick = () => { Cli.pide({ tipo: 'tirada', atr: p.atr, dif: p.dif, motivo: p.motivo, secreta: p.secreta, respuesta: p.id }); c() } });
+  },
+  elegirEnemigo(alElegir) {
+    this.modal(`<h2>Elegir enemigo</h2><input type="text" class="buscador" placeholder="Buscar por nombre o zona" id="ee-b"><div class="lista" id="ee-l" style="max-height:60vh;overflow:auto"></div>`, (m, c) => {
+      const pinta = () => { const q = $('#ee-b', m).value.toLowerCase(); $('#ee-l', m).innerHTML = D.enemigos.filter(e => !q || (e.n + ' ' + e.z).toLowerCase().includes(q)).slice(0, 120).map(e => `<button class="it" data-i="${e.i}" style="text-align:left"><img src="${esc(e.ic || e.full)}" alt=""><span class="t"><b>${esc(e.n)}</b><small>${e.pg} PG · ${esc(e.dmg)} ${esc(e.dt)} · Arm ${e.ar}</small></span></button>`).join(''); $$('[data-i]', m).forEach(b => b.onclick = () => { c(); alElegir(+b.dataset.i) }) };
+      $('#ee-b', m).oninput = pinta; pinta();
+    });
+  },
+  fichaEnemigo(eid) { const e = D.eneN[eid]; if (!e) return; this.modal(`<div class="fila" style="align-items:flex-start"><img src="${esc(e.full || e.ic)}" style="max-width:180px;max-height:240px;image-rendering:pixelated;background:#000" alt=""><div style="flex:1"><h2>${esc(e.n)}</h2><p class="nota">${e.pg} PG · ${esc(e.dmg)} ${esc(e.dt)} · Armadura ${e.ar}${e.rng ? ' · ataca a distancia' : ''}${e.hits > 1 ? ' · ' + e.hits + ' golpes' : ''}</p><p class="nota">Débil a: ${esc(e.w.join(', ') || '—')}<br>Resiste: ${esc(e.r.join(', ') || '—')}</p></div></div><p style="line-height:1.5">${esc(e.sp || 'Sin habilidad especial.')}</p>`) },
+  verFicha(pid) {
+    const j = E.jugadores[pid]; if (!j || !j.ficha) return;
+    this.modal(`<div id="vf"></div>`, (m) => { const pinta = () => { $('#vf', m).innerHTML = this.htmlFicha(pid, esDJ() || pid === YO.pid); this.enlazaFicha($('#vf', m), pid) }; pinta(); m._pinta = pinta; this.modalFicha = { m, pid, pinta } });
+  },
+  // ---------- ficha (panel y modal)
+  htmlFicha(pid, editable) {
+    const j = E.jugadores[pid], f = j.ficha, r = resumenFicha(f), cl = claseDe(f), cara = imgSrc(f.portrait), propia = pid === YO.pid;
+    const B = (campo, d, txt, k) => editable ? `<button class="btn peq" data-c="${campo}" data-d="${d}" ${k ? `data-k="${k}"` : ''} aria-label="${txt}">${txt}</button>` : '';
+    return `<div class="fi-cab"><div class="ret" style="${cara ? `background-image:url('${esc(cara)}')` : `background:${j.color}`}">${cara ? '' : esc((r.n || '?')[0])}</div><div style="min-width:0"><b>${esc(r.n)}</b><span class="nota">${esc(f.cls || 'Sin clase')} · ${esc(j.nombre)}${j.on === false ? ' · desconectado' : ''}${f.look === 'si' ? ' · <span style="color:var(--rosa)">ha mirado fuera</span>' : ''}</span></div></div>
+     <div class="barras">
+      <div class="barra"><span class="l">PG</span><span class="b"><i style="width:${clamp(r.pg / r.pgMax, 0, 1) * 100}%"></i></span><span class="v">${B('pg', -1, '−')}${r.pg}/${r.pgMax}${B('pg', 1, '+')}</span></div>
+      <div class="barra est"><span class="l">Estrés</span><span class="b"><i style="width:${clamp(r.est / Math.max(1, r.ctrl), 0, 1) * 100}%"></i></span><span class="v">${B('stress', -1, '−')}${r.est}/${r.ctrl}${B('stress', 1, '+')}</span></div>
+      <div class="barra ene"><span class="l">Energía</span><span class="b"><i style="width:${clamp(r.en / 5, 0, 1) * 100}%"></i></span><span class="v">${B('energy', -1, '−')}${r.en}${B('energy', 1, '+')}</span></div></div>
+     <div class="atrs"><div><b>${r.atr[0]}</b><small>Fuerza</small></div><div><b>${r.atr[1]}</b><small>Destreza</small></div><div><b>${r.atr[2]}</b><small>Control</small></div><div><b>${r.ar}</b><small>Armadura</small></div></div>
+     <div class="fila"><span class="chip">Posición: ${esc(f.pos || 'Frente')}</span>${editable ? '<button class="btn peq" data-c="pos" data-d="0">Cambiar</button>' : ''}</div>
+     <div class="grupo-t">Estados</div><div class="ests">${ESTADOS.filter(q => q[0] in f.st).map(([k, n, , , niv]) => `<button ${editable ? '' : 'disabled'} class="${f.st[k] ? 'on' : ''}" data-c="st" data-k="${k}" data-d="${niv ? (f.st[k] >= 3 ? -3 : 1) : 0}">${n}${niv && f.st[k] ? ' ' + f.st[k] : ''}</button>`).join('')}</div>
+     <div class="grupo-t">Inventario ${f.inv.filter(s => s.n && s.n.trim()).length}/${cl ? cl.inv : 8}</div>
+     <div class="inv">${f.inv.map((s, i) => editable ? `<div class="s"><span class="k">${s.k === 'arma' ? 'arma' : s.n ? 'obj' : ''}</span><input type="text" data-inv="${i}" value="${esc(s.n)}" placeholder="—" aria-label="Hueco ${i + 1}">${s.k === 'arma' && s.d ? `<span class="chip">${esc(s.d)}</span>` : ''}</div>` : (s.n ? `<div class="s"><span class="k">${s.k === 'arma' ? 'arma' : 'obj'}</span><span>${esc(s.n)}${s.d ? ' · ' + esc(s.d) : ''}</span></div>` : '')).join('')}</div>
+     ${cl ? `<div class="grupo-t">${esc(cl.n)}: especial y habilidades</div><p class="nota">${esc((cl.esp || []).join(' '))}</p>${cl.hab.filter(h => f.abil[h.n] || h.t === 'U').map(h => `<p class="nota"><b style="color:var(--text)">${esc(h.n)}</b> ${h.t === 'P' ? '(pasiva)' : h.t === 'U' ? '(única)' : '(1 Energía)'}: ${esc(h.d)}</p>`).join('') || '<p class="nota">Sin habilidades elegidas en la ficha.</p>'}` : ''}
+     <div class="grupo-t">Colapsos</div>${[...f.colA, ...f.colB].filter(c => c.n && c.n.trim()).map(c => `<p class="nota"><b style="color:var(--rosa)">${esc(c.n)}</b>: ${esc(c.c)} <i>${esc(c.b)}</i></p>`).join('') || '<p class="nota">Ninguno todavía.</p>'}
+     ${editable ? `<div class="grupo-t">Notas</div><textarea data-diario rows="4">${esc(f.diario || '')}</textarea>` : ''}
+     <div class="fila" style="margin-top:10px">${propia ? '<a class="btn peq" href="ficha.html" target="_blank" rel="noopener">Abrir ficha completa</a><button class="btn peq" data-recarga>Traer cambios de mi ficha</button>' : ''}${esDJ() ? '<button class="btn peq" data-colapso>Forzar Colapso</button>' : ''}${editable && f.look !== 'si' ? '<button class="btn peq pri" data-mirar>Mirar fuera…</button>' : ''}</div>`;
+  },
+  enlazaFicha(el, pid) {
+    $$('[data-c]', el).forEach(b => b.onclick = () => Cli.pide({ tipo: 'cambia', pid, campo: b.dataset.c, d: +b.dataset.d, k: b.dataset.k }));
+    const guarda = () => { const f = JSON.parse(JSON.stringify(E.jugadores[pid].ficha)); f.portrait = imgSrc(f.portrait); $$('[data-inv]', el).forEach(i => { const s = f.inv[+i.dataset.inv]; if (s.n !== i.value) { s.n = i.value; if (!i.value) Object.assign(s, slotd()) } }); const d = $('[data-diario]', el); if (d) f.diario = d.value; Cli.pide({ tipo: 'ficha', pid, ficha: f }) };
+    $$('[data-inv]', el).forEach(i => i.onchange = guarda); const d = $('[data-diario]', el); if (d) d.onchange = guarda;
+    const m = $('[data-mirar]', el); if (m) m.onclick = () => { if (confirm('Mirar fuera no tiene vuelta atrás: pierdes el +1 a Control de no haber mirado y tus Colapsos irán a la tabla B. ¿Seguro?')) Cli.pide({ tipo: 'mirar', pid }) };
+    const c = $('[data-colapso]', el); if (c) c.onclick = () => Cli.pide({ tipo: 'colapso', pid });
+    const r = $('[data-recarga]', el); if (r) r.onclick = () => { const f = ls.get(KEY_FICHA); if (!f) return aviso('No hay ficha guardada en este navegador.'); Cli.pide({ tipo: 'ficha', pid, ficha: f }); aviso('Ficha actualizada desde la ficha del manual.') };
+  },
+  firma(k, obj) { const s = JSON.stringify(obj); if (this.firmas[k] === s) return false; this.firmas[k] = s; return true },
+  ocupado(el) { const a = document.activeElement; return a && el.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName) },
+  pintaSel(v) { },
+  // ---------- panel derecho
+  pintaDer() {
+    const el = $('#der');
+    const tabs = esDJ() ? [['registro', 'Registro y chat'], ['dados', 'Dados']] : [['ficha', 'Ficha'], ['dados', 'Dados'], ['chat', 'Chat'], ['grupo', 'Grupo']];
+    if (!$('.tabs', el)) { el.innerHTML = `<div class="tabs" role="tablist"></div><div class="tabcont"></div><div class="pie"></div>` }
+    const tb = $('.tabs', el); if (this.firma('derTabs', [this.tabDer])) { tb.innerHTML = tabs.map(([k, n]) => `<button role="tab" aria-selected="${k === this.tabDer}" data-t="${k}">${n}</button>`).join(''); $$('button', tb).forEach(b => b.onclick = () => { this.tabDer = b.dataset.t; this.firmas.der = null; this.pintaDer() }) }
+    const cont = $('.tabcont', el), pie = $('.pie', el), t = this.tabDer;
+    if (t === 'ficha') { const j = miJug(); if (j && j.ficha) { if (!this.ocupado(cont) && this.firma('der', ['f', j.ficha, E.imgs[j.ficha.portrait] ? 1 : 0, j.on])) { cont.innerHTML = this.htmlFicha(YO.pid, true); this.enlazaFicha(cont, YO.pid) } } else if (this.firma('der', ['esp'])) cont.innerHTML = '<p class="nota">Estás mirando como espectador.</p>'; pie.innerHTML = '' }
+    else if (t === 'dados') { if (this.firma('der', ['d', miJug() && miJug().ficha && atributos(miJug().ficha), esDJ() && Object.keys(E.jugadores)])) { cont.innerHTML = this.htmlDados(); this.enlazaDados(cont) } pie.innerHTML = ''; }
+    else if (t === 'grupo') { if (!this.ocupado(cont) && this.firma('der', ['g', E.jugadores, E.campana, E.imgs && Object.keys(E.imgs).length])) { cont.innerHTML = this.htmlGrupo(); this.enlazaGrupo(cont) } pie.innerHTML = '' }
+    else { // registro / chat
+      if (this.firma('der', ['l', E.log.length && E.log[E.log.length - 1].id, E.log.length])) { const abajo = cont.scrollHeight - cont.scrollTop - cont.clientHeight < 60; cont.innerHTML = `<div id="log">${E.log.slice(-150).map(m => this.htmlMsg(m)).join('')}</div>`; if (abajo || !this._logVisto) cont.scrollTop = cont.scrollHeight; this._logVisto = 1 }
+      if (!$('.chatbox', pie) || this.firma('pie', [Object.keys(E.jugadores).length])) {
+        const v = $('.chatbox input', pie) ? $('.chatbox input', pie).value : '';
+        const dest = esDJ() ? [['todos', 'A todos'], ...Object.values(E.jugadores).map(j => [j.pid, 'Solo ' + j.nombre])] : [['todos', 'A todos'], ['dj', 'Solo al DJ']];
+        pie.innerHTML = `<form class="chatbox"><select aria-label="Destinatario">${dest.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select><input type="text" maxlength="600" placeholder="Escribe… (/r 2d6 para tirar)" aria-label="Mensaje"><button class="btn">Enviar</button></form>`;
+        $('input', pie).value = v;
+        $('form', pie).onsubmit = ev => { ev.preventDefault(); const i = $('input', pie), txt = i.value.trim(); if (!txt) return; const m = txt.match(/^\/r(?:oll)?\s+(.+)$/i); if (m) Cli.pide({ tipo: 'dado', expr: m[1] }); else Cli.pide({ tipo: 'chat', txt, para: $('select', pie).value }); i.value = '' };
+      }
+    }
+  },
+  htmlMsg(m) {
+    const p = m.priv ? ' priv' : '', h = `<span class="h">${hora(m.t)}</span>`;
+    if (m.tipo === 'chat') return `<div class="msg${p}">${h}<span class="de" style="color:${esc(m.color)}">${esc(m.deN)}${m.priv ? ' (privado)' : ''}</span>${esc(m.txt)}</div>`;
+    if (m.tipo === 'tirada') return `<div class="msg tirada${p} ${m.ok ? 'exito' : 'fallo'}">${h}<span class="de" style="color:${esc(m.color)}">${esc(m.deN)}${m.priv ? ' (secreta)' : ''}</span>${esc(m.atr)}${m.motivo ? ' · ' + esc(m.motivo) : ''}<br>d20 <b>${m.r}</b> + ${m.base} = <span class="res">${m.tot}</span> contra ${m.dif} · <b>${m.crit ? '¡Éxito crítico!' : m.pifia ? '¡Fallo catastrófico!' : m.ok ? 'Éxito' : 'Fallo'}</b></div>`;
+    if (m.tipo === 'dado') return `<div class="msg tirada${p}">${h}<span class="de" style="color:${esc(m.color)}">${esc(m.deN)}${m.priv ? ' (secreta)' : ''}</span>${esc(m.expr)}: [${m.r.join(', ')}]${m.k ? (m.k > 0 ? ' +' : ' ') + m.k : ''} = <span class="res">${m.tot}</span></div>`;
+    if (m.tipo === 'evento') return `<div class="msg" style="border-left-color:${m.clase === 'colapso' || m.clase === 'mirado' ? 'var(--rosa)' : 'var(--lamp)'}">${h}${esc(m.txt)}</div>`;
+    return `<div class="msg sis${p}">${h}${esc(m.txt)}</div>`;
+  },
+  htmlDados() {
+    const f = miJug() && miJug().ficha, a = f ? atributos(f) : [0, 0, 0];
+    let h = `<h3>Tirada de atributo</h3><p class="nota">1d20 + atributo contra la dificultad. Ventaja la baja a 8 y desventaja la sube a 16.</p>
+     ${esDJ() ? `<label for="dd-pj">Tirar por</label><select id="dd-pj"><option value="">El DJ (sin atributo)</option>${Object.values(E.jugadores).filter(j => j.ficha).map(j => `<option value="${j.pid}">${esc(j.ficha.name || j.nombre)}</option>`).join('')}</select>` : ''}
+     <div class="dado-atr" style="margin-top:8px">${ATR.map((n, i) => `<button class="btn" data-atr="${i}"><b>${esDJ() ? '·' : '+' + a[i]}</b>${n}</button>`).join('')}</div>
+     <label>Dificultad</label><div class="difs">${[[8, 'Fácil'], [12, 'Normal'], [16, 'Difícil'], [18, 'Extrema']].map(([d, n]) => `<button class="btn peq ${d === 12 ? 'on' : ''}" data-dif="${d}">${d} ${n}</button>`).join('')}</div>
+     <div class="fila" style="margin-top:8px"><label class="fila" style="margin:0;color:var(--text)"><input type="checkbox" id="dd-v" style="width:auto;min-height:0"> Ventaja</label><label class="fila" style="margin:0;color:var(--text)"><input type="checkbox" id="dd-d" style="width:auto;min-height:0"> Desventaja</label><label class="fila" style="margin:0;color:var(--text)"><input type="checkbox" id="dd-s" style="width:auto;min-height:0"> Secreta (solo el DJ)</label></div>
+     <label for="dd-m">Para qué (opcional)</label><input type="text" id="dd-m" maxlength="80" placeholder="Forzar la puerta del 31">
+     <h3 style="margin-top:16px">Otros dados</h3><div class="fila">${['1d4', '1d6', '1d8', '1d10', '1d12', '1d20', '2d6'].map(d => `<button class="btn peq" data-dado="${d}">${d}</button>`).join('')}</div>
+     <form class="fila" id="dd-f" style="margin-top:6px"><input type="text" id="dd-e" placeholder="3d6+2" style="flex:1" aria-label="Expresión de dados"><button class="btn peq">Tirar</button></form>`;
+    if (esDJ()) h += `<h3 style="margin-top:16px">Pedir una tirada</h3><div class="lista">${Object.values(E.jugadores).filter(j => j.ficha).map(j => `<label class="fila" style="margin:0;color:var(--text)"><input type="checkbox" data-pp="${j.pid}" style="width:auto;min-height:0"> ${esc(j.ficha.name || j.nombre)}</label>`).join('') || '<p class="nota">No hay jugadores.</p>'}</div>
+      <div class="fila" style="margin-top:6px"><select id="pp-a" style="flex:1">${ATR.map((n, i) => `<option value="${i}">${n}</option>`).join('')}</select><select id="pp-d" style="flex:1"><option>8</option><option selected>12</option><option>16</option><option>18</option></select></div>
+      <input type="text" id="pp-m" maxlength="80" placeholder="Motivo (lo verán)" style="margin-top:6px"><label class="fila" style="color:var(--text)"><input type="checkbox" id="pp-s" style="width:auto;min-height:0"> Resultado secreto</label><button class="btn pri" id="pp-ok">Pedir tirada</button>`;
+    return h;
+  },
+  enlazaDados(el) {
+    let dif = 12;
+    $$('[data-dif]', el).forEach(b => b.onclick = () => { dif = +b.dataset.dif; $$('[data-dif]', el).forEach(x => x.classList.toggle('on', x === b)) });
+    $$('[data-atr]', el).forEach(b => b.onclick = () => { const pj = esDJ() ? $('#dd-pj', el).value : null; Cli.pide({ tipo: 'tirada', atr: +b.dataset.atr, dif, vent: $('#dd-v', el).checked, desv: $('#dd-d', el).checked, secreta: $('#dd-s', el).checked, motivo: $('#dd-m', el).value, pid: pj || undefined }); if (!esDJ() && innerWidth < 900) aviso('Tirada enviada. El resultado sale en el chat.', 2200) });
+    $$('[data-dado]', el).forEach(b => b.onclick = () => Cli.pide({ tipo: 'dado', expr: b.dataset.dado, secreta: $('#dd-s', el).checked }));
+    $('#dd-f', el).onsubmit = ev => { ev.preventDefault(); const v = $('#dd-e', el).value; if (!parseDado(v)) return aviso('Escribe algo como 2d6+1'); Cli.pide({ tipo: 'dado', expr: v, secreta: $('#dd-s', el).checked }) };
+    const ok = $('#pp-ok', el); if (ok) ok.onclick = () => { const pids = $$('[data-pp]', el).filter(x => x.checked).map(x => x.dataset.pp); if (!pids.length) return aviso('Marca al menos a un jugador.'); Cli.pide({ tipo: 'pedirTirada', pids, atr: +$('#pp-a', el).value, dif: +$('#pp-d', el).value, motivo: $('#pp-m', el).value, secreta: $('#pp-s', el).checked }); aviso('Petición enviada.') };
+  },
+  htmlGrupo() {
+    const C = E.campana;
+    return `<h3>Jugadores</h3><div class="lista">${Object.values(E.jugadores).map(j => { const f = j.ficha, r = f ? resumenFicha(f) : null; const cara = f && imgSrc(f.portrait);
+      return `<button class="it" data-pj="${j.pid}" style="text-align:left;border-left:4px solid ${j.color}"><span class="ret" style="width:34px;height:34px;flex:none;background:${cara ? `#000 url('${esc(cara)}') center/cover` : j.color}"></span><span class="t"><b>${esc(r ? r.n : j.nombre)}${j.on === false ? ' · fuera' : ''}</b><small>${esc(j.nombre)}${r ? ` · ${r.pg}/${r.pgMax} PG · Estrés ${r.est}/${r.ctrl}` : ' · espectador'}</small></span></button>` }).join('')}</div>
+     <h3 style="margin-top:16px">Inventario común</h3><div class="lista">${C.inventario.map((x, i) => `<div class="it"><span class="t">${esc(x)}</span><button class="btn peq" data-inv-x="${i}" aria-label="Quitar">✕</button></div>`).join('') || '<p class="nota">Vacío.</p>'}</div>
+     <form class="fila" id="ic-f" style="margin-top:6px"><input type="text" maxlength="60" placeholder="Añadir algo" style="flex:1" aria-label="Objeto común"><button class="btn peq">Añadir</button></form>
+     <h3 style="margin-top:16px">Botín por repartir</h3><div class="lista">${C.botin.map((x, i) => `<div class="it"><span class="t">${esc(x)}</span>${miJug() && miJug().ficha ? `<button class="btn peq" data-coger="${i}">Cogerlo</button>` : ''}</div>`).join('') || '<p class="nota">El DJ todavía no ha dejado nada.</p>'}</div>
+     <h3 style="margin-top:16px">Vecinos acogidos</h3><div class="lista">${C.vecinos.map(v => `<div class="it"><span class="t"><b>${esc(v.n)}</b><small>${esc(v.nt)}</small></span></div>`).join('') || '<p class="nota">Nadie, de momento.</p>'}</div>`;
+  },
+  enlazaGrupo(el) {
+    $$('[data-pj]', el).forEach(b => b.onclick = () => this.verFicha(b.dataset.pj));
+    $$('[data-inv-x]', el).forEach(b => b.onclick = () => Cli.pide({ tipo: 'inventarioComun', op: 'menos', i: +b.dataset.invX }));
+    $$('[data-coger]', el).forEach(b => b.onclick = () => Cli.pide({ tipo: 'coger', i: +b.dataset.coger }));
+    const f = $('#ic-f', el); if (f) f.onsubmit = ev => { ev.preventDefault(); const i = $('input', f); if (i.value.trim()) Cli.pide({ tipo: 'inventarioComun', op: 'mas', txt: i.value.trim() }); i.value = '' };
+  }
+};
+
+/* =================== PANEL DEL DJ =================== */
+Object.assign(UI, {
+  pintaIzq() {
+    const el = $('#izq');
+    const tabs = [['escenas', 'Escenas'], ['enemigos', 'Enemigos'], ['grupo', 'Grupo'], ['campana', 'Campaña'], ['opciones', 'Opciones']];
+    if (!$('.tabs', el)) el.innerHTML = `<div class="tabs" role="tablist"></div><div class="tabcont"></div>`;
+    const tb = $('.tabs', el); if (this.firma('izqTabs', [this.tabIzq])) { tb.innerHTML = tabs.map(([k, n]) => `<button role="tab" aria-selected="${k === this.tabIzq}" data-t="${k}">${n}</button>`).join(''); $$('button', tb).forEach(b => b.onclick = () => { this.tabIzq = b.dataset.t; this.firmas.izq = null; this.pintaIzq() }) }
+    const c = $('.tabcont', el), t = this.tabIzq;
+    if (this.ocupado(c)) return;
+    const vista = this.vistas[this.vistaActiva] || this.vistas[0], escAct = vista && vista.esc;
+    if (t === 'escenas') { if (this.firma('izq', ['e', this.buscaEsc, escAct, Object.values(E.tokens).map(q => q.esc + q.tipo), this.nVistas])) { c.innerHTML = this.htmlEscenas(escAct); this.enlazaEscenas(c) } }
+    else if (t === 'enemigos') { if (this.firma('izq', ['n', this.buscaEne, escAct, Object.keys(E.tokens).length])) { c.innerHTML = this.htmlEnemigos(escAct); this.enlazaEnemigos(c, escAct) } }
+    else if (t === 'grupo') { if (this.firma('izq', ['g', E.jugadores, Object.values(E.tokens).filter(q => q.tipo === 'jug').map(q => q.esc), E.imgs && Object.keys(E.imgs).length])) { c.innerHTML = this.htmlGrupoDJ(); this.enlazaGrupoDJ(c) } }
+    else if (t === 'campana') { if (this.firma('izq', ['c', E.campana, E.musica, E.turnos, !!E.mostrar])) { c.innerHTML = this.htmlCampana(); this.enlazaCampana(c) } }
+    else if (t === 'opciones') { if (this.firma('izq', ['o', E.opc, this.djNiebla, this.rejilla, this.nombres, E.pass, escAct])) { c.innerHTML = this.htmlOpciones(escAct); this.enlazaOpciones(c, escAct) } }
+  },
+  htmlEscenas(escAct) {
+    const b = this.buscaEsc.toLowerCase();
+    const conJug = new Set(Object.values(E.tokens).filter(t => t.tipo === 'jug').map(t => t.esc));
+    const conAlgo = new Set(Object.values(E.tokens).map(t => t.esc));
+    const fila = id => `<button class="it" data-esc="${id}" style="text-align:left;${id === escAct ? 'border-color:var(--lamp)' : ''}"><span class="t"><b>${esc(escInfo(id) ? escInfo(id).n : id)}</b><small>${conJug.has(id) ? '● jugadores aquí' : conAlgo.has(id) ? 'tokens' : ''}</small></span></button>`;
+    let h = `<div class="fila" style="margin-bottom:8px"><span class="nota">Vistas:</span>${[1, 2, 4].map(n => `<button class="btn peq ${this.nVistas === n ? 'on' : ''}" data-nv="${n}">${n}</button>`).join('')}<button class="btn peq" id="v-jug">Ver dónde están</button></div>
+      <p class="nota">Pulsa un panel del mapa y luego una sala para abrirla ahí.</p>
+      <input type="text" class="buscador" id="b-esc" placeholder="Buscar sala o zona" value="${esc(this.buscaEsc)}">`;
+    if (escAct) h += `<div class="caja" style="padding:8px;margin-bottom:8px"><b class="pix">${esc(nombreEsc(escAct))}</b><div class="fila" style="margin-top:6px"><button class="btn peq" id="e-traer">Traer aquí a los jugadores</button><button class="btn peq" id="e-inicio">Usar como inicio</button></div>${(escInfo(escAct).notas || []).map(n => `<p class="nota" style="margin:6px 0 0">${esc(n)}</p>`).join('')}</div>`;
+    if (b) { const hits = Object.keys(D.salas).map(k => 's' + k).filter(id => nombreEsc(id).toLowerCase().includes(b)).slice(0, 60); return h + `<div class="lista">${hits.map(fila).join('') || '<p class="nota">Nada.</p>'}</div>` }
+    D.pisos.forEach(p => {
+      const zonas = (p.zonas || []).filter(z => D.zonas[z]); if (!p.img && !zonas.length) return;
+      h += `<div class="grupo-t">${esc(p.n)}</div>`;
+      if (p.img) h += fila('f' + p.id);
+      zonas.forEach(z => { const Z = D.zonas[z], salas = (Z.salas || []).filter(s => D.salas[s]); if (!salas.length) return; const abierta = salas.some(s => conAlgo.has('s' + s) || 's' + s === escAct);
+        h += `<details class="zona" ${abierta ? 'open' : ''}><summary>${esc(Z.n)}${salas.some(s => conJug.has('s' + s)) ? ' ●' : ''}</summary><div class="lista">${salas.map(s => fila('s' + s)).join('')}</div></details>` });
+    });
+    return h;
+  },
+  enlazaEscenas(c) {
+    $$('[data-esc]', c).forEach(b => b.onclick = () => { this.abreEnVista(b.dataset.esc); this.firmas.izq = null; this.pintaIzq() });
+    $$('[data-nv]', c).forEach(b => b.onclick = () => { this.ponVistas(+b.dataset.nv); this.firmas.izq = null; this.pintaIzq() });
+    $('#v-jug', c).onclick = () => { const L = [...new Set(Object.values(E.tokens).filter(t => t.tipo === 'jug').map(t => t.esc))]; if (!L.length) return aviso('No hay jugadores en el mapa.'); const n = L.length > 2 ? 4 : L.length; if (n !== this.nVistas) this.ponVistas(n); L.slice(0, 4).forEach((e, i) => { this.djVistas[i] = e; this.vistas[i] && this.vistas[i].pon(e) }); this.firmas.izq = null; this.pintaIzq() };
+    const bi = $('#b-esc', c); bi.oninput = () => { this.buscaEsc = bi.value; this.firmas.izq = null; const p = bi.selectionStart; this.pintaIzq(); const n = $('#b-esc', c); if (n) { n.focus(); n.setSelectionRange(p, p) } };
+    const tr = $('#e-traer', c); if (tr) tr.onclick = () => { const v = this.vistas[this.vistaActiva] || this.vistas[0]; const tids = Object.values(E.tokens).filter(t => t.tipo === 'jug').map(t => t.id); if (!tids.length) return aviso('No hay jugadores.'); if (confirm('¿Llevar a todos los jugadores a ' + nombreEsc(v.esc) + '?')) Cli.pide({ tipo: 'moverA', tids, esc: v.esc }) };
+    const ini = $('#e-inicio', c); if (ini) ini.onclick = () => { const v = this.vistas[this.vistaActiva] || this.vistas[0]; Cli.pide({ tipo: 'opc', opc: { inicio: v.esc } }); aviso('Los nuevos jugadores aparecerán en ' + nombreEsc(v.esc) + '.') };
+  },
+  htmlEnemigos(escAct) {
+    const q = (this.buscaEne || '').toLowerCase();
+    const aqui = escAct ? tokensDe(escAct).filter(t => t.tipo !== 'jug') : [];
+    let h = escAct ? `<p class="nota">Pulsa un enemigo para ponerlo en <b>${esc(nombreEsc(escAct))}</b>. Luego arrástralo donde quieras.</p>` : '<p class="nota">Abre primero una escena en el mapa.</p>';
+    h += `<label class="fila" style="color:var(--text)"><input type="checkbox" id="en-oc" style="width:auto;min-height:0" ${this.enOculto ? 'checked' : ''}> Ponerlos ocultos (los jugadores no los ven)</label><label class="fila" style="color:var(--text)"><input type="checkbox" id="en-cu" style="width:auto;min-height:0" ${this.enCuerpo ? 'checked' : ''}> Token a cuerpo entero</label>`;
+    if (aqui.length) h += `<div class="grupo-t">En esta escena</div><div class="lista">${aqui.map(t => { const en = D.eneN[t.eid]; return `<div class="it"><img src="${esc(en ? en.ic || en.full : imgSrc(t.img))}" alt=""><span class="t"><b>${esc(t.n)}${t.oculto ? ' · oculto' : ''}${t.muerto ? ' · muerto' : ''}</b><small>${t.pgMax ? t.pg + '/' + t.pgMax + ' PG' : 'PNJ'}</small></span><button class="btn peq" data-borra="${t.id}" aria-label="Quitar">✕</button></div>` }).join('')}</div>
+      <div class="fila" style="margin-top:6px"><button class="btn peq pri" id="en-cmb">⚔ Combate con los de esta sala</button></div>`;
+    h += `<div class="grupo-t">Vecinos y PNJ</div><form class="fila" id="pnj-f"><input type="text" maxlength="30" placeholder="Nombre" style="flex:1" aria-label="Nombre del PNJ"><button class="btn peq">Poner</button></form><label class="btn peq" style="margin-top:6px;cursor:var(--ptr)">Con imagen…<input type="file" accept="image/*" id="pnj-img" class="oculto"></label>`;
+    h += `<div class="grupo-t">Bestiario</div><input type="text" class="buscador" id="b-ene" placeholder="Buscar enemigo o zona" value="${esc(this.buscaEne || '')}"><div class="lista">${D.enemigos.filter(e => !q || (e.n + ' ' + e.z).toLowerCase().includes(q)).slice(0, 80).map(e => `<button class="it" data-ene="${e.i}" style="text-align:left"><img src="${esc(e.ic || e.full)}" alt="" loading="lazy"><span class="t"><b>${esc(e.n)}</b><small>${e.pg} PG · ${esc(e.dmg)} · Arm ${e.ar}</small></span></button>`).join('')}</div>`;
+    return h;
+  },
+  enlazaEnemigos(c, escAct) {
+    $('#en-oc', c).onchange = e => { this.enOculto = e.target.checked; this.firmas.izq = null };
+    $('#en-cu', c).onchange = e => { this.enCuerpo = e.target.checked; this.firmas.izq = null };
+    $$('[data-ene]', c).forEach(b => b.onclick = () => { if (!escAct) return aviso('Abre una escena en el mapa.'); Cli.pide({ tipo: 'ponEne', eid: +b.dataset.ene, esc: escAct, oculto: !!this.enOculto, modo: this.enCuerpo ? 'cuerpo' : 'icono' }) });
+    $$('[data-borra]', c).forEach(b => b.onclick = () => Cli.pide({ tipo: 'borraTok', tid: b.dataset.borra }));
+    const bi = $('#b-ene', c); bi.oninput = () => { this.buscaEne = bi.value; this.firmas.izq = null; const p = bi.selectionStart; this.pintaIzq(); const n = $('#b-ene', c); if (n) { n.focus(); n.setSelectionRange(p, p) } };
+    const cm = $('#en-cmb', c); if (cm) cm.onclick = () => this.dialogoCombate(tokensDe(escAct).filter(t => t.tipo === 'ene' && !t.muerto).map(t => t.id));
+    $('#pnj-f', c).onsubmit = ev => { ev.preventDefault(); const n = $('input', ev.target).value.trim(); if (!n || !escAct) return; Cli.pide({ tipo: 'ponTok', esc: escAct, n, oculto: !!this.enOculto }); $('input', ev.target).value = '' };
+    $('#pnj-img', c).onchange = ev => { const fl = ev.target.files[0]; if (!fl || !escAct) return; reduceImagen(fl, 256).then(url => { const n = prompt('Nombre del token', fl.name.replace(/\.\w+$/, '')) || 'PNJ'; Cli.pide({ tipo: 'ponTok', esc: escAct, n, img: url, oculto: !!this.enOculto }) }) };
+  },
+  htmlGrupoDJ() {
+    return `<p class="nota">Pulsa un jugador para ver su ficha completa y cambiarla.</p><div class="lista">${Object.values(E.jugadores).map(j => { const f = j.ficha, r = f ? resumenFicha(f) : null, t = tokenJug(j.pid);
+      return `<div class="it" style="border-left:4px solid ${j.color};flex-wrap:wrap"><span class="t" style="cursor:var(--ptr)" data-pj="${j.pid}"><b>${esc(r ? r.n : j.nombre)} ${j.on === false ? '· desconectado' : ''}</b><small>${esc(j.nombre)}${r ? ` · ${esc(f.cls || '')} · ${r.pg}/${r.pgMax} PG · Estrés ${r.est}/${r.ctrl} · En ${r.en}` : ' · espectador'}${t ? '<br>' + esc(nombreEsc(t.esc)) : ''}</small></span>
+       <span class="fila">${t ? `<button class="btn peq" data-ir="${t.esc}">Ver</button><button class="btn peq" data-traer="${t.id}">Traer</button>` : ''}<button class="btn peq" data-exp="${j.pid}">Expulsar</button></span></div>` }).join('') || '<p class="nota">Todavía no hay nadie. Comparte el código <b>' + E.codigo + '</b>.</p>'}</div>`;
+  },
+  enlazaGrupoDJ(c) {
+    $$('[data-pj]', c).forEach(b => b.onclick = () => this.verFicha(b.dataset.pj));
+    $$('[data-ir]', c).forEach(b => b.onclick = () => this.abreEnVista(b.dataset.ir));
+    $$('[data-traer]', c).forEach(b => b.onclick = () => { const v = this.vistas[this.vistaActiva] || this.vistas[0]; if (v && v.esc) Cli.pide({ tipo: 'moverA', tid: b.dataset.traer, esc: v.esc }) });
+    $$('[data-exp]', c).forEach(b => b.onclick = () => { const j = E.jugadores[b.dataset.exp]; if (j && confirm('¿Expulsar a ' + j.nombre + '? No podrá volver a entrar en esta sala.')) Cli.pide({ tipo: 'expulsar', pid: j.pid }) });
+  },
+  htmlCampana() {
+    const C = E.campana;
+    return `<h3>Día</h3><div class="fila"><button class="btn peq" id="d-m">−</button><b class="pix" style="font-size:22px">${C.dia}</b><span class="nota">de 15</span><button class="btn peq" id="d-p">+</button></div>
+     <h3 style="margin-top:14px">Música</h3><div class="lista">${D.musica.map((m, i) => `<button class="btn peq ${E.musica.pista === i ? 'on' : ''}" data-mu="${i}">${E.musica.pista === i ? '■ ' : '▶ '}${esc(m.n)}</button>`).join('')}<button class="btn peq" data-mu="-1">Silencio</button></div>
+     <h3 style="margin-top:14px">Mostrar una imagen a todos</h3><div class="fila"><button class="btn peq" id="mo-ene">Un enemigo…</button><label class="btn peq" style="cursor:var(--ptr)">Subir imagen…<input type="file" accept="image/*" id="mo-img" class="oculto"></label>${E.mostrar ? '<button class="btn peq" id="mo-x">Quitarla</button>' : ''}</div>
+     <h3 style="margin-top:14px">Botín por repartir</h3><div class="lista">${C.botin.map((x, i) => `<div class="it"><span class="t">${esc(x)}</span><button class="btn peq" data-bx="${i}" aria-label="Quitar">✕</button></div>`).join('')}</div>
+     <form class="fila" id="bo-f" style="margin-top:6px"><input type="text" list="dl-objs" maxlength="60" placeholder="Objeto o arma" style="flex:1" aria-label="Botín"><button class="btn peq">Añadir</button></form>
+     <datalist id="dl-objs">${D.armas.map(a => `<option value="${esc(a.n)}">`).join('')}${D.objetos.map(o => `<option value="${esc(o.n)}">`).join('')}</datalist>
+     <h3 style="margin-top:14px">Vecinos acogidos</h3><div class="lista">${C.vecinos.map((v, i) => `<div class="it"><span class="t"><b>${esc(v.n)}</b><small>${esc(v.nt)}</small></span><button class="btn peq" data-vx="${i}" aria-label="Quitar">✕</button></div>`).join('')}</div>
+     <form class="fila" id="ve-f" style="margin-top:6px"><input type="text" maxlength="40" placeholder="Nombre" style="flex:1" aria-label="Vecino"><input type="text" maxlength="120" placeholder="Nota" style="flex:1" aria-label="Nota del vecino"><button class="btn peq">Añadir</button></form>
+     <h3 style="margin-top:14px">Orden de turnos</h3><p class="nota">Selecciona tokens en el mapa (Mayús + clic) y usa el menú del botón derecho: «Añadir al orden de turnos».</p>${E.turnos.lista.length ? '<div class="fila"><button class="btn peq" id="tu-s">Siguiente</button><button class="btn peq" id="tu-x">Quitar</button></div>' : ''}
+     <h3 style="margin-top:14px">Notas del DJ (solo tú)</h3><textarea id="dj-notas" rows="7">${esc(C.notas)}</textarea>`;
+  },
+  enlazaCampana(c) {
+    $('#d-m', c).onclick = () => Cli.pide({ tipo: 'dia', dia: E.campana.dia - 1 }); $('#d-p', c).onclick = () => Cli.pide({ tipo: 'dia', dia: E.campana.dia + 1 });
+    $$('[data-mu]', c).forEach(b => b.onclick = () => { const p = +b.dataset.mu; Cli.pide({ tipo: 'musica', pista: E.musica.pista === p ? -1 : p }); if (!this.sonido) { this.sonido = true; $('#b-sonido').classList.add('on') } setTimeout(() => this.musica(), 50) });
+    $('#mo-ene', c).onclick = () => this.elegirEnemigo(i => { const e = D.eneN[i]; Cli.pide({ tipo: 'mostrar', img: e.full || e.ic, txt: e.n }) });
+    $('#mo-img', c).onchange = ev => { const f = ev.target.files[0]; if (!f) return; reduceImagen(f, 1100).then(u => { const t = prompt('Texto que acompaña a la imagen (opcional)', '') || ''; Cli.pide({ tipo: 'mostrar', img: u, txt: t }) }) };
+    const mx = $('#mo-x', c); if (mx) mx.onclick = () => Cli.pide({ tipo: 'mostrar', img: null });
+    $$('[data-bx]', c).forEach(b => b.onclick = () => Cli.pide({ tipo: 'campana', op: 'botin-', i: +b.dataset.bx }));
+    $$('[data-vx]', c).forEach(b => b.onclick = () => Cli.pide({ tipo: 'campana', op: 'vecino-', i: +b.dataset.vx }));
+    $('#bo-f', c).onsubmit = ev => { ev.preventDefault(); const i = $('input', ev.target); if (i.value.trim()) Cli.pide({ tipo: 'campana', op: 'botin+', txt: i.value.trim() }); i.value = '' };
+    $('#ve-f', c).onsubmit = ev => { ev.preventDefault(); const [a, b] = $$('input', ev.target); if (a.value.trim()) Cli.pide({ tipo: 'campana', op: 'vecino+', n: a.value.trim(), nt: b.value.trim() }); a.value = b.value = '' };
+    const ts = $('#tu-s', c); if (ts) { ts.onclick = () => Cli.pide({ tipo: 'turnos', op: 'sig' }); $('#tu-x', c).onclick = () => Cli.pide({ tipo: 'turnos', op: 'quitar' }) }
+    $('#dj-notas', c).onchange = ev => Cli.pide({ tipo: 'campana', op: 'notas', txt: ev.target.value });
+  },
+  htmlOpciones(escAct) {
+    const o = E.opc;
+    return `<h3>Visión de los jugadores</h3>
+     <label class="fila" style="color:var(--text)"><input type="radio" name="ni" value="luz" ${o.niebla === 'luz' ? 'checked' : ''} style="width:auto;min-height:0"> Luz dinámica: solo ven lo que alumbra su linterna, y lo explorado queda en penumbra</label>
+     <label class="fila" style="color:var(--text)"><input type="radio" name="ni" value="todo" ${o.niebla === 'todo' ? 'checked' : ''} style="width:auto;min-height:0"> Ven toda la sala</label>
+     <label for="o-r">Alcance de la luz: <b id="o-rv">${o.radio}</b> casillas</label><input type="range" id="o-r" min="2" max="14" value="${o.radio}" style="width:100%">
+     <label class="fila" style="color:var(--text)"><input type="checkbox" id="o-vg" ${o.vision === 'grupo' ? 'checked' : ''} style="width:auto;min-height:0"> Visión compartida (cada jugador ve lo que ven los demás en la misma sala)</label>
+     <h3 style="margin-top:14px">Movimiento</h3>
+     <label class="fila" style="color:var(--text)"><input type="checkbox" id="o-ap" ${o.mover === 'aprobar' ? 'checked' : ''} style="width:auto;min-height:0"> Tengo que aprobar cada movimiento</label>
+     <label class="fila" style="color:var(--text)"><input type="checkbox" id="o-pa" ${o.paredes ? 'checked' : ''} style="width:auto;min-height:0"> Los jugadores no pueden atravesar paredes</label>
+     <h3 style="margin-top:14px">Lo que ves tú</h3>
+     <label class="fila" style="color:var(--text)"><input type="checkbox" id="o-dn" ${this.djNiebla ? 'checked' : ''} style="width:auto;min-height:0"> Ver sombreado lo que los jugadores no ven</label>
+     <label class="fila" style="color:var(--text)"><input type="checkbox" id="o-re" ${this.rejilla ? 'checked' : ''} style="width:auto;min-height:0"> Rejilla</label>
+     <label class="fila" style="color:var(--text)"><input type="checkbox" id="o-no" ${this.nombres ? 'checked' : ''} style="width:auto;min-height:0"> Nombres bajo los tokens</label>
+     <h3 style="margin-top:14px">Sala</h3>
+     <p class="nota">Código <b class="pix">${E.codigo}</b>. Los jugadores nuevos aparecen en: ${esc(nombreEsc(o.inicio))}.</p>
+     <label for="o-pw">Contraseña</label><div class="fila"><input type="text" id="o-pw" value="${esc(E.pass)}" style="flex:1"><button class="btn peq" id="o-pwb">Cambiar</button></div>
+     <div class="fila" style="margin-top:10px"><button class="btn peq" id="o-gu">Guardar en un archivo</button><button class="btn peq" id="o-ca">Cargar un archivo…</button><input type="file" id="o-caf" accept=".json" class="oculto"></div>
+     <p class="nota" style="margin-top:10px">La partida también se guarda sola en este navegador cada pocos segundos.</p>`;
+  },
+  enlazaOpciones(c) {
+    $$('[name=ni]', c).forEach(r => r.onchange = () => Cli.pide({ tipo: 'opc', opc: { niebla: r.value } }));
+    $('#o-r', c).oninput = ev => $('#o-rv', c).textContent = ev.target.value; $('#o-r', c).onchange = ev => Cli.pide({ tipo: 'opc', opc: { radio: +ev.target.value } });
+    $('#o-vg', c).onchange = ev => Cli.pide({ tipo: 'opc', opc: { vision: ev.target.checked ? 'grupo' : 'propia' } });
+    $('#o-ap', c).onchange = ev => Cli.pide({ tipo: 'opc', opc: { mover: ev.target.checked ? 'aprobar' : 'libre' } });
+    $('#o-pa', c).onchange = ev => Cli.pide({ tipo: 'opc', opc: { paredes: ev.target.checked } });
+    $('#o-dn', c).onchange = ev => { this.djNiebla = ev.target.checked; this.pintaEscenas() };
+    $('#o-re', c).onchange = ev => { this.rejilla = ev.target.checked; this.pintaEscenas() };
+    $('#o-no', c).onchange = ev => { this.nombres = ev.target.checked; this.pintaEscenas() };
+    $('#o-pwb', c).onclick = () => { E.pass = $('#o-pw', c).value; DJ.cambio(); aviso(E.pass ? 'Contraseña cambiada.' : 'Sala sin contraseña.') };
+    $('#o-gu', c).onclick = () => this.descarga();
+    $('#o-ca', c).onclick = () => $('#o-caf', c).click();
+    $('#o-caf', c).onchange = ev => leeArchivo(ev.target.files[0], st => { if (!confirm('Se cambiará la partida actual por la del archivo. ¿Seguir?')) return; const cod = E.codigo; E = st; E.codigo = cod; DJ.cambio(true); aviso('Partida cargada.') });
+  },
+  dialogoCombate(tids) {
+    const enes = tids.map(id => E.tokens[id]).filter(t => t && t.tipo === 'ene' && !t.muerto); if (!enes.length) return aviso('Selecciona algún enemigo vivo.');
+    const esc0 = enes[0].esc, jugs = Object.values(E.jugadores).filter(j => j.ficha);
+    this.modal(`<h2>Empezar combate</h2><p class="nota">Contra: ${esc(enes.map(t => t.n).join(', '))}</p>
+      <h3>Jugadores que luchan</h3><div class="lista">${jugs.map(j => { const t = tokenJug(j.pid); return `<label class="fila" style="margin:0;color:var(--text)"><input type="checkbox" data-cp="${j.pid}" ${t && t.esc === esc0 ? 'checked' : ''} style="width:auto;min-height:0"> ${esc(j.ficha.name || j.nombre)} <span class="nota">${t ? esc(nombreEsc(t.esc)) : ''}</span></label>` }).join('') || '<p class="nota">No hay jugadores con personaje.</p>'}</div>
+      <label for="cf-f">Fondo</label><select id="cf-f">${D.fondos.map(f => `<option value="${esc(f.img)}">${esc(f.n)}</option>`).join('')}</select>
+      <div id="cf-prev" style="height:120px;margin-top:6px;background:#000 center/cover;image-rendering:pixelated;border:2px solid #000"></div>
+      <label class="fila" style="color:var(--text)"><input type="checkbox" id="cf-e" style="width:auto;min-height:0"> Emboscada: los enemigos actúan primero</label>
+      <label class="fila" style="color:var(--text)"><input type="checkbox" id="cf-m" checked style="width:auto;min-height:0"> Poner la música de combate</label>
+      <div class="fila" style="margin-top:12px"><button class="btn pri" id="cf-ok">⚔ Empezar</button></div>`, (m, c) => {
+      const pv = () => $('#cf-prev', m).style.backgroundImage = `url('${$('#cf-f', m).value}')`; $('#cf-f', m).onchange = pv; pv();
+      $('#cf-ok', m).onclick = () => { const pids = $$('[data-cp]', m).filter(x => x.checked).map(x => x.dataset.cp); if (!pids.length) return aviso('Marca al menos un jugador.'); Cli.pide({ tipo: 'combateIni', tids: enes.map(t => t.id), pids, fondo: $('#cf-f', m).value, emboscada: $('#cf-e', m).checked, musica: $('#cf-m', m).checked }); this.cbMin = false; c() };
+    });
+  },
+  finCombate() {
+    const C = E.combate; if (!C) return;
+    this.modal(`<h2>Terminar combate</h2><p class="nota">Los PG y estados de los jugadores ya están en sus fichas. ¿Qué pasa con los enemigos caídos?</p>
+      <div class="fila"><button class="btn pri" data-f="marcar">Dejarlos en el mapa como muertos</button><button class="btn" data-f="borrar">Quitarlos del mapa</button></div>
+      <label for="ff-m">Cómo acaba (opcional, sale en el registro)</label><input type="text" id="ff-m" maxlength="80" placeholder="Victoria, huida, tregua…">`, (m, c) => $$('[data-f]', m).forEach(b => b.onclick = () => { Cli.pide({ tipo: 'combateFin', borrar: b.dataset.f === 'borrar', motivo: $('#ff-m', m).value }); c() }));
+  }
+});
+function reduceImagen(file, max) {
+  return new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.imageSmoothingEnabled = k < 1 && Math.max(im.width, im.height) > 400; x.drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', .86)) }; im.onerror = mal; im.src = r.result }; r.onerror = mal; r.readAsDataURL(file) });
+}
+function leeArchivo(f, alOk) {
+  if (!f) return; const r = new FileReader();
+  r.onload = () => { try { const j = JSON.parse(r.result); const st = j.estado || j; if (!st || !st.jugadores || !st.tokens) throw 0; alOk(st) } catch (e) { aviso('Ese archivo no es una partida guardada.') } };
+  r.readAsText(f);
+}
+
+/* =================== PANTALLA DE INICIO =================== */
+const Inicio = {
+  async arranca() {
+    try { await cargaDatos() } catch (e) { $('#inicio .cont').insertAdjacentHTML('afterbegin', `<div class="caja" style="border-color:var(--rojo)"><b>No se han podido cargar los datos de la partida.</b> ${esc(e.message)}</div>`); return }
+    if (typeof Peer === 'undefined') aviso('No se ha cargado la librería de conexión (vendor/peerjs.min.js).', 9000);
+    const sala = (PARAMS.get('sala') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
+    const prev = ls.get(KEY_JUG);
+    if (sala) $('#j-codigo').value = sala; else if (prev && prev.codigo && !prev.salio) $('#j-codigo').value = prev.codigo;
+    if (prev && prev.nombre) $('#j-nombre').value = prev.nombre;
+    this.opcionesPJ(); this.creacion(); this.guardadas();
+    $('#b-crear').onclick = () => this.crear();
+    $('#b-unirse').onclick = () => this.unirse();
+    $('#b-cargar-arch').onclick = () => $('#f-cargar').click();
+    $('#f-cargar').onchange = ev => leeArchivo(ev.target.files[0], st => DJ.inicia(st));
+    $('#j-codigo').addEventListener('keydown', e => { if (e.key === 'Enter') this.unirse() });
+    if (sala) $('#j-nombre').focus();
+  },
+  opcionesPJ() {
+    const f = ls.get(KEY_FICHA), fp = ls.get(KEY_FICHA_P), L = [];
+    if (f && (f.name || f.cls)) L.push(['guardada', `Usar mi ficha guardada: <b>${esc(f.name || 'sin nombre')}</b> · ${esc(f.cls || 'sin clase')}`]);
+    if (fp && (fp.name || fp.cls)) L.push(['partida', `Seguir con el personaje de la última partida: <b>${esc(fp.name || 'sin nombre')}</b> · ${esc(fp.cls || '')}`]);
+    L.push(['nueva', 'Crear un personaje rápido ahora']);
+    $('#pj-opc').innerHTML = L.map(([k, t], i) => `<label><input type="radio" name="pj" value="${k}" ${i === 0 ? 'checked' : ''}> <span>${t}</span></label>`).join('') + `<p class="nota" style="margin:4px 0 0">Para un personaje completo (retrato, equipo, habilidades), créalo antes en la <a href="ficha.html">ficha del manual</a>.</p>`;
+    $$('[name=pj]').forEach(r => r.onchange = () => $('#creacion').classList.toggle('oculto', r.value !== 'nueva' || !r.checked));
+    $('#creacion').classList.toggle('oculto', L[0][0] !== 'nueva');
+  },
+  creacion() {
+    const cs = D.clases.filter(c => c.n !== 'Fracturado');
+    $('#c-clase').innerHTML = cs.map(c => `<option value="${esc(c.n)}">${esc(c.n)} · ${esc(c.perfil)}</option>`).join('');
+    const d = () => { const c = D.clases.find(x => x.n === $('#c-clase').value); $('#c-clase-d').textContent = c ? c.d + ' ' + (c.esp || []).join(' ') : ''; this.pintaAtr() };
+    $('#c-clase').onchange = d;
+    this.pts = [2, 2, 1];
+    $('#c-arma').innerHTML = D.armas.filter(a => a.rar === 'Común' || a.n === 'Manos vacías').map(a => `<option value="${esc(a.n)}">${esc(a.n)} · ${esc(a.dice || a.fixed)} ${esc(a.dt)}</option>`).join('');
+    d();
+  },
+  pintaAtr() {
+    const c = D.clases.find(x => x.n === $('#c-clase').value), quedan = 5 - this.pts.reduce((a, b) => a + b, 0);
+    $('#c-atr').innerHTML = ATR.map((n, i) => { const tot = 1 + this.pts[i] + (c ? c.mod[i] : 0) + (i === 2 ? 1 : 0); return `<div class="a"><small>${n}</small><b>${tot}</b><div class="fila" style="justify-content:center"><button class="btn peq" data-a="${i}" data-d="-1" aria-label="Menos ${n}">−</button><button class="btn peq" data-a="${i}" data-d="1" aria-label="Más ${n}">+</button></div></div>` }).join('') + `<p class="nota" style="grid-column:1/-1;margin:4px 0 0">Te quedan ${quedan} puntos. Control lleva +1 por no haber mirado fuera.</p>`;
+    $$('#c-atr [data-a]').forEach(b => b.onclick = () => { const i = +b.dataset.a, d = +b.dataset.d, q = 5 - this.pts.reduce((a, x) => a + x, 0); if (d > 0 && q <= 0) return; if (d < 0 && this.pts[i] <= 0) return; this.pts[i] += d; this.pintaAtr() });
+  },
+  fichaRapida() {
+    const f = fichaVacia(); f.name = $('#c-nombre').value.trim() || $('#j-nombre').value.trim() || 'Superviviente'; f.player = $('#j-nombre').value.trim();
+    f.cls = $('#c-clase').value; f.pts = [...this.pts]; f.day = 1;
+    const a = D.armaN[$('#c-arma').value]; if (a && a.n !== 'Manos vacías') f.inv[0] = { ...slotd(), n: a.n, k: 'arma', d: a.dice || String(a.fixed || 1), tipo: a.dt, alc: a.melee ? (a.ext ? 'Extendido' : 'CaC') : 'Distancia' };
+    f.pg = pgMax(f); return f;
+  },
+  guardadas() {
+    const g = ls.get(KEY_DJ); if (!g || !g.estado) return;
+    const e = g.estado, n = Object.values(e.jugadores || {}).filter(j => j.rol === 'jug').length;
+    $('#dj-guardadas').innerHTML = `<div class="it" style="flex-wrap:wrap"><span class="t"><b>${esc(e.nombre)}</b><small>Código ${esc(e.codigo)} · ${n} jugador(es) · día ${e.campana ? e.campana.dia : 1} · guardada ${new Date(g.guardada).toLocaleString('es-ES')}</small></span><button class="btn pri peq" id="b-continuar">Continuar esta partida</button></div>`;
+    $('#b-continuar').onclick = () => DJ.inicia(g.estado);
+  },
+  crear() {
+    if (typeof Peer === 'undefined') return aviso('Falta la librería de conexión.');
+    const g = ls.get(KEY_DJ);
+    if (g && g.estado && !confirm('Ya tienes una partida guardada en este navegador («' + g.estado.nombre + '»). Si creas otra, la nueva la sustituirá al guardarse. Descárgala antes desde «Continuar → Guardar» si la quieres conservar. ¿Crear una nueva?')) return;
+    DJ.inicia(estadoNuevo($('#dj-partida').value.trim(), $('#dj-nombre').value.trim() || 'DJ', $('#dj-pass').value));
+  },
+  unirse() {
+    if (typeof Peer === 'undefined') return aviso('Falta la librería de conexión.');
+    const codigo = $('#j-codigo').value.toUpperCase().replace(/[^A-Z]/g, ''), nombre = $('#j-nombre').value.trim();
+    if (codigo.length !== 5) return aviso('El código tiene 5 letras.');
+    if (!nombre) { $('#j-nombre').focus(); return aviso('Escribe tu nombre.') }
+    const esp = $('#j-espectador').checked, op = ($('[name=pj]:checked') || {}).value;
+    let ficha = null, guardaLocal = false;
+    if (!esp) {
+      const guardada = ls.get(KEY_FICHA);
+      if (op === 'guardada') { ficha = guardada; guardaLocal = true }
+      else if (op === 'partida') ficha = ls.get(KEY_FICHA_P);
+      else { ficha = this.fichaRapida(); guardaLocal = !(guardada && (guardada.name || guardada.cls)) }
+    }
+    const prev = ls.get(KEY_JUG); const pid = prev && prev.codigo === codigo && prev.pid ? prev.pid : uid(10);
+    YO = { rol: 'jug', pid, nombre }; YO.rol2 = esp ? 'esp' : 'jug';
+    Cli.hola = { pid, nombre, pass: $('#j-pass').value, rol: esp ? 'esp' : 'jug', ficha, guardaLocal, recargarFicha: op !== 'partida' && !!ficha && !(prev && prev.codigo === codigo) };
+    $('#b-unirse').disabled = true; $('#b-unirse').textContent = 'Conectando…';
+    Red.une(codigo, Cli.hola, () => { }, err => { aviso(err, 7000); Red.cierra(); $('#b-unirse').disabled = false; $('#b-unirse').textContent = 'Unirse' });
+  }
+};
+window.addEventListener('DOMContentLoaded', () => Inicio.arranca());
+window.addEventListener('beforeunload', () => { if (esDJ() && E) DJ.guardaLocal() });
+
+</script>
+</body>
+</html>

@@ -1534,6 +1534,7 @@
   document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(!h)return;
     if(h.startsWith('v-')){e.preventDefault();const nb=$('#nav');if(nb&&nb.classList.contains('open')&&$('#navbtn'))$('#navbtn').click();vista(h.slice(2));history.replaceState(null,'','#'+h);return}
     if(h==='p-ficha'){e.preventDefault();e.stopPropagation();const nb=$('#nav');if(nb&&nb.classList.contains('open')&&$('#navbtn'))$('#navbtn').click();if(window.LO&&LO.abreFicha)LO.abreFicha();return}
+    if(h==='p-online'){e.preventDefault();e.stopPropagation();location.href='partida.html';return}
     if(h.startsWith('p-'))return; // los paneles de Partida los abre partida.js
     if(h==='indice'){e.preventDefault();if(actual)cab.scrollIntoView({block:'start',behavior:'smooth'});else indice.scrollIntoView({block:'start',behavior:'smooth'});return}
     const t=document.getElementById(h);if(!t)return;const v=vistaDe(t)||DE[h];
@@ -2085,7 +2086,7 @@
 .ex-yo{position:absolute;right:6px;top:50%;width:8px;height:8px;margin-top:-4px;background:#c93a40;box-shadow:0 0 0 2px #000;animation:exyo 1.2s steps(2) infinite}
 @keyframes exyo{50%{opacity:.25}}
 .ex-main{min-width:0}
-.ex-mig{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--cond);font-size:13px;color:var(--muted,#a89c88);margin-bottom:10px}
+.ex-mig{position:static!important;top:auto!important;z-index:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;width:auto!important;height:auto!important;backdrop-filter:none!important;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--cond);font-size:13px;color:var(--muted,#a89c88);margin-bottom:10px}
 .ex-mig button{background:none;border:0;color:var(--lamp,#f2c14e);font:inherit;cursor:var(--lo-ptr);padding:4px 0;text-decoration:underline;text-underline-offset:3px}
 .ex-mig i{font-style:normal;color:#5a4c40}
 .ex-ph h3{font-family:var(--cond);color:var(--lamp,#f2c14e);font-size:22px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 4px}.ex-ph p{margin:0 0 8px}
