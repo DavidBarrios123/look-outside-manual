@@ -374,7 +374,7 @@ details.zona-ene .lista{padding:0 6px 8px}
 <div id="mostrar" class="oculto" role="dialog" aria-modal="true"><img alt=""><p></p><button class="btn" id="mostrar-x">Cerrar</button></div>
 <div id="combate" class="oculto" role="dialog" aria-modal="true" aria-label="Combate"></div>
 <audio id="musica" loop preload="none"></audio>
-<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/peerjs.min.js?v=c2c48b561e"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -403,17 +403,17 @@ const ESTADO_DE = { 'Sangrando': 'sang', 'Sangrado': 'sang', 'Ardiendo': 'ard', 
 
 let D = null;                 // datos del juego (partida/datos.json)
 async function cargaDatos() {
-  const r = await fetch('partida/datos.json', { cache: 'force-cache' });
+  const r = await fetch('partida/datos.json?v=b916f706b9');
   if (!r.ok) throw new Error('No se pudieron cargar los datos (' + r.status + ')');
-  D = await r.json();
+  D = await r.json(); D.cat = D.cat || []; D.kicon = D.kicon || {};
   D.eneN = {}; D.enemigos.forEach(e => D.eneN[e.i] = e);
   D.armaN = {}; D.armas.forEach(a => D.armaN[a.n] = a);
   // iconos de objetos: una hoja que se recorta aquí
   try {
-    const hoja = await new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = mal; im.src = 'partida/objetos.png' });
+    const hoja = await new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = mal; im.src = 'partida/objetos.png?v=1898e6fd91' });
     const cache = {}, rec = sp => { const k = sp.join(','); if (cache[k]) return cache[k]; const c = document.createElement('canvas'); c.width = sp[2]; c.height = sp[3]; c.getContext('2d').drawImage(hoja, sp[0], sp[1], sp[2], sp[3], 0, 0, sp[2], sp[3]); return cache[k] = c.toDataURL() };
     D.cat.forEach(c => { c.img = c.sp ? rec(c.sp) : null }); for (const k in D.kicon) D.kicon[k] = rec(D.kicon[k]);
-  } catch (e) { D.cat.forEach(c => c.img = null); for (const k in D.kicon) D.kicon[k] = '' }
+  } catch (e) { (D.cat || []).forEach(c => c.img = null); for (const k in (D.kicon || {})) D.kicon[k] = '' }
 }
 
 /* ---------- dados ---------- */
