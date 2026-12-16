@@ -403,9 +403,9 @@ const ESTADO_DE = { 'Sangrando': 'sang', 'Sangrado': 'sang', 'Ardiendo': 'ard', 
 
 let D = null;                 // datos del juego (partida/datos.json)
 async function cargaDatos() {
-  const r = await fetch('partida/datos.json?v=b916f706b9');
+  const r = await fetch('partida/datos.json?v=36bf7c4eb6');
   if (!r.ok) throw new Error('No se pudieron cargar los datos (' + r.status + ')');
-  D = await r.json(); D.cat = D.cat || []; D.kicon = D.kicon || {};
+  D = await r.json(); D.cat = D.cat || []; D.kicon = D.kicon || {}; D.pnjs = D.pnjs || [];
   D.eneN = {}; D.enemigos.forEach(e => D.eneN[e.i] = e);
   D.armaN = {}; D.armas.forEach(a => D.armaN[a.n] = a);
   // iconos de objetos: una hoja que se recorta aquí
@@ -869,7 +869,11 @@ const ACC = {
   } },
   ponTok: { f(a) {
     const e = escInfo(a.esc); if (!e) return; const id = 't' + uid(6);
-    E.tokens[id] = { id, tipo: a.ttipo || 'npc', esc: a.esc, x: a.x ?? Math.floor(e.cols / 2), y: a.y ?? Math.floor(e.rows / 2), n: String(a.n || 'Vecino').slice(0, 30), img: imgRef(a.img || ''), color: a.color || '#c8c8c8', est: {}, tam: a.tam || 1, oculto: !!a.oculto };
+    const pj = a.pj >= 0 && D.pnjs[a.pj] ? D.pnjs[a.pj] : null;
+    const oc = new Set(tokensDe(a.esc).map(t => t.x + ',' + t.y));
+    const [x, y] = a.x !== undefined ? [clamp(a.x, 0, e.cols - 1), clamp(a.y, 0, e.rows - 1)] : celdaLibreCerca(e, Math.floor(e.cols / 2), Math.floor(e.rows / 2), oc);
+    E.tokens[id] = { id, tipo: a.ttipo || 'npc', esc: a.esc, x, y, n: String(pj ? pj.n : a.n || 'Vecino').slice(0, 30), img: pj ? '' : imgRef(a.img || ''), color: a.color || '#7fb7d9', est: {}, tam: a.tam || 1, oculto: !!a.oculto };
+    if (pj) { E.tokens[id].pj = pj.i; E.tokens[id].modo = a.modo === 'cuerpo' && pj.full ? 'cuerpo' : 'icono' }
     DJ.cambio();
   } },
   borraTok: { f(a) { (a.tids || [a.tid]).forEach(id => { const t = E.tokens[id]; if (t && t.tipo !== 'jug') delete E.tokens[id] }); DJ.cambio() } },
@@ -1075,9 +1079,10 @@ class Vista {
     let src = '', borde = '#888';
     if (t.tipo === 'jug') { const j = E.jugadores[t.pid]; src = j && j.ficha ? imgSrc(j.ficha.portrait) : ''; borde = t.color || (j && j.color) || '#fff' }
     else if (t.tipo === 'ene') { const en = D.eneN[t.eid]; src = en ? (t.modo === 'cuerpo' && en.full ? en.full : en.ic || en.full) : ''; borde = '#d8433a' }
+    else if (t.pj !== undefined && D.pnjs[t.pj]) { const p = D.pnjs[t.pj]; src = t.modo === 'cuerpo' && p.full ? p.full : p.ic || p.full; borde = t.color || '#7fb7d9' }
     else { src = imgSrc(t.img); borde = t.color || '#c8c8c8' }
     x.globalAlpha = t.oculto ? .45 : 1;
-    const cuerpo = t.tipo === 'ene' && t.modo === 'cuerpo';
+    const cuerpo = (t.tipo === 'ene' || t.pj !== undefined) && t.modo === 'cuerpo';
     if (!cuerpo) { x.fillStyle = '#000'; x.fillRect(dx + 2, dy + 2, s - 4, s - 4) }
     const im = imagen(src);
     if (im && im.complete && im.naturalWidth) {
@@ -1191,6 +1196,7 @@ class Vista {
       if (esDJ()) {
         if (t.tipo !== 'jug') { it.push(['Cambiar PG…', () => { const v = prompt('PG de ' + t.n + ' (actual ' + t.pg + '/' + t.pgMax + ')', t.pg); if (v !== null && v !== '') Cli.pide({ tipo: 'tokProp', tid: t.id, p: { pg: +v } }) }]);
           it.push([t.oculto ? 'Mostrar a los jugadores' : 'Ocultar a los jugadores', () => Cli.pide({ tipo: 'tokProp', tid: t.id, p: { oculto: !t.oculto } })]);
+          if (t.pj !== undefined && D.pnjs[t.pj]) { it.push(['Ficha del PNJ', () => UI.fichaPnj(t.pj)]); if (D.pnjs[t.pj].full) it.push([t.modo === 'cuerpo' ? 'Ver como icono' : 'Ver a cuerpo entero', () => Cli.pide({ tipo: 'tokProp', tid: t.id, p: { modo: t.modo === 'cuerpo' ? 'icono' : 'cuerpo' } })]) }
           if (t.tipo === 'ene') it.push([t.modo === 'cuerpo' ? 'Ver como icono' : 'Ver a cuerpo entero', () => Cli.pide({ tipo: 'tokProp', tid: t.id, p: { modo: t.modo === 'cuerpo' ? 'icono' : 'cuerpo' } })]);
           it.push([t.muerto ? 'Quitar marca de muerto' : 'Marcar como muerto', () => Cli.pide({ tipo: 'tokProp', tid: t.id, p: { muerto: !t.muerto } })]);
         }
@@ -1628,6 +1634,11 @@ const UI = {
         $$('[data-a]', l).forEach(b => b.onclick = () => { Cli.pide({ tipo: 'darObj', pid, slot, a: b.dataset.a }); cierra() }) };
     });
   },
+  fichaPnj(i) {
+    const p = D.pnjs[i]; if (!p) return;
+    this.modal(`<div class="obj-cab"><img src="${esc(p.full || p.ic || '')}" alt="" style="width:110px;height:110px"><div><h2>${esc(p.n)}</h2><p class="nota">${esc(p.tags.join(' · '))}</p></div></div>
+      ${p.donde ? `<p><b>Dónde:</b> ${esc(p.donde)}</p>` : ''}<p style="line-height:1.5">${esc(p.d)}</p>${p.como ? `<p class="nota"><b>Cómo se consigue:</b> ${esc(p.como)}</p>` : ''}`);
+  },
   fichaEnemigo(eid) { const e = D.eneN[eid]; if (!e) return; this.modal(`<div class="fila" style="align-items:flex-start"><img src="${esc(e.full || e.ic)}" style="max-width:180px;max-height:240px;image-rendering:pixelated;background:#000" alt=""><div style="flex:1"><h2>${esc(e.n)}</h2><p class="nota">${e.pg} PG · ${esc(e.dmg)} ${esc(e.dt)} · Armadura ${e.ar}${e.rng ? ' · ataca a distancia' : ''}${e.hits > 1 ? ' · ' + e.hits + ' golpes' : ''}</p><p class="nota">Débil a: ${esc(e.w.join(', ') || '—')}<br>Resiste: ${esc(e.r.join(', ') || '—')}</p></div></div><p style="line-height:1.5">${esc(e.sp || 'Sin habilidad especial.')}</p>`) },
   verFicha(pid) {
     const j = E.jugadores[pid]; if (!j || !j.ficha) return;
@@ -1795,9 +1806,13 @@ Object.assign(UI, {
     const aqui = escAct ? tokensDe(escAct).filter(t => t.tipo !== 'jug') : [];
     let h = escAct ? `<p class="nota">Pulsa un enemigo para ponerlo en <b>${esc(nombreEsc(escAct))}</b>. Luego arrástralo donde quieras.</p>` : '<p class="nota">Abre primero una escena en el mapa.</p>';
     h += `<label class="fila" style="color:var(--text)"><input type="checkbox" id="en-oc" style="width:auto;min-height:0" ${this.enOculto ? 'checked' : ''}> Ponerlos ocultos (los jugadores no los ven)</label><label class="fila" style="color:var(--text)"><input type="checkbox" id="en-cu" style="width:auto;min-height:0" ${this.enCuerpo ? 'checked' : ''}> Token a cuerpo entero</label>`;
-    if (aqui.length) h += `<div class="grupo-t">En esta escena</div><div class="lista">${aqui.map(t => { const en = D.eneN[t.eid]; return `<div class="it"><img src="${esc(en ? en.ic || en.full : imgSrc(t.img))}" alt=""><span class="t"><b>${esc(t.n)}${t.oculto ? ' · oculto' : ''}${t.muerto ? ' · muerto' : ''}</b><small>${t.pgMax ? t.pg + '/' + t.pgMax + ' PG' : 'PNJ'}</small></span><button class="btn peq" data-borra="${t.id}" aria-label="Quitar">✕</button></div>` }).join('')}</div>
+    if (aqui.length) h += `<div class="grupo-t">En esta escena</div><div class="lista">${aqui.map(t => { const en = t.tipo === 'ene' ? D.eneN[t.eid] : null, pp = t.pj !== undefined ? D.pnjs[t.pj] : null; return `<div class="it"><img src="${esc(en ? en.ic || en.full : pp ? pp.ic || pp.full || '' : imgSrc(t.img))}" alt=""><span class="t"><b>${esc(t.n)}${t.oculto ? ' · oculto' : ''}${t.muerto ? ' · muerto' : ''}</b><small>${t.pgMax ? t.pg + '/' + t.pgMax + ' PG' : 'PNJ'}</small></span><button class="btn peq" data-borra="${t.id}" aria-label="Quitar">✕</button></div>` }).join('')}</div>
       <div class="fila" style="margin-top:6px"><button class="btn peq pri" id="en-cmb">⚔ Combate con los de esta sala</button></div>`;
-    h += `<div class="grupo-t">Vecinos y PNJ</div><form class="fila" id="pnj-f"><input type="text" maxlength="30" placeholder="Nombre" style="flex:1" aria-label="Nombre del PNJ"><button class="btn peq">Poner</button></form><label class="btn peq" style="margin-top:6px;cursor:var(--ptr)">Con imagen…<input type="file" accept="image/*" id="pnj-img" class="oculto"></label>`;
+    { const TG = [['aliado', 'Aliados'], ['vendedor', 'Vendedores'], ['puerta', 'Eventos de puerta'], ['historia', 'Historia y misiones'], ['otro', 'Otros']];
+      this.zonasAbiertas = this.zonasAbiertas || new Set();
+      h += `<div class="grupo-t">PNJ del juego · ${D.pnjs.length}</div>` + TG.map(([k, n]) => { const L = D.pnjs.filter(p => p.tags.includes(k)); if (!L.length) return ''; const z = 'pnj:' + k;
+        return `<details class="zona-ene" data-zona="${z}" ${this.zonasAbiertas.has(z) ? 'open' : ''}><summary><img src="${esc(L[0].ic || L[0].full || '')}" alt=""><span>${n}</span><small>${L.length}</small></summary><div class="lista">${L.map(p => `<button class="it" data-pnj="${p.i}" style="text-align:left"><img src="${esc(p.ic || p.full || '')}" alt="" loading="lazy"><span class="t"><b>${esc(p.n)}</b><small>${esc(p.donde || '').slice(0, 70)}</small></span></button>`).join('')}</div></details>` }).join('') }
+    h += `<div class="grupo-t">Otros vecinos</div><form class="fila" id="pnj-f"><input type="text" maxlength="30" placeholder="Nombre" style="flex:1" aria-label="Nombre del PNJ"><button class="btn peq">Poner</button></form><label class="btn peq" style="margin-top:6px;cursor:var(--ptr)">Con imagen…<input type="file" accept="image/*" id="pnj-img" class="oculto"></label>`;
     const fila = e => `<button class="it" data-ene="${e.i}" style="text-align:left"><img src="${esc(e.ic || e.full)}" alt="" loading="lazy"><span class="t"><b>${esc(e.n)}</b><small>${e.pg} PG · ${esc(e.dmg)} · Arm ${e.ar}${e.full ? '' : ' · sin cuerpo entero'}</small></span></button>`;
     h += `<div class="grupo-t">Bestiario · ${D.enemigos.length} enemigos</div><input type="text" class="buscador" id="b-ene" placeholder="Buscar enemigo o zona" value="${esc(this.buscaEne || '')}">`;
     if (q) { const L = D.enemigos.filter(e => (e.n + ' ' + e.z + ' ' + (e.zona || '')).toLowerCase().includes(q)); h += `<div class="lista">${L.map(fila).join('') || '<p class="nota">Nada.</p>'}</div>` }
@@ -1814,9 +1829,10 @@ Object.assign(UI, {
     const ponE = b => { if (!escAct) return aviso('Abre una escena en el mapa.'); Cli.pide({ tipo: 'ponEne', eid: +b.dataset.ene, esc: escAct, oculto: !!this.enOculto, modo: this.enCuerpo ? 'cuerpo' : 'icono' }) };
     $$('[data-ene]', c).forEach(b => b.onclick = () => ponE(b));
     $$('[data-borra]', c).forEach(b => b.onclick = () => Cli.pide({ tipo: 'borraTok', tid: b.dataset.borra }));
-    $$('details.zona-ene', c).forEach(d => d.ontoggle = () => { const n = d.dataset.zona; if (d.open) { this.zonasAbiertas.add(n); if (!$('.it', d)) { const L = D.enemigos.filter(e => (e.zona || 'Otros') === n); $('.lista', d).innerHTML = L.map(e => `<button class="it" data-ene="${e.i}" style="text-align:left"><img src="${esc(e.ic || e.full)}" alt="" loading="lazy"><span class="t"><b>${esc(e.n)}</b><small>${e.pg} PG · ${esc(e.dmg)} · Arm ${e.ar}${e.full ? '' : ' · sin cuerpo entero'}</small></span></button>`).join(''); $$('[data-ene]', d).forEach(b => b.onclick = () => ponE(b)) } } else this.zonasAbiertas.delete(n) });
+    $$('details.zona-ene', c).forEach(d => d.ontoggle = () => { const n = d.dataset.zona; if (d.open) { this.zonasAbiertas.add(n); if (!$('.it', d) && !n.startsWith('pnj:')) { const L = D.enemigos.filter(e => (e.zona || 'Otros') === n); $('.lista', d).innerHTML = L.map(e => `<button class="it" data-ene="${e.i}" style="text-align:left"><img src="${esc(e.ic || e.full)}" alt="" loading="lazy"><span class="t"><b>${esc(e.n)}</b><small>${e.pg} PG · ${esc(e.dmg)} · Arm ${e.ar}${e.full ? '' : ' · sin cuerpo entero'}</small></span></button>`).join(''); $$('[data-ene]', d).forEach(b => b.onclick = () => ponE(b)) } } else this.zonasAbiertas.delete(n) });
     const bi = $('#b-ene', c); bi.oninput = () => { this.buscaEne = bi.value; this.firmas.izq = null; const p = bi.selectionStart; this.pintaIzq(); const n = $('#b-ene', c); if (n) { n.focus(); n.setSelectionRange(p, p) } };
     const cm = $('#en-cmb', c); if (cm) cm.onclick = () => this.dialogoCombate(tokensDe(escAct).filter(t => t.tipo === 'ene' && !t.muerto).map(t => t.id));
+    $$('[data-pnj]', c).forEach(b => b.onclick = () => { if (!escAct) return aviso('Abre una escena en el mapa.'); Cli.pide({ tipo: 'ponTok', pj: +b.dataset.pnj, esc: escAct, oculto: !!this.enOculto, modo: this.enCuerpo ? 'cuerpo' : 'icono' }) });
     $('#pnj-f', c).onsubmit = ev => { ev.preventDefault(); const n = $('input', ev.target).value.trim(); if (!n || !escAct) return; Cli.pide({ tipo: 'ponTok', esc: escAct, n, oculto: !!this.enOculto }); $('input', ev.target).value = '' };
     $('#pnj-img', c).onchange = ev => { const fl = ev.target.files[0]; if (!fl || !escAct) return; reduceImagen(fl, 256).then(url => { const n = prompt('Nombre del token', fl.name.replace(/\.\w+$/, '')) || 'PNJ'; Cli.pide({ tipo: 'ponTok', esc: escAct, n, img: url, oculto: !!this.enOculto }) }) };
   },
