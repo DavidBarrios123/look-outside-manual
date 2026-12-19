@@ -1610,11 +1610,14 @@
       $$('.enemy-card',pn).forEach(c=>{const nm=c.querySelector('.enemy-name');const base=nm?((nm.childNodes[0]||{}).textContent||nm.textContent).trim():'';
         $$('.eimg img',c).forEach(im=>{if(!im.src||vistos.has(im.src))return;vistos.add(im.src);out.push({n:(im.alt||base||'Enemigo').trim(),src:im.src,full:window.LO_EFULL_DE?LO_EFULL_DE(im.alt):'',sec,custom:!!c.dataset.cid})})})});
     return out}
-  const NPCSEC={aliado:'Aliados',vendedor:'Vendedores',puerta:'Eventos de puerta',historia:'Historia y misiones',otro:'Otros'};
-  function imagenesNPC(){const out=[],vistos=new Set();
-    $$('#npc-grid .npc-card').forEach(c=>{const im=c.querySelector('.eimg img');if(!im||!im.src||vistos.has(im.src))return;vistos.add(im.src);const k=((c.dataset.c||'otro').split(/\s+/)[0]);
-      const h=c.querySelector('h4');out.push({n:(h?h.textContent:im.alt||'NPC').trim(),src:im.src,sec:NPCSEC[k]||'Otros'})});
-    const ord=Object.values(NPCSEC);return out.sort((a,b)=>ord.indexOf(a.sec)-ord.indexOf(b.sec)||a.n.localeCompare(b.n,'es'))}
+  function imagenesNPC(){const out=[],M=window.LO_NIMG||{},src=k=>M[k]||'';
+    $$('#npc-grid details.npc-cat').forEach(cat=>{const sec=(cat.querySelector('.npc-ct')||{}).textContent||'NPCs';
+      $$('.npc-card',cat).forEach(c=>{const h=c.querySelector('h4'),n=h?h.childNodes[0].textContent.trim():'NPC';const sb=c.closest('details.npc-sub');const s2=sb?sec+' · '+sb.querySelector('summary span').textContent:sec;
+        const pi=c.querySelector('.npc-por img'),ret=pi?src(pi.dataset.n)||pi.src:'';const fm=$$('.npc-fm',c);const f1=c.querySelector('.npc-fimg img');
+        const formas=fm.length?fm.map(b=>({l:b.textContent,k:b.dataset.n})):(f1?[{l:'',k:f1.dataset.n}]:[]);
+        if(!formas.length){if(ret)out.push({n,src:ret,full:'',sec:s2});return}
+        formas.forEach((f,j)=>{const full=src(f.k);out.push({n:j&&f.l?n+' ('+f.l+')':n,src:j?full:(ret||full),full,sec:s2})})})});
+    return out}
   /* Selector con secciones, imagen y buscador */
   function selector(host,items,sel,onPick,ph){host.classList.add('lo-sel');
     const cur=items[sel];
