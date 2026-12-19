@@ -139,6 +139,18 @@ h3{font-size:15px;color:var(--lamp);text-transform:uppercase;letter-spacing:.12e
 .dc-fr{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));max-height:60vh;overflow:auto}
 .dc-vel{display:flex;align-items:center;gap:10px;margin:10px 0}
 .dc-vel input{flex:1}
+/* iluminación */
+.ico-bomb{width:16px;height:16px;vertical-align:-3px;color:var(--lamp);flex:0 0 auto}
+.btn .ico-bomb{color:currentColor;margin-right:4px}
+.dc-luces{padding:8px;display:flex;flex-direction:column;gap:8px}
+.lz-fila{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;border-top:1px solid var(--borde);padding-top:6px}
+.lz-fila .chk{grid-column:1/-1;margin:0}
+.lz-r{display:flex;align-items:center;gap:6px;min-width:0}
+.lz-r input{flex:1;min-width:0}
+.lz-r small{min-width:18px;text-align:right;color:var(--dim)}
+.lz-cols{gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.lz-col{width:30px;height:30px;border:2px solid var(--borde);background:#0e0c0a;color:var(--text);cursor:var(--ptr)}
+.lz-col.on{border-color:#fff;outline:2px solid var(--lamp)}
 /* listas */
 .lista{display:flex;flex-direction:column;gap:6px}
 .it{display:flex;gap:8px;align-items:center;padding:6px;border:1px solid var(--borde);background:#120f0d}
@@ -437,7 +449,10 @@ const ESTADO_DE = { 'Sangrando': 'sang', 'Sangrado': 'sang', 'Ardiendo': 'ard', 
 
 let D = null;                 // datos del juego (partida/datos.json)
 let DECO = null;              // decoraciones (partida/deco.json): hojas de sprites y recortes
-const DECO_PX = 32;           // píxeles del juego por casilla del mapa
+const DECO_PX = 32;
+const ICO_BOMB = '<svg class="ico-bomb" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-2.6 8.2V11h5.2V9.7A4.5 4.5 0 0 0 8 1.5z" fill="currentColor"/><rect x="5.6" y="11.8" width="4.8" height="1.4" fill="currentColor" opacity=".7"/><rect x="6.3" y="13.6" width="3.4" height="1.4" fill="currentColor" opacity=".7"/></svg>';
+// luces encendidas de una escena como fuentes de visión: [x, y, radio, intensidad]
+const fuentesLuz = esc => Object.values((typeof E !== 'undefined' && E && E.luces) || {}).filter(l => l.esc === esc && l.on !== false).map(l => [l.x, l.y, l.r, l.i == null ? 1 : l.i]);           // píxeles del juego por casilla del mapa
 const decoInfo = d => DECO && DECO.it[d.di];
 // fotograma que toca ahora: en marcha avanza con el reloj (todos ven lo mismo); parada, el elegido
 function decoSeq(it) { const n = it.f.length; return it.pp && n === 3 ? [0, 1, 2, 1] : [...Array(n).keys()] }
@@ -640,14 +655,14 @@ function nombreEsc(id) { const e = escInfo(id); if (!e) return id; if (e.tipo ==
 /* visión: celdas visibles desde varias fuentes, con paredes */
 function vision(e, fuentes, radio) {
   const vis = new Float32Array(e.cols * e.rows); // 0 = no se ve; >0 = luz
-  for (const [sx, sy] of fuentes) {
-    const R = radio, x0 = sx + .5, y0 = sy + .5;
+  for (const fu of fuentes) {
+    const sx = fu[0], sy = fu[1], R = fu[2] || radio, K = fu[3] == null ? 1 : fu[3], x0 = sx + .5, y0 = sy + .5;
     for (let y = Math.max(0, Math.floor(sy - R)); y <= Math.min(e.rows - 1, Math.ceil(sy + R)); y++)
       for (let x = Math.max(0, Math.floor(sx - R)); x <= Math.min(e.cols - 1, Math.ceil(sx + R)); x++) {
         const d = Math.hypot(x - sx, y - sy); if (d > R + .3) continue;
         const x1 = x + .5, y1 = y + .5, n = Math.ceil(d * 3) + 1; let ok = true;
         for (let k = 1; k < n; k++) { const cx = Math.floor(x0 + (x1 - x0) * k / n), cy = Math.floor(y0 + (y1 - y0) * k / n); if ((cx !== x || cy !== y) && (cx !== sx || cy !== sy) && muro(e, cx, cy)) { ok = false; break } }
-        if (ok) { const l = 1 - Math.pow(Math.min(1, d / (R + .5)), 2) * .75; const i = y * e.cols + x; if (l > vis[i]) vis[i] = l }
+        if (ok) { const l = (1 - Math.pow(Math.min(1, d / (R + .5)), 2) * .75) * K; const i = y * e.cols + x; if (l > vis[i]) vis[i] = l }
       }
   }
   return vis;
@@ -657,7 +672,7 @@ function vision(e, fuentes, radio) {
 function estadoNuevo(nombre, djNombre, pass) {
   return { v: 1, codigo: codigoNuevo(), nombre: nombre || 'Partida sin nombre', dj: djNombre || 'DJ', pass: pass || '', creada: ahora(),
     opc: { niebla: 'luz', radio: 6, mover: 'libre', paredes: true, inicio: 's3', vision: 'grupo' },
-    jugadores: {}, tokens: {}, decos: {}, puertas: {}, trazos: {}, explorado: {}, log: [], vetados: [],
+    jugadores: {}, tokens: {}, decos: {}, luces: {}, puertas: {}, trazos: {}, explorado: {}, log: [], vetados: [],
     campana: { dia: 1, inventario: [], vecinos: [], botin: [], notas: '' }, musica: { pista: -1, t: 0 }, mostrar: null, turnos: { lista: [], i: 0 }, combate: null, imgs: {} };
 }
 function codigoNuevo() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 5; i++) s += A[rnd(A.length) - 1]; return s }
@@ -685,7 +700,7 @@ const DJ = {
   pendiente: null, guardarT: null,
   inicia(estado) {
     E = estado; YO = { rol: 'dj', pid: 'dj', nombre: E.dj };
-    E.decos = E.decos || {};
+    E.decos = E.decos || {}; E.luces = E.luces || {};
     // las animaciones automáticas vuelven a empezar al abrir la partida
     Object.values(E.decos).forEach(d => { if (d.auto && decoInfo(d) && decoInfo(d).f.length > 1) { d.on = true; d.t0 = ahora() } });
     Object.values(E.jugadores).forEach(j => j.on = false);
@@ -757,7 +772,7 @@ const DJ = {
     const log = E.log.filter(m => !m.priv || m.priv.includes(pid) || m.de === pid);
     const cmb = E.combate && (E.combate.jug.some(x => x.pid === pid) || (j && j.rol === 'esp')) ? E.combate : (E.combate ? { activo: true, ronda: E.combate.ronda, solo: true } : null);
     const decos = {}; for (const [k, d] of Object.entries(E.decos || {})) if (!d.oculto) decos[k] = d;
-    return { v: E.v, codigo: E.codigo, nombre: E.nombre, dj: E.dj, opc: E.opc, jugadores: jug, tokens: tok, decos, puertas: E.puertas, trazos: E.trazos, explorado: E.explorado,
+    return { v: E.v, codigo: E.codigo, nombre: E.nombre, dj: E.dj, opc: E.opc, jugadores: jug, tokens: tok, decos, luces: E.luces || {}, puertas: E.puertas, trazos: E.trazos, explorado: E.explorado,
       log, campana: { ...E.campana, notas: '' }, musica: E.musica, mostrar: E.mostrar, turnos: E.turnos, combate: cmb };
   },
   reparte() {
@@ -772,7 +787,7 @@ const DJ = {
   aJug(pid, m) { for (const [c, info] of Red.conns) if (c.open && info.pid === pid) Red.envia(c, m) },
   explora(esc) {
     const e = escInfo(esc); if (!e) return;
-    const f = tokensDe(esc).filter(t => t.tipo === 'jug').map(t => [t.x, t.y]); if (!f.length) return;
+    const f = tokensDe(esc).filter(t => t.tipo === 'jug').map(t => [t.x, t.y]).concat(fuentesLuz(esc)); if (!f.length) return;
     const v = vision(e, f, E.opc.radio);
     let s = E.explorado[esc] || '0'.repeat(e.cols * e.rows); const a = s.split('');
     let cambio = false; for (let i = 0; i < v.length; i++) if (v[i] > 0 && a[i] !== '1') { a[i] = '1'; cambio = true }
@@ -952,6 +967,22 @@ const ACC = {
     DJ.cambio();
   } },
   // ---- decoraciones (solo el DJ)
+  // ---- iluminación (solo el DJ la pone; la luz la ve todo el mundo)
+  ponLuz: { f(a) {
+    if (!escInfo(a.esc)) return; E.luces = E.luces || {}; const id = uid(6), n = Object.keys(E.luces).length + 1;
+    E.luces[id] = { id, esc: a.esc, x: Math.floor(+a.x || 0), y: Math.floor(+a.y || 0), r: 4, i: 1, on: true, color: '#ffcf70', n: 'Luz ' + n };
+    DJ.explora(a.esc); DJ.cambio();
+  } },
+  luzProp: { f(a) {
+    const l = E.luces && E.luces[a.id]; if (!l) return; const p = a.p || {};
+    if ('x' in p) l.x = Math.floor(+p.x || 0); if ('y' in p) l.y = Math.floor(+p.y || 0);
+    { const e = escInfo(l.esc); if (e) { l.x = clamp(l.x, 0, e.cols - 1); l.y = clamp(l.y, 0, e.rows - 1) } }
+    if ('r' in p) l.r = clamp(+p.r || 1, 1, 30); if ('i' in p) l.i = clamp(+p.i || .1, .1, 1);
+    if ('on' in p) l.on = !!p.on; if ('color' in p) l.color = /^#[0-9a-f]{6}$|^none$/i.test(p.color) ? p.color : l.color;
+    if ('n' in p) l.n = String(p.n).slice(0, 30);
+    DJ.explora(l.esc); DJ.cambio();
+  } },
+  borraLuz: { f(a) { (a.ids || [a.id]).forEach(id => { if (E.luces) delete E.luces[id] }); DJ.cambio() } },
   ponDeco: { f(a) {
     const it = DECO && DECO.it[+a.di]; if (!it || !escInfo(a.esc)) return; E.decos = E.decos || {};
     const id = uid(6), w = Math.max(.25, it.w / DECO_PX), h = Math.max(.25, it.hh / DECO_PX), anim = it.f.length > 1 && it.an;
@@ -1044,7 +1075,7 @@ const Cli = {
     if (m.t === 'bienvenida') { YO.pid = m.pid; ls.set(KEY_JUG, { codigo: m.codigo, pid: m.pid, nombre: YO.nombre, rol: YO.rol2, guardaLocal: this.hola.guardaLocal }) }
     else if (m.t === 'estado') {
       const primera = !E; const imgs = (E && E.imgs) || {};
-      E = m.e; E.imgs = Object.assign(imgs, m.imgs || {}); E.decos = E.decos || {};
+      E = m.e; E.imgs = Object.assign(imgs, m.imgs || {}); E.decos = E.decos || {}; E.luces = E.luces || {};
       if (primera) UI.arranca();
       this.guardaFicha(); UI.pinta(); UI.musica();
     }
@@ -1120,7 +1151,7 @@ class Vista {
     if (esDJ()) { if (!UI.djNiebla) return null; fuentes = tokensDe(e.id).filter(t => t.tipo === 'jug') }
     else if (E.opc.vision === 'propia') fuentes = tokensDe(e.id).filter(t => t.tipo === 'jug' && t.pid === YO.pid);
     else fuentes = tokensDe(e.id).filter(t => t.tipo === 'jug');
-    return vision(e, fuentes.map(t => [t.x, t.y]), E.opc.radio);
+    return vision(e, fuentes.map(t => [t.x, t.y]).concat(fuentesLuz(e.id)), E.opc.radio);
   }
   pinta() {
     const cv = this.cv, [w, h] = this.tam(), dpr = window.devicePixelRatio || 1;
@@ -1155,6 +1186,13 @@ class Vista {
       if (!esDJ() && t.tipo !== 'jug' && (t.oculto || !seVe(t.x, t.y))) continue;
       this.pintaToken(x, t, e);
     }
+    // luz de color de las lámparas (la ven todos; solo se tiñe lo que la luz alcanza, sin atravesar paredes)
+    Object.values(E.luces || {}).filter(l => l.esc === e.id && l.on !== false && l.color && l.color !== 'none').forEach(l => {
+      const lv = vision(e, [[l.x, l.y, l.r, l.i == null ? 1 : l.i]], l.r), c = document.createElement('canvas'); c.width = e.cols; c.height = e.rows;
+      const cx = c.getContext('2d'), d = cx.createImageData(e.cols, e.rows), rr = parseInt(l.color.slice(1, 3), 16), gg = parseInt(l.color.slice(3, 5), 16), bb = parseInt(l.color.slice(5, 7), 16);
+      for (let i = 0; i < lv.length; i++) if (lv[i] > 0) { d.data[i * 4] = rr; d.data[i * 4 + 1] = gg; d.data[i * 4 + 2] = bb; d.data[i * 4 + 3] = Math.round(lv[i] * 95) }
+      cx.putImageData(d, 0, 0); x.save(); x.globalCompositeOperation = 'screen'; x.imageSmoothingEnabled = true; x.drawImage(c, 0, 0, W, H); x.restore(); x.imageSmoothingEnabled = false;
+    });
     // niebla
     if (vis) {
       const f = document.createElement('canvas'); f.width = e.cols; f.height = e.rows; const fx = f.getContext('2d'), d = fx.createImageData(e.cols, e.rows);
@@ -1162,6 +1200,8 @@ class Vista {
       for (let i = 0; i < vis.length; i++) { const v = vis[i]; let a; if (v > 0) a = (1 - v) * .55; else a = expl && expl[i] === '1' ? .72 : 1; d.data[i * 4 + 3] = Math.round(a * 255 * djA) }
       fx.putImageData(d, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(f, 0, 0, W, H); x.imageSmoothingEnabled = false;
     }
+    // bombillas: solo las ve el DJ
+    if (esDJ()) Object.values(E.luces || {}).filter(l => l.esc === e.id).forEach(l => this.pintaBombilla(x, l));
     // pings
     const ya = ahora();
     for (let i = PINGS.length - 1; i >= 0; i--) {
@@ -1172,6 +1212,29 @@ class Vista {
     }
     x.restore();
     if (PINGS.some(p => p.esc === e.id)) requestAnimationFrame(() => this.pinta());
+  }
+  pintaBombilla(x, l) {
+    const ar = this.larr && this.larr.l === l ? this.larr : l, cx = (ar.x + .5) * CELDA, cy = (ar.y + .5) * CELDA, s = CELDA / 48, on = l.on !== false;
+    x.save(); x.translate(cx, cy); x.scale(s, s);
+    if (this.lsel === l.id) { x.strokeStyle = '#7fb7d9'; x.lineWidth = 2; x.setLineDash([5, 4]); x.beginPath(); x.arc(0, 0, l.r * 48, 0, Math.PI * 2); x.stroke(); x.setLineDash([]) }
+    x.fillStyle = 'rgba(0,0,0,.6)'; x.beginPath(); x.arc(0, 0, 17, 0, Math.PI * 2); x.fill();
+    x.fillStyle = on ? (l.color && l.color !== 'none' ? l.color : '#ffe9a8') : '#6b625a'; x.strokeStyle = '#1a1410'; x.lineWidth = 2;
+    x.beginPath(); x.arc(0, -4, 9, Math.PI * .8, Math.PI * .2, false); x.lineTo(4, 7); x.lineTo(-4, 7); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = '#b9b0a4'; x.fillRect(-5, 8, 10, 3); x.fillRect(-4, 12, 8, 3); x.strokeRect(-5, 8, 10, 7);
+    if (on) { x.strokeStyle = '#ffe9a8'; x.lineWidth = 2; [[-15, -4, -20, -6], [15, -4, 20, -6], [0, -17, 0, -22], [-11, -14, -14, -18], [11, -14, 14, -18]].forEach(([a, b, c, d]) => { x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke() }) }
+    x.restore();
+  }
+  luzEn(wx, wy) {
+    if (!esDJ()) return null;
+    return Object.values(E.luces || {}).filter(l => l.esc === this.esc).find(l => Math.hypot(wx - (l.x + .5), wy - (l.y + .5)) < .5) || null;
+  }
+  menuLuz(ev, l) {
+    const P = p => Cli.pide({ tipo: 'luzProp', id: l.id, p });
+    UI.menu(ev.clientX, ev.clientY, [['tit', l.n || 'Luz'],
+      [l.on !== false ? 'Apagar' : 'Encender', () => P({ on: l.on === false })],
+      ['Ajustar alcance, intensidad y color…', () => UI.ajustaLuz(l)],
+      ['Alcance +1', () => P({ r: l.r + 1 })], ['Alcance −1', () => P({ r: l.r - 1 })],
+      ['sep'], ['Eliminar', () => { Cli.pide({ tipo: 'borraLuz', id: l.id }); if (this.lsel === l.id) this.lsel = null }]]);
   }
   pintaDeco(x, d) {
     const it = decoInfo(d); if (!it) return; const im = imagen(DECO.hojas[it.h]);
@@ -1277,6 +1340,8 @@ class Vista {
       if (this.herr === 'lapiz') { this.trazo = { c: this.colorLapiz, w: 3, pts: [[wx, wy]] }; return }
       const tr = this.tiradorEn(sx, sy);
       if (tr) { this.rz = tr; movido = false; return }
+      const lz = this.herr === 'mano' && this.luzEn(wx, wy);
+      if (lz) { this.larr = { l: lz, x: lz.x, y: lz.y }; movido = false; return }
       const dt = this.decoTirador(sx, sy);
       if (dt) { this.dz = { d: dt, x: dt.x, y: dt.y, w: dt.w, h: dt.h, ratio: dt.w / dt.h, libre: ev.shiftKey }; return }
       const t = this.tokenEn(wx, wy);
@@ -1291,6 +1356,7 @@ class Vista {
       if (!ini) return; if (Math.hypot(sx - ini.sx, sy - ini.sy) > 6) { movido = true; clearTimeout(largo) }
       const [wx, wy] = this.aMundo(sx, sy);
       if (this.trazo) { const u = this.trazo.pts[this.trazo.pts.length - 1]; if (Math.hypot(u[0] - wx, u[1] - wy) > .08) this.trazo.pts.push([wx, wy]); this.pinta(); return }
+      if (this.larr) { if (movido) { this.larr.x = Math.floor(wx); this.larr.y = Math.floor(wy); clearTimeout(largo) } this.pinta(); return }
       if (this.dz) { const r = this.dz, q = v => Math.max(.25, Math.round(v * 4) / 4); let w = q(wx - r.d.x), h = q(wy - r.d.y); if (!r.libre && !ev.shiftKey) h = Math.max(.25, Math.round(w / r.ratio * 4) / 4); r.w = w; r.h = h; this.pinta(); return }
       if (this.darr) { if (movido) { const q = v => Math.round(v * 4) / 4; this.darr.x = q(wx - this.darr.ox); this.darr.y = q(wy - this.darr.oy); clearTimeout(largo) } this.pinta(); return }
       if (this.rz) { const r = this.rz, t = r.t, T = t.tam || 1;
@@ -1303,6 +1369,7 @@ class Vista {
     const fin = ev => {
       clearTimeout(largo); this.punteros.delete(ev.pointerId); if (this.punteros.size < 2) centro0 = null;
       if (this.trazo) { if (this.trazo.pts.length > 1) Cli.pide({ tipo: 'trazo', esc: this.esc, pts: this.trazo.pts, c: this.trazo.c, w: this.trazo.w }); this.trazo = null; this.pinta(); return }
+      if (this.larr) { const r = this.larr; this.larr = null; const fue = movido; ini = null; if (fue && (r.x !== r.l.x || r.y !== r.l.y)) { r.l.x = r.x; r.l.y = r.y; Cli.pide({ tipo: 'luzProp', id: r.l.id, p: { x: r.x, y: r.y } }) } else if (!fue) { this.lsel = this.lsel === r.l.id ? null : r.l.id } this.pinta(); return }
       if (this.dz) { const r = this.dz; this.dz = null; ini = null; if (r.w !== r.d.w || r.h !== r.d.h) { r.d.w = r.w; r.d.h = r.h; Cli.pide({ tipo: 'decoProp', id: r.d.id, p: { w: r.w, h: r.h } }) } this.pinta(); return }
       if (this.darr) { const r = this.darr; this.darr = null; const fue = movido; ini = null; if (fue && (r.x !== r.d.x || r.y !== r.d.y)) { r.d.x = r.x; r.d.y = r.y; Cli.pide({ tipo: 'decoProp', id: r.d.id, p: { x: r.x, y: r.y } }) } else if (!fue) { this.dsel = this.dsel === r.d.id ? null : r.d.id; this.sel.clear() } this.pinta(); return }
       if (this.rz) { const r = this.rz; this.rz = null; ini = null; if (r.tam !== undefined && (r.tam !== (r.t.tam || 1) || r.x !== r.t.x || r.y !== r.t.y)) { r.t.tam = r.tam; r.t.x = r.x; r.t.y = r.y; Cli.pide({ tipo: 'tamTok', tid: r.t.id, tam: r.tam, x: r.x, y: r.y }) } this.pinta(); return }
@@ -1338,6 +1405,7 @@ class Vista {
     UI.menu(ev.clientX, ev.clientY, it);
   }
   menu(ev, wx, wy) {
+    const lz = this.luzEn(wx, wy); if (lz) return this.menuLuz(ev, lz);
     const t = this.tokenEn(wx, wy), e = escInfo(this.esc), it = [];
     if (t) {
       it.push(['tit', t.n]);
@@ -1358,7 +1426,7 @@ class Vista {
         it.push(['Añadir al orden de turnos', () => Cli.pide({ tipo: 'turnos', op: 'poner', lista: [...new Set([...E.turnos.lista, ...sel])] })]);
         if (t.tipo !== 'jug') it.push(['Borrar ' + (sel.length > 1 ? sel.length + ' tokens' : 'token'), () => { Cli.pide({ tipo: 'borraTok', tids: sel }); this.sel.clear() }]);
       }
-    } else if (this.decoEn(wx, wy)) { return this.menuDeco(ev, this.decoEn(wx, wy)) } else {
+    } else if (this.luzEn(wx, wy)) { return this.menuLuz(ev, this.luzEn(wx, wy)) } else if (this.decoEn(wx, wy)) { return this.menuDeco(ev, this.decoEn(wx, wy)) } else {
       it.push(['Señalar aquí', () => Cli.pide({ tipo: 'ping', esc: this.esc, x: wx, y: wy })]);
       if (esDJ()) {
         it.push(['Poner enemigo aquí…', () => UI.elegirEnemigo(id => Cli.pide({ tipo: 'ponEne', eid: id, esc: this.esc, x: Math.floor(wx), y: Math.floor(wy) }))]);
@@ -1791,6 +1859,20 @@ const UI = {
     const im = imagen(DECO.hojas[it.h]); const dib = () => { const x = cv.getContext('2d'), f = it.f[k || 0] || it.f[0], z = Math.min(cv.width / it.w, cv.height / it.hh, it.w < 24 && it.hh < 24 ? 3 : 99); x.clearRect(0, 0, cv.width, cv.height); x.imageSmoothingEnabled = false; const w = it.w * z, h = it.hh * z; x.drawImage(im, f[0], f[1], it.w, it.hh, (cv.width - w) / 2, (cv.height - h) / 2, w, h) };
     if (im.complete && im.naturalWidth) dib(); else im.addEventListener('load', dib, { once: true });
   },
+  ajustaLuz(l) {
+    const COL = [['#ffcf70', 'Bombilla'], ['#ff9a3c', 'Fuego'], ['#bfe3ff', 'Fría'], ['#9dff8a', 'Enfermiza'], ['#ff5a5a', 'Roja'], ['#c69bff', 'Morada'], ['none', 'Sin color']];
+    this.modal(`<h2>${esc(l.n || 'Luz')}</h2><label class="bo-lab">Nombre<input type="text" id="lz-n" maxlength="30" value="${esc(l.n || '')}"></label>
+      <label class="dc-vel"><span>Alcance</span><input type="range" min="1" max="30" step="1" value="${l.r}" id="lz-r"><b id="lz-rt"></b></label>
+      <label class="dc-vel"><span>Intensidad</span><input type="range" min="10" max="100" step="5" value="${Math.round((l.i == null ? 1 : l.i) * 100)}" id="lz-i"><b id="lz-it"></b></label>
+      <div class="bo-lab">Color de la luz</div><div class="fila lz-cols">${COL.map(([c, n]) => `<button type="button" class="lz-col ${l.color === c ? 'on' : ''}" data-c="${c}" title="${n}" aria-label="${n}" style="${c === 'none' ? '' : 'background:' + c}">${c === 'none' ? '∅' : ''}</button>`).join('')}</div>
+      <label class="chk"><input type="checkbox" id="lz-on" ${l.on !== false ? 'checked' : ''}><span>Encendida</span></label>
+      <div class="fila" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-no>Cancelar</button><button class="btn pri" data-si>Aceptar</button></div>`, (m, c) => {
+      let col = l.color || '#ffcf70'; const r = $('#lz-r', m), i = $('#lz-i', m), t = () => { $('#lz-rt', m).textContent = r.value + ' casillas'; $('#lz-it', m).textContent = i.value + ' %' }; r.oninput = t; i.oninput = t; t();
+      $$('.lz-col', m).forEach(b => b.onclick = () => { col = b.dataset.c; $$('.lz-col', m).forEach(x => x.classList.toggle('on', x === b)) });
+      $('[data-no]', m).onclick = c;
+      $('[data-si]', m).onclick = () => { Cli.pide({ tipo: 'luzProp', id: l.id, p: { r: +r.value, i: +i.value / 100, color: col, on: $('#lz-on', m).checked, n: $('#lz-n', m).value.trim() || l.n } }); c() };
+    });
+  },
   decoFotograma(d) {
     const it = decoInfo(d); if (!it) return; const ahoraF = decoFrame(d);
     this.modal(`<h2>Elegir fotograma</h2><p class="nota">Al elegir uno, la animación se para en ese fotograma. Pulsa «Activar la animación» en el menú para que vuelva a moverse.</p><div class="dc-grid dc-fr">${it.f.map((_, k) => `<button class="dc-it ${k === ahoraF ? 'on' : ''}" data-k="${k}" aria-label="Fotograma ${k + 1}"><canvas width="72" height="72"></canvas><small>${k + 1}</small></button>`).join('')}</div>`, (m, c) => {
@@ -1980,7 +2062,7 @@ Object.assign(UI, {
     const vista = this.vistas[this.vistaActiva] || this.vistas[0], escAct = vista && vista.esc;
     if (t === 'escenas') { if (this.firma('izq', ['e', this.buscaEsc, escAct, Object.values(E.tokens).map(q => q.esc + q.tipo), this.nVistas])) { c.innerHTML = this.htmlEscenas(escAct); this.enlazaEscenas(c) } }
     else if (t === 'enemigos' || t === 'pnj') { if (this.firma('izq', [t, this.buscaEne, this.buscaPnj, escAct, Object.keys(E.tokens).length])) { c.innerHTML = this.htmlEnemigos(escAct, t); this.enlazaEnemigos(c, escAct, t) } }
-    else if (t === 'deco') { if (this.firma('izq', ['d', this.buscaDeco, escAct, this.decoAbiertas && [...this.decoAbiertas], Object.values(E.decos || {}).filter(d => d.esc === escAct).length])) { c.innerHTML = this.htmlDeco(escAct); this.enlazaDeco(c, escAct) } }
+    else if (t === 'deco') { if (this.firma('izq', ['d', this.buscaDeco, escAct, this.decoAbiertas && [...this.decoAbiertas], Object.values(E.decos || {}).filter(d => d.esc === escAct).length, JSON.stringify(Object.values(E.luces || {}).filter(l => l.esc === escAct))])) { c.innerHTML = this.htmlDeco(escAct); this.enlazaDeco(c, escAct) } }
     else if (t === 'grupo') { if (this.firma('izq', ['g', E.jugadores, Object.values(E.tokens).filter(q => q.tipo === 'jug').map(q => q.esc), E.imgs && Object.keys(E.imgs).length])) { c.innerHTML = this.htmlGrupoDJ(); this.enlazaGrupoDJ(c) } }
     else if (t === 'campana') { if (this.firma('izq', ['c', E.campana, E.musica, E.turnos, !!E.mostrar, Object.values(E.jugadores).map(j => j.pid + (j.on ? 1 : 0) + (j.ficha ? j.ficha.name : ''))])) { c.innerHTML = this.htmlCampana(); this.enlazaCampana(c) } }
     else if (t === 'opciones') { if (this.firma('izq', ['o', E.opc, this.djNiebla, this.rejilla, this.nombres, E.pass, escAct])) { c.innerHTML = this.htmlOpciones(escAct); this.enlazaOpciones(c, escAct) } }
@@ -2046,6 +2128,14 @@ Object.assign(UI, {
     const aqui = Object.values(E.decos || {}).filter(d => d.esc === escAct);
     let h = escAct ? `<p class="nota">Pulsa una decoración para ponerla en el centro de <b>${esc(nombreEsc(escAct))}</b>. Luego arrástrala. Con clic derecho: animación, fotograma, velocidad, tamaño y eliminar.</p>` : '<p class="nota">Abre primero una escena en el mapa.</p>';
     if (aqui.length) h += `<div class="fila" style="justify-content:space-between;margin:6px 0"><span class="nota">${aqui.length} en esta escena</span><button class="btn peq" id="dc-borra">Quitar todas</button></div>`;
+    const luces = Object.values(E.luces || {}).filter(l => l.esc === escAct);
+    h += `<details class="zona-ene dc-cat dc-luz" data-dc="__luz" ${this.decoAbiertas.has('__luz') ? 'open' : ''}><summary>${ICO_BOMB}<span>Iluminación</span><small>${luces.length}</small></summary><div class="dc-luces">
+      <p class="nota">Las luces iluminan la zona para todos, como la visión de los jugadores pero con su propio alcance. La bombilla solo la ves tú: arrástrala para moverla y haz clic derecho para ajustarla.</p>
+      <button class="btn pri peq" id="lz-pon" ${escAct ? '' : 'disabled'}>${ICO_BOMB} Añadir luz</button>
+      ${luces.map(l => `<div class="lz-fila"><label class="chk" title="Encendida"><input type="checkbox" data-lon="${l.id}" ${l.on !== false ? 'checked' : ''}><span>${esc(l.n || 'Luz')}</span></label>
+        <div class="lz-r"><input type="range" min="1" max="30" step="1" value="${l.r}" data-lr="${l.id}" aria-label="Alcance de ${esc(l.n || 'la luz')}"><small>${l.r}</small></div>
+        <button class="btn peq" data-laj="${l.id}">Ajustar</button><button class="btn peq" data-lx="${l.id}" aria-label="Eliminar">✕</button></div>`).join('')}
+    </div></details>`;
     h += `<input type="text" class="buscador" id="b-deco" placeholder="Buscar decoración" value="${esc(this.buscaDeco || '')}">`;
     const boton = it => `<button class="dc-it" data-di="${it.i}" title="${esc(it.n)}${it.f.length > 1 ? ' · ' + it.f.length + ' fotogramas' : ''}"><canvas width="48" height="48"></canvas>${it.f.length > 1 ? `<i class="${it.an ? 'an' : 'va'}">${it.an ? '▶' : it.f.length}</i>` : ''}</button>`;
     if (q) { const L = DECO.it.filter(it => (it.n + ' ' + it.c).toLowerCase().includes(q)).slice(0, 240); return h + `<div class="dc-grid">${L.map(boton).join('') || '<p class="nota">Nada.</p>'}</div>` }
@@ -2063,6 +2153,11 @@ Object.assign(UI, {
         if (v && v.esc === escAct) { const [w, hh] = v.tam(), [cx, cy] = v.aMundo(w / 2, hh / 2); x = Math.round((cx - it.w / DECO_PX / 2) * 4) / 4; y = Math.round((cy - it.hh / DECO_PX / 2) * 4) / 4 }
         Cli.pide({ tipo: 'ponDeco', di: it.i, esc: escAct, x, y }) } });
     const bi = $('#b-deco', c); if (bi) bi.oninput = () => { this.buscaDeco = bi.value; this.firmas.izq = null; const p = bi.selectionStart; this.pintaIzq(); const n = $('#b-deco', c); if (n) { n.focus(); n.setSelectionRange(p, p) } };
+    const lp = $('#lz-pon', c); if (lp) lp.onclick = () => { const v = this.vistas[this.vistaActiva] || this.vistas[0]; let x = 2, y = 2; if (v && v.esc === escAct) { const [w, hh] = v.tam(), [cx, cy] = v.aMundo(w / 2, hh / 2); x = Math.floor(cx); y = Math.floor(cy) } Cli.pide({ tipo: 'ponLuz', esc: escAct, x, y }) };
+    $$('[data-lon]', c).forEach(b => b.onchange = () => Cli.pide({ tipo: 'luzProp', id: b.dataset.lon, p: { on: b.checked } }));
+    $$('[data-lr]', c).forEach(b => { b.oninput = () => { b.nextElementSibling.textContent = b.value }; b.onchange = () => Cli.pide({ tipo: 'luzProp', id: b.dataset.lr, p: { r: +b.value } }) });
+    $$('[data-laj]', c).forEach(b => b.onclick = () => { const l = E.luces[b.dataset.laj]; if (l) this.ajustaLuz(l) });
+    $$('[data-lx]', c).forEach(b => b.onclick = () => Cli.pide({ tipo: 'borraLuz', id: b.dataset.lx }));
     const qb = $('#dc-borra', c); if (qb) qb.onclick = () => { const L = Object.values(E.decos || {}).filter(d => d.esc === escAct).map(d => d.id); if (L.length && confirm('¿Quitar las ' + L.length + ' decoraciones de esta escena?')) Cli.pide({ tipo: 'borraDeco', ids: L }) };
   },
   enlazaEnemigos(c, escAct, modo) {
