@@ -613,7 +613,7 @@ function decoFrame(d) {
 }
 const decoAnimando = d => { const it = decoInfo(d); if (!it || it.f.length < 2 || !d.on) return false; return d.bucle || Math.floor((ahora() - (d.t0 || 0)) * (d.fps || 6) / 1000) < decoSeq(it).length };
 async function cargaDatos() {
-  const r = await fetch('partida/datos.json?v=063811a3e1');
+  const r = await fetch('partida/datos.json?v=ba48cf984b');
   if (!r.ok) throw new Error('No se pudieron cargar los datos (' + r.status + ')');
   try { const rd = await fetch('partida/deco.json?v=fd09253b28'); if (rd.ok) DECO = await rd.json() } catch (e) { DECO = null }
   D = await r.json(); D.cat = D.cat || []; D.kicon = D.kicon || {}; D.pnjs = D.pnjs || [];
@@ -3216,8 +3216,9 @@ Object.assign(UI, {
       if (esDJ()) { if ((UI.nVistas || 1) > 1) return null; esc = UI.vistas[0] && UI.vistas[0].esc }
       else { const t = tokenJug(YO.pid); esc = t && t.esc }
       if (!esc) return null;
-      if (esc[0] === 's') return (D.amb || {})[esc.slice(1)] || null;
-      return 'tono';
+      if (esc[0] === 's') return (D.amb || {})[esc.slice(1)] || 'casa-p3';
+      if (esc[0] === 'f') return (D.ambP || {})[esc.slice(1)] || 'pasillo-p3';
+      return null;
     },
     actualiza() {
       const t = this.tipoAhora();
@@ -3232,6 +3233,9 @@ Object.assign(UI, {
   };
   Amb.carga();
   document.addEventListener('pointerdown', () => { if (Amb.ctx && Amb.ctx.state === 'suspended') Amb.ctx.resume().catch(() => { }); if (!Amb.ctx && Amb.tipoAhora()) { Amb.actual = null; Amb.actualiza() } }, true);
+  const escBase = UI.pintaEscenas && UI.pintaEscenas.bind(UI);
+  if (escBase) UI.pintaEscenas = function () { const r = escBase.apply(this, arguments); Amb.actualiza(); return r };
+  setInterval(() => { if (E) Amb.actualiza() }, 1500);
   const musBase = UI.musica.bind(UI);
   UI.musica = function () { musBase(); Amb.actualiza() };
   const vistasBase = UI.ponVistas && UI.ponVistas.bind(UI);
@@ -3272,23 +3276,48 @@ Object.assign(UI, {
       const zumbido = (v) => { const b = filtro('lowpass', 180); cadena(fuente(this.marron(ctx)), b, gan(v), g); const h = osc('sine', 50); cadena(h, gan(v * .25), g) };
       const viento = (v) => { const bp = filtro('bandpass', 600, 1.2); const s = cadena(fuente(this.ruido(ctx)), bp); const gg = gan(v); s.connect(gg); gg.connect(g); lfo(.07, 350, bp.frequency); lfo(.11, v * .5, gg.gain) };
       let vivo = true;
+      const hum = (f, v) => { cadena(osc('sine', f), gan(v), g); cadena(osc('sine', f * 2), gan(v * .35), g) };
+      const nevera = (v) => { const o = osc('sawtooth', 55), lp = filtro('lowpass', 160), gg = gan(v); cadena(o, lp, gg, g); lfo(.03, v * .6, gg.gain) };
+      const reloj = (v) => cada(.98, 1.02, () => tonoF(g, 'square', 2200, v, .012));
+      const tele = (v) => { const bp = filtro('bandpass', 900, 3), gg = gan(v); cadena(fuente(this.ruido(ctx)), bp, gg, g); lfo(1.7, v * .8, gg.gain); lfo(.4, 300, bp.frequency) };
+      const fluor = (v, f) => { const o = osc('square', f || 120), bp = filtro('bandpass', 2400, 6), gg = gan(v); cadena(o, bp, gg, g); cada(6, 14, () => { const t = t0(); gg.gain.setValueAtTime(0, t); gg.gain.setValueAtTime(v, t + .07); gg.gain.setValueAtTime(0, t + .11); gg.gain.setValueAtTime(v, t + .16) }) };
+      const pasos = (dest, v, sep) => { const n = 3 + Math.floor(Math.random() * 5); for (let i = 0; i < n; i++) setTimeout(() => vivo && golpe(dest, 280, v, .08), i * (sep || 520)) };
+      const tuberia = (v) => cada(3, 9, () => { tonoF(g, 'triangle', 300 + Math.random() * 200, v, .9, 180); golpe(g, 900, v * 1.5, .05) });
       switch (tipo) {
-        case 'tono': zumbido(.18); break;
-        case 'goteo': { cadena(fuente(this.marron(ctx)), filtro('lowpass', 350), gan(.22), g); const e = eco(.27, .35, .5); cada(.25, 1.6, () => { gota(g, 900 + Math.random() * 1100, .22); gota(e, 900 + Math.random() * 900, .12) }); break }
-        case 'agua': { const bp = filtro('bandpass', 500, .8), gg = gan(.12); cadena(fuente(this.ruido(ctx)), bp, gg, g); lfo(.18, 250, bp.frequency); lfo(.23, .06, gg.gain); cada(.12, .7, () => tonoF(g, 'sine', 260 + Math.random() * 200, .05, .04, 700 + Math.random() * 400)); break }
-        case 'jungla': { cadena(fuente(this.ruido(ctx)), filtro('bandpass', 4200, 3), gan(.05), g); cada(.15, .9, () => { const f = 3200 + Math.random() * 1800; for (let i = 0; i < 3 + Math.random() * 4; i++) setTimeout(() => vivo && tonoF(g, 'square', f, .012, .03), i * 45) }); cada(2, 6, () => tonoF(g, 'sine', 180 + Math.random() * 60, .05, .25, 120)); break }
-        case 'helado': { viento(.11); cada(3, 9, () => tonoF(g, 'sawtooth', 70 + Math.random() * 60, .03, .5, 55)); break }
-        case 'viento': { viento(.1); const a = osc('sine', 110), b = osc('sine', 164.8), d = gan(.018); a.connect(d); b.connect(d); d.connect(g); lfo(.05, .012, d.gain); break }
-        case 'escalera': { zumbido(.12); const e = eco(.35, .4, .6); cada(4, 10, () => { const n = 3 + Math.floor(Math.random() * 5); for (let i = 0; i < n; i++) setTimeout(() => vivo && golpe(e, 300, .25, .08), i * 520) }); break }
-        case 'ratas': { zumbido(.08); cada(.3, 1.8, () => { const f = 2400 + Math.random() * 1600; tonoF(g, 'sine', f, .035, .06 + Math.random() * .08, f * 1.25) }); cada(.4, 1.5, () => { for (let i = 0; i < 4; i++) setTimeout(() => vivo && golpe(g, 6000, .03, .02), i * 40) }); break }
-        case 'moscas': { const bp = filtro('bandpass', 700, 1), d = gan(.03); [188, 203, 227].forEach((f, i) => { const o = osc('sawtooth', f); o.connect(bp); lfo(.3 + i * .17, 9, o.frequency) }); bp.connect(d); d.connect(g); lfo(.4, .015, d.gain); break }
-        case 'carne': { zumbido(.07); cada(.8, 3, () => golpe(g, 260, .22, .15 + Math.random() * .3)); cada(1.05, 1.15, () => latido(g, .16)); break }
-        case 'bebe': { zumbido(.1); cada(7, 15, () => { const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 2; bp.connect(g); for (let k = 0; k < 3; k++) setTimeout(() => { if (!vivo) return; const o = ctx.createOscillator(), t = t0(); o.type = 'sawtooth'; o.frequency.setValueAtTime(430, t); o.frequency.linearRampToValueAtTime(520, t + .3); o.frequency.linearRampToValueAtTime(400, t + .7); const e = env(o, .018, .08, .7); e.connect(bp); o.start(t); o.stop(t + .9) }, k * 850) }); cada(.5, 2, () => golpe(g, 4500, .02, .015)); break }
-        case 'parking': { cadena(fuente(this.marron(ctx)), filtro('lowpass', 120), gan(.3), g); cadena(osc('sine', 60), gan(.02), g); const e = eco(.6, .45, .6); cada(2, 6, () => gota(e, 700 + Math.random() * 500, .12)); break }
-        case 'guerra': { cadena(fuente(this.ruido(ctx)), filtro('highpass', 1500), gan(.06), g); cadena(fuente(this.marron(ctx)), filtro('lowpass', 200), gan(.2), g); cada(4, 10, () => golpe(g, 110, .5, .9)); break }
+        /* pisos (cada planta suena distinta) */
+        case 'casa-p1': zumbido(.12); nevera(.05); tuberia(.03); break;                                   // cañerías viejas
+        case 'casa-p2': zumbido(.1); reloj(.01); cada(9, 18, () => golpe(g, 220, .12, .5)); break;          // reloj y golpes en el piso de arriba
+        case 'casa-p3': zumbido(.11); nevera(.06); tele(.012); break;                                       // nevera y una tele lejana
+        case 'casa-pb': zumbido(.09); hum(100, .012); reloj(.008); break;                                   // oficinas: transformador y reloj
+        case 'sotano': cadena(fuente(this.marron(ctx)), filtro('lowpass', 110), gan(.3), g); tuberia(.04); break;
+        case 'pasillo-p1': zumbido(.1); fluor(.008, 100); cada(10, 20, () => { const e = eco(.3, .35, .5); pasos(e, .12) }); break;
+        case 'pasillo-p2': zumbido(.1); fluor(.01, 120); cada(12, 24, () => tonoF(g, 'sawtooth', 70, .02, 1.5, 60)); break;
+        case 'pasillo-p3': zumbido(.12); cadena(fuente(this.ruido(ctx)), filtro('lowpass', 500), gan(.02), g); cada(14, 26, () => { const e = eco(.4, .4, .5); pasos(e, .14, 700) }); break; // ventilación y pasos que arrastran
+        case 'vestibulo': { const e = eco(.55, .5, .6); cadena(fuente(this.marron(ctx)), filtro('lowpass', 140), gan(.22), g); reloj(.012); cada(8, 16, () => golpe(e, 600, .1, .06)); break }
+        case 'pasillo-so': cadena(fuente(this.marron(ctx)), filtro('lowpass', 90), gan(.32), g); hum(60, .015); { const e = eco(.5, .45, .6); cada(2, 6, () => gota(e, 800 + Math.random() * 600, .1)) } break;
+        /* zonas especiales */
+        case 'alcantarillas': { const bp = filtro('bandpass', 420, .7), gg = gan(.14); cadena(fuente(this.ruido(ctx)), bp, gg, g); lfo(.13, 120, bp.frequency); const e = eco(.33, .45, .6); cada(.2, 1.2, () => { gota(g, 900 + Math.random() * 1100, .2); gota(e, 700 + Math.random() * 900, .12) }); break }
+        case 'inundado': { const bp = filtro('bandpass', 380, .9), gg = gan(.13); cadena(fuente(this.ruido(ctx)), bp, gg, g); lfo(.09, 160, bp.frequency); lfo(.17, .06, gg.gain); cada(.1, .6, () => tonoF(g, 'sine', 240 + Math.random() * 200, .045, .04, 650 + Math.random() * 400)); cada(5, 11, () => golpe(g, 300, .18, 1.2)); break }
+        case 'carne': zumbido(.06); cada(.8, 2.6, () => golpe(g, 240, .24, .15 + Math.random() * .35)); cada(1.05, 1.15, () => latido(g, .16)); break;
+        case 'dientes': zumbido(.08); cada(.25, 1.4, () => { for (let i = 0; i < 4 + Math.random() * 6; i++) setTimeout(() => vivo && golpe(g, 5200, .05, .012), i * 38) }); cada(8, 16, () => { const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 2; bp.connect(g); for (let k = 0; k < 3; k++) setTimeout(() => { if (!vivo) return; const o = ctx.createOscillator(), t = t0(); o.type = 'sawtooth'; o.frequency.setValueAtTime(430, t); o.frequency.linearRampToValueAtTime(520, t + .3); o.frequency.linearRampToValueAtTime(400, t + .7); const e = env(o, .016, .08, .7); e.connect(bp); o.start(t); o.stop(t + .9) }, k * 850) }); break;
+        case 'moscas': { const bp = filtro('bandpass', 700, 1), d = gan(.03); [188, 203, 227, 241].forEach((f, i) => { const o = osc('sawtooth', f); o.connect(bp); lfo(.3 + i * .17, 9, o.frequency) }); bp.connect(d); d.connect(g); lfo(.4, .015, d.gain); zumbido(.05); break }
+        case 'ratas': zumbido(.07); cada(.3, 1.6, () => { const f = 2400 + Math.random() * 1600; tonoF(g, 'sine', f, .035, .06 + Math.random() * .08, f * 1.25) }); cada(.4, 1.4, () => { for (let i = 0; i < 4; i++) setTimeout(() => vivo && golpe(g, 6000, .03, .02), i * 40) }); break;
+        case 'jungla': cadena(fuente(this.ruido(ctx)), filtro('bandpass', 4200, 3), gan(.05), g); cada(.15, .9, () => { const f = 3200 + Math.random() * 1800; for (let i = 0; i < 3 + Math.random() * 4; i++) setTimeout(() => vivo && tonoF(g, 'square', f, .012, .03), i * 45) }); cada(2, 6, () => tonoF(g, 'sine', 180 + Math.random() * 60, .05, .25, 120)); break;
+        case 'helado': viento(.11); cada(3, 9, () => tonoF(g, 'sawtooth', 70 + Math.random() * 60, .03, .5, 55)); cada(4, 10, () => tonoF(g, 'sine', 3000 + Math.random() * 1500, .01, .4)); break;
+        case 'tejado': { viento(.12); const a = osc('sine', 110), b = osc('sine', 164.8), d = gan(.018); a.connect(d); b.connect(d); d.connect(g); lfo(.05, .012, d.gain); break }
         case 'metro': { const lp = filtro('lowpass', 90), gg = gan(.35); cadena(fuente(this.marron(ctx)), lp, gg, g); lfo(.06, .2, gg.gain); const e = eco(.45, .5, .5); cada(5, 12, () => tonoF(e, 'triangle', 900 + Math.random() * 400, .04, .3)); break }
         case 'latido': cada(.95, 1.05, () => latido(g, .22)); break;
         case 'respira': { const bp = filtro('bandpass', 850, 1.2), gg = gan(0); cadena(fuente(this.ruido(ctx)), bp, gg, g); const ciclo = () => { const t = t0(); gg.gain.cancelScheduledValues(t); gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(.07, t + 1.6); gg.gain.linearRampToValueAtTime(.01, t + 2.2); gg.gain.linearRampToValueAtTime(.05, t + 3.6); gg.gain.linearRampToValueAtTime(0, t + 4.8) }; ciclo(); cada(5, 5.3, ciclo); break }
+        case 'escalera': { zumbido(.12); const e = eco(.35, .4, .6); cada(4, 10, () => pasos(e, .25)); break }
+        case 'parking': { cadena(fuente(this.marron(ctx)), filtro('lowpass', 120), gan(.3), g); hum(60, .02); const e = eco(.6, .45, .6); cada(2, 6, () => gota(e, 700 + Math.random() * 500, .12)); break }
+        case 'calderas': { const lp = filtro('lowpass', 70), gg = gan(.45); cadena(fuente(this.marron(ctx)), lp, gg, g); lfo(.2, .12, gg.gain); cada(2, 5, () => golpe(g, 1200, .08, .25)); tuberia(.05); break }
+        case 'hongos': zumbido(.06); cada(.4, 1.6, () => tonoF(g, 'sine', 160 + Math.random() * 120, .05, .12, 400)); cada(3, 7, () => { const bp = ctx.createBiquadFilter(); bp.type = 'highpass'; bp.frequency.value = 3000; bp.connect(g); golpe(bp, 9000, .05, .8) }); break;
+        case 'guerra': cadena(fuente(this.ruido(ctx)), filtro('highpass', 1500), gan(.06), g); cadena(fuente(this.marron(ctx)), filtro('lowpass', 200), gan(.2), g); cada(4, 10, () => golpe(g, 110, .5, .9)); break;
+        case 'conductos': { const bp = filtro('bandpass', 260, 2), gg = gan(.12); cadena(fuente(this.ruido(ctx)), bp, gg, g); lfo(.08, 80, bp.frequency); cada(3, 8, () => golpe(g, 1800, .06, .05)); break }
+        case 'estudio': zumbido(.09); reloj(.01); cada(5, 12, () => golpe(g, 3500, .03, .4)); break;   // pinceles y lienzos
+        case 'cafeteria': zumbido(.1); hum(120, .01); cada(1, 4, () => tonoF(g, 'sine', 3500 + Math.random() * 1500, .006, .05)); cadena(fuente(this.ruido(ctx)), filtro('bandpass', 2500, 1.5), gan(.012), g); break; // freidora
+        case 'lavanderia': { zumbido(.08); const lp = filtro('lowpass', 300), gg = gan(.15); cadena(fuente(this.marron(ctx)), lp, gg, g); lfo(.9, .08, gg.gain); cada(2.5, 3.5, () => golpe(g, 500, .08, .1)); break }
+        case 'electrico': zumbido(.08); hum(50, .03); fluor(.01, 100); cada(3, 8, () => { for (let i = 0; i < 3 + Math.random() * 5; i++) setTimeout(() => vivo && golpe(g, 8000, .07, .02), i * 30) }); break;
         default: zumbido(.12);
       }
       return () => { vivo = false; tm.forEach(clearTimeout); const t = t0(); g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .4); setTimeout(() => { nodos.forEach(n => { try { n.stop && n.stop() } catch (e) { } try { n.disconnect() } catch (e) { } }); try { g.disconnect() } catch (e) { } }, 2000) };

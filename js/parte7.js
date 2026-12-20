@@ -77,10 +77,12 @@ window.LO_FIJOS={"1": "Empieza el encierro. Sybil habla por el agujero de la par
       h+='<div class="lb-hoja" data-i="'+i+'" style="z-index:'+(n-i+1)+'"><div class="lb-cara" data-p="'+(movil?i+1:2*i+1)+'">'+a+'</div><div class="lb-cara dorso" data-p="'+(movil?'':2*i+2)+'">'+b+'</div></div>';}
     B.innerHTML=h;B.querySelectorAll('img[data-zimg],img[data-eneimg],img[data-npcimg]').forEach(img);pos=Math.min(pos,n);pinta();}
   function hojas(){return [...B.querySelectorAll('.lb-hoja')]}
-  function pinta(){const H=hojas(),n=H.length;H.forEach((x,i)=>{const v=i<pos;x.classList.toggle('vuelta',v);x.style.zIndex=v?(i+1):(n-i+1);if(movil)x.style.visibility=(i<pos-1)?'hidden':''});
+  let mueve=-1,tz;
+  function pinta(){const H=hojas(),n=H.length;H.forEach((x,i)=>{const v=i<pos;x.classList.toggle('vuelta',v);x.style.zIndex=i===mueve?(n+5):(v?(i+1):(n-i+1));if(movil)x.style.visibility=(i<pos-1&&i!==mueve)?'hidden':''});
+    clearTimeout(tz);if(mueve>=0)tz=setTimeout(()=>{mueve=-1;pinta()},950);
     if(!movil)B.style.transform=pos===0?'translateX(-25%)':pos>=n?'translateX(25%)':'';B.classList.toggle('cerrado',!movil&&pos===0);B.classList.toggle('final',!movil&&pos>=n);
     num.textContent=movil?('Página '+Math.min(pos+1,n)+' / '+n):(pos===0?'Portada':pos>=n?'Fin':'Páginas '+(2*pos)+'–'+(2*pos+1));}
-  function pasa(d){const n=hojas().length;pos=Math.max(0,Math.min(n,pos+d));if(movil&&pos>=n)pos=n-1;pinta()}
+  function pasa(d){const n=hojas().length,p0=pos;pos=Math.max(0,Math.min(n,pos+d));if(movil&&pos>=n)pos=n-1;if(pos===p0)return;mueve=d>0?p0:pos;pinta()}
   B.style.transition='transform .9s cubic-bezier(.45,.05,.3,1)';
   B.addEventListener('click',e=>{if(e.target.closest('a'))return;const r=B.getBoundingClientRect();pasa(movil?(e.clientX-r.left<r.width*.3?-1:1):(e.clientX<r.left+r.width/2?-1:1))});
   B.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){pasa(1);e.preventDefault()}if(e.key==='ArrowLeft'){pasa(-1);e.preventDefault()}});
