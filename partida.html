@@ -464,6 +464,9 @@ html,body{background:#050403}
 .mis-ok{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto}
 .cb-com .cara{background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#111}
 .chip{max-width:100%;overflow-wrap:anywhere}.chk .chip,.mis-ok .chip{display:inline-block;white-space:normal;line-height:1.3;margin-top:2px}
+#b-dia{display:inline-flex;align-items:center;gap:6px}.dpct{display:inline-block;width:46px;height:7px;border:1px solid #000;background:#2a211c;box-shadow:0 0 0 1px #5a4638;position:relative;overflow:hidden}.dpct i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#f4c95d,#e0574f)}#b-dia small{font-size:10px;opacity:.8}
+.dpct-dj{display:flex;align-items:center;gap:10px;margin:4px 0 6px}.dpct.gr{width:160px;height:12px}
+.diario{max-height:60vh;overflow:auto;padding-right:6px}.dia-d h3{margin:10px 0 4px;font-family:var(--pix,monospace);color:var(--lamp,#f4c95d)}.dia-d ul{margin:0;padding-left:0;list-style:none}.dia-d li{padding:3px 0;border-bottom:1px dashed #3a2e27;display:flex;gap:8px}.dia-d li span{flex:none;min-width:44px;font-size:11px;opacity:.7;padding-top:2px}.dia-d li.colapso{color:#ff9d8a}.dia-d li.combate{font-weight:700}
 </style>
 </head>
 <body>
@@ -610,7 +613,7 @@ function decoFrame(d) {
 }
 const decoAnimando = d => { const it = decoInfo(d); if (!it || it.f.length < 2 || !d.on) return false; return d.bucle || Math.floor((ahora() - (d.t0 || 0)) * (d.fps || 6) / 1000) < decoSeq(it).length };
 async function cargaDatos() {
-  const r = await fetch('partida/datos.json?v=7ea32d0c32');
+  const r = await fetch('partida/datos.json?v=063811a3e1');
   if (!r.ok) throw new Error('No se pudieron cargar los datos (' + r.status + ')');
   try { const rd = await fetch('partida/deco.json?v=fd09253b28'); if (rd.ok) DECO = await rd.json() } catch (e) { DECO = null }
   D = await r.json(); D.cat = D.cat || []; D.kicon = D.kicon || {}; D.pnjs = D.pnjs || [];
@@ -2886,7 +2889,7 @@ Object.assign(UI, {
 
 /* ---------- campaña original: enemigos, luces y puertas como en el juego ---------- */
 async function aplicaOriginal(st, cuerpo) {
-  const r = await fetch('partida/original.json?v=db5051f6ec'); if (!r.ok) throw new Error('No se pudo cargar la campaña original (' + r.status + ')');
+  const r = await fetch('partida/original.json?v=3cd90e4789'); if (!r.ok) throw new Error('No se pudo cargar la campaña original (' + r.status + ')');
   const O = await r.json(); let ne = 0, nl = 0, np = 0, no = 0, npj = 0;
   for (const [id, s] of Object.entries(O.salas || {})) {
     const esc_ = 's' + id, e = escInfo(esc_); if (!e) continue;
@@ -3137,6 +3140,162 @@ Object.assign(UI, {
     $$('[data-habc]', el).forEach(b => b.onclick = () => Cli.pide({ tipo: 'fichaOp', pid, op: 'habC', n: b.dataset.habc }));
   }
 });
+
+/* =================== TIEMPO DEL DÍA, DIARIO Y SONIDO AMBIENTE =================== */
+(function () {
+  /* ---------- % del día (lo mueve el DJ a mano) ---------- */
+  ACC.diaPct = { f(a) { const C = E.campana, antes = +C.pct || 0; C.pct = clamp(Math.round(+a.pct || 0), 0, 100);
+    if (antes < 100 && C.pct >= 100) DJ.log({ tipo: 'evento', txt: 'El día ' + C.dia + ' llega a su fin (100 %).' });
+    DJ.cambio() } };
+  const diaBase = ACC.dia.f;
+  ACC.dia.f = function (a, c) { if (clamp(+a.dia || 1, 1, 99) !== E.campana.dia) E.campana.pct = 0; diaBase.call(this, a, c) };
+
+  /* ---------- diario automático ---------- */
+  const logBase = DJ.log.bind(DJ);
+  DJ.log = function (m) {
+    const C = E && E.campana;
+    if (C && !m.priv && (m.tipo === 'evento' || (m.tipo === 'sis' && /\b(coge|aprende|va con|se une|recibe|reparte)\b/.test(m.txt || '')))) {
+      C.diario = C.diario || []; C.diario.push({ d: C.dia, p: +C.pct || 0, txt: String(m.txt || '').slice(0, 400), k: m.clase || '' });
+      if (C.diario.length > 600) C.diario.splice(0, C.diario.length - 600);
+    }
+    return logBase(m);
+  };
+  const terBase = Combate.termina.bind(Combate);
+  Combate.termina = function (a) {
+    const C = E.combate;
+    if (C) { const caen = C.ene.filter(e => e.muerto).map(e => e.n), heridos = C.jug.filter(j => { const f = this.f(j.pid); return f && f.st && f.st.caido }).map(j => this.nom(j.pid));
+      if (caen.length || heridos.length) logBase({ tipo: 'sis', txt: (caen.length ? 'Caen: ' + caen.join(', ') + '. ' : '') + (heridos.length ? 'Quedan Caídos: ' + heridos.join(', ') + '.' : '') });
+      const Cm = E.campana; Cm.diario = Cm.diario || []; if (caen.length) Cm.diario.push({ d: Cm.dia, p: +Cm.pct || 0, txt: 'Derrotan a ' + caen.join(', ') + '.', k: 'combate' }) }
+    return terBase(a);
+  };
+
+  /* ---------- interfaz: % en la barra, en Campaña y botón Diario ---------- */
+  const pintaBase = UI.pinta.bind(UI);
+  UI.pinta = function () {
+    pintaBase();
+    if (!E || !E.campana) return;
+    const b = $('#b-dia'); if (b) { const p = +E.campana.pct || 0; b.innerHTML = 'Día ' + E.campana.dia + '/15 <span class="dpct" title="Parte del día ya gastada"><i style="width:' + p + '%"></i></span><small>' + p + ' %</small>' }
+    if (!$('#b-diario') && $('#barra')) { const d = document.createElement('button'); d.id = 'b-diario'; d.className = 'btn peq'; d.innerHTML = '✎ <span class="ocm">Diario</span>'; d.title = 'Diario de la partida';
+      const ref = $('#b-sonido'); ref ? ref.parentNode.insertBefore(d, ref) : $('#barra').appendChild(d); d.onclick = () => UI.diario() }
+    Amb.actualiza();
+  };
+  const campBase = UI.htmlCampana;
+  UI.htmlCampana = function () {
+    const h = campBase.call(this), p = +E.campana.pct || 0;
+    const bloque = `<h3 style="margin-top:12px">Tiempo del día</h3><div class="dpct-dj"><span class="dpct gr"><i style="width:${p}%"></i></span><b>${p} %</b></div>
+      <div class="fila" style="flex-wrap:wrap;gap:4px"><button class="btn peq" data-pc="-10">−10</button><button class="btn peq" data-pc="-5">−5</button><button class="btn peq" data-pc="5">+5</button><button class="btn peq" data-pc="10">+10</button><button class="btn peq" data-pc="25">+25</button><button class="btn peq" data-pc="0">A 0</button></div>
+      <p class="nota">Cuánto del día se ha gastado. Lo ven todos los jugadores. Explorar una sala suele gastar un 5 %, un combate un 10 % y un descanso corto un 10 %.</p>`;
+    const k = h.indexOf('<h3 style="margin-top:14px">Música</h3>');
+    return k > 0 ? h.slice(0, k) + bloque + h.slice(k) : h + bloque;
+  };
+  const enlBase = UI.enlazaCampana;
+  UI.enlazaCampana = function (c) { enlBase.call(this, c);
+    $$('[data-pc]', c).forEach(b => b.onclick = () => { const v = +b.dataset.pc; Cli.pide({ tipo: 'diaPct', pct: v === 0 ? 0 : (+E.campana.pct || 0) + v }) }) };
+
+  UI.diario = function () {
+    const L = (E.campana.diario || []), dias = [...new Set(L.map(x => x.d))].sort((a, b) => a - b);
+    const cuerpo = dias.length ? dias.map(d => `<div class="dia-d"><h3>Día ${d}</h3><ul>${L.filter(x => x.d === d).map(x => `<li class="${esc(x.k)}"><span>${x.p} %</span>${esc(x.txt)}</li>`).join('')}</ul></div>`).join('') : '<p class="nota">Todavía no ha pasado nada que contar. El diario se escribe solo: combates, misiones, visitas a la puerta, Colapsos, objetos…</p>';
+    UI.modal(`<h2>Diario de la partida</h2><div class="diario">${cuerpo}</div><div class="fila" style="justify-content:flex-end;margin-top:12px">${dias.length ? '<button class="btn" data-exp>Descargar crónica</button>' : ''}<button class="btn pri" data-ok>Cerrar</button></div>`, (m, cierra) => {
+      $('[data-ok]', m).onclick = () => cierra();
+      const ex = $('[data-exp]', m); if (ex) ex.onclick = () => {
+        const html = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Crónica · ' + esc(E.nombre) + '</title><style>body{background:#0d0a09;color:#e8dcc4;font:16px/1.55 Georgia,serif;margin:0;padding:40px 16px}main{max-width:720px;margin:0 auto;background:#e6d6b4;color:#2a1d14;padding:40px 48px;border:4px solid #000;box-shadow:0 0 0 3px #6b2a22,12px 12px 0 #000}h1{font:700 30px "Courier New",monospace;letter-spacing:.1em;text-transform:uppercase;color:#5a1712;border-bottom:3px solid #5a1712;margin:0 0 6px}h2{font:700 20px "Courier New",monospace;color:#5a1712;margin:26px 0 6px}li{margin:4px 0}li span{display:inline-block;min-width:44px;font:12px monospace;color:#7a5a40}.colapso{color:#7a1b14}.combate{font-weight:700}footer{margin-top:30px;font-size:12px;color:#7a5a40;text-align:center}</style></head><body><main><h1>' + esc(E.nombre) + '</h1><p>Crónica de la partida · Look Outside</p>'
+          + dias.map(d => '<h2>Día ' + d + '</h2><ul>' + L.filter(x => x.d === d).map(x => '<li class="' + esc(x.k) + '"><span>' + x.p + ' %</span>' + esc(x.txt) + '</li>').join('') + '</ul>').join('') + '<footer>Material de fans no oficial, inspirado en Look Outside.</footer></main></body></html>';
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'Cronica ' + String(E.nombre || 'partida').replace(/[^\p{L}\d _-]/gu, '') + '.html'; document.body.appendChild(a); a.click(); a.remove() };
+    });
+  };
+
+  /* ---------- sonido ambiente por zona (sintetizado) ---------- */
+  const Amb = window.Amb = {
+    ctx: null, sal: null, actual: null, stop: null, on: true, vol: 50,
+    carga() { const p = ls.get('lo_partida_amb', null); if (p) { this.on = p.on !== false; this.vol = p.v == null ? 50 : p.v } },
+    guarda() { ls.set('lo_partida_amb', { on: this.on, v: this.vol }) },
+    tipoAhora() {
+      if (!E || !UI.sonido || !this.on || this.vol <= 0) return null;
+      if (E.musica && E.musica.pista >= 0) return null;          // si suena música, nada de ambiente
+      let esc = null;
+      if (esDJ()) { if ((UI.nVistas || 1) > 1) return null; esc = UI.vistas[0] && UI.vistas[0].esc }
+      else { const t = tokenJug(YO.pid); esc = t && t.esc }
+      if (!esc) return null;
+      if (esc[0] === 's') return (D.amb || {})[esc.slice(1)] || null;
+      return 'tono';
+    },
+    actualiza() {
+      const t = this.tipoAhora();
+      if (this.sal) this.sal.gain.setTargetAtTime(this.vol / 100 * .9, this.ctx.currentTime, .3);
+      if (t === this.actual) return; this.actual = t;
+      if (this.stop) { const s = this.stop; this.stop = null; s() }
+      if (!t) return;
+      if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.sal = this.ctx.createGain(); this.sal.gain.value = this.vol / 100 * .9; this.sal.connect(this.ctx.destination) } catch (e) { return } }
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => { });
+      this.stop = Sint.crea(this.ctx, this.sal, t);
+    },
+  };
+  Amb.carga();
+  document.addEventListener('pointerdown', () => { if (Amb.ctx && Amb.ctx.state === 'suspended') Amb.ctx.resume().catch(() => { }); if (!Amb.ctx && Amb.tipoAhora()) { Amb.actual = null; Amb.actualiza() } }, true);
+  const musBase = UI.musica.bind(UI);
+  UI.musica = function () { musBase(); Amb.actualiza() };
+  const vistasBase = UI.ponVistas && UI.ponVistas.bind(UI);
+  if (vistasBase) UI.ponVistas = function (n) { vistasBase(n); Amb.actualiza() };
+  const sonBase = UI.panelSonido.bind(UI);
+  UI.panelSonido = function (ev) {
+    sonBase(ev); const p = $('#pan-son'); if (!p) return;
+    const d = document.createElement('div');
+    d.innerHTML = `<div class="tit" style="margin-top:10px">Sonido ambiente</div><label class="fila"><input type="checkbox" id="pa-on" ${Amb.on ? 'checked' : ''}> Sonido de la zona</label>
+      <label for="pa-v">Volumen <b id="pa-n">${Amb.vol}</b></label><input type="range" id="pa-v" min="0" max="100" step="5" value="${Amb.vol}" style="width:100%">
+      <p class="nota">Suena según la sala en la que esté tu personaje (goteo en las alcantarillas, agua en el piso inundado…). Se calla cuando el DJ pone música${esDJ() ? ' o si tienes más de una vista abierta' : ''}. Necesita «Escuchar la música» activado.</p>`;
+    p.appendChild(d);
+    $('#pa-on', p).onchange = e => { Amb.on = e.target.checked; Amb.guarda(); Amb.actual = undefined; Amb.actualiza() };
+    $('#pa-v', p).oninput = e => { Amb.vol = +e.target.value; $('#pa-n', p).textContent = Amb.vol; Amb.guarda(); Amb.actual = undefined; Amb.actualiza() };
+    const on = $('#ps-on', p); if (on) on.addEventListener('change', () => setTimeout(() => { Amb.actual = undefined; Amb.actualiza() }, 0));
+  };
+
+  /* ---------- sintetizador: cada ambiente es un pequeño grafo de WebAudio ---------- */
+  const Sint = {
+    ruido(ctx) { if (this._r && this._r.sampleRate === ctx.sampleRate) return this._r; const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; d[i] = w } this._r = b; return b },
+    marron(ctx) { if (this._m && this._m.sampleRate === ctx.sampleRate) return this._m; const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5 } this._m = b; return b },
+    crea(ctx, sal, tipo) {
+      const nodos = [], tm = [], g = ctx.createGain(); g.gain.value = 0; g.connect(sal); g.gain.setTargetAtTime(1, ctx.currentTime, .6);
+      const t0 = () => ctx.currentTime;
+      const fuente = (buf) => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(t0(), Math.random() * 1.9); nodos.push(s); return s };
+      const filtro = (tipo_, f, q) => { const x = ctx.createBiquadFilter(); x.type = tipo_; x.frequency.value = f; if (q) x.Q.value = q; nodos.push(x); return x };
+      const gan = v => { const x = ctx.createGain(); x.gain.value = v; nodos.push(x); return x };
+      const osc = (t, f) => { const o = ctx.createOscillator(); o.type = t; o.frequency.value = f; o.start(); nodos.push(o); return o };
+      const lfo = (f, prof, dest) => { const o = osc('sine', f), k = gan(prof); o.connect(k); k.connect(dest); return o };
+      const cadena = (...L) => { for (let i = 0; i < L.length - 1; i++) L[i].connect(L[i + 1]); return L[L.length - 1] };
+      const eco = (tiempo, fb, mezcla) => { const d = ctx.createDelay(2); d.delayTime.value = tiempo; const f = gan(fb), m = gan(mezcla); d.connect(f); f.connect(d); d.connect(m); m.connect(g); nodos.push(d); return d };
+      const cada = (min, max, fn) => { const r = () => { const id = setTimeout(() => { if (!vivo) return; try { fn() } catch (e) { } r() }, (min + Math.random() * (max - min)) * 1000); tm.push(id) }; r() };
+      const env = (nodo, v, a, dcy) => { const x = gan(0), t = t0(); x.gain.setValueAtTime(0, t); x.gain.linearRampToValueAtTime(v, t + a); x.gain.exponentialRampToValueAtTime(.0001, t + a + dcy); nodo.connect(x); return x };
+      const gota = (dest, f1, v) => { const o = ctx.createOscillator(), t = t0(); o.type = 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f1 * .55, t + .12); const e = env(o, v, .003, .14); e.connect(dest); o.start(t); o.stop(t + .2) };
+      const golpe = (dest, f, v, dur) => { const s = ctx.createBufferSource(), t = t0(); s.buffer = this.ruido(ctx); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = f; s.connect(lp); const e = env(lp, v, .01, dur); e.connect(dest); s.start(t, Math.random()); s.stop(t + dur + .1) };
+      const tonoF = (dest, t, f, v, dur, f2) => { const o = ctx.createOscillator(), tt = t0(); o.type = t; o.frequency.setValueAtTime(f, tt); if (f2) o.frequency.linearRampToValueAtTime(f2, tt + dur); const e = env(o, v, .01, dur); e.connect(dest); o.start(tt); o.stop(tt + dur + .1) };
+      const latido = (dest, v) => { tonoF(dest, 'sine', 62, v, .18, 40); setTimeout(() => vivo && tonoF(dest, 'sine', 55, v * .7, .2, 38), 230) };
+      const zumbido = (v) => { const b = filtro('lowpass', 180); cadena(fuente(this.marron(ctx)), b, gan(v), g); const h = osc('sine', 50); cadena(h, gan(v * .25), g) };
+      const viento = (v) => { const bp = filtro('bandpass', 600, 1.2); const s = cadena(fuente(this.ruido(ctx)), bp); const gg = gan(v); s.connect(gg); gg.connect(g); lfo(.07, 350, bp.frequency); lfo(.11, v * .5, gg.gain) };
+      let vivo = true;
+      switch (tipo) {
+        case 'tono': zumbido(.18); break;
+        case 'goteo': { cadena(fuente(this.marron(ctx)), filtro('lowpass', 350), gan(.22), g); const e = eco(.27, .35, .5); cada(.25, 1.6, () => { gota(g, 900 + Math.random() * 1100, .22); gota(e, 900 + Math.random() * 900, .12) }); break }
+        case 'agua': { const bp = filtro('bandpass', 500, .8), gg = gan(.12); cadena(fuente(this.ruido(ctx)), bp, gg, g); lfo(.18, 250, bp.frequency); lfo(.23, .06, gg.gain); cada(.12, .7, () => tonoF(g, 'sine', 260 + Math.random() * 200, .05, .04, 700 + Math.random() * 400)); break }
+        case 'jungla': { cadena(fuente(this.ruido(ctx)), filtro('bandpass', 4200, 3), gan(.05), g); cada(.15, .9, () => { const f = 3200 + Math.random() * 1800; for (let i = 0; i < 3 + Math.random() * 4; i++) setTimeout(() => vivo && tonoF(g, 'square', f, .012, .03), i * 45) }); cada(2, 6, () => tonoF(g, 'sine', 180 + Math.random() * 60, .05, .25, 120)); break }
+        case 'helado': { viento(.11); cada(3, 9, () => tonoF(g, 'sawtooth', 70 + Math.random() * 60, .03, .5, 55)); break }
+        case 'viento': { viento(.1); const a = osc('sine', 110), b = osc('sine', 164.8), d = gan(.018); a.connect(d); b.connect(d); d.connect(g); lfo(.05, .012, d.gain); break }
+        case 'escalera': { zumbido(.12); const e = eco(.35, .4, .6); cada(4, 10, () => { const n = 3 + Math.floor(Math.random() * 5); for (let i = 0; i < n; i++) setTimeout(() => vivo && golpe(e, 300, .25, .08), i * 520) }); break }
+        case 'ratas': { zumbido(.08); cada(.3, 1.8, () => { const f = 2400 + Math.random() * 1600; tonoF(g, 'sine', f, .035, .06 + Math.random() * .08, f * 1.25) }); cada(.4, 1.5, () => { for (let i = 0; i < 4; i++) setTimeout(() => vivo && golpe(g, 6000, .03, .02), i * 40) }); break }
+        case 'moscas': { const bp = filtro('bandpass', 700, 1), d = gan(.03); [188, 203, 227].forEach((f, i) => { const o = osc('sawtooth', f); o.connect(bp); lfo(.3 + i * .17, 9, o.frequency) }); bp.connect(d); d.connect(g); lfo(.4, .015, d.gain); break }
+        case 'carne': { zumbido(.07); cada(.8, 3, () => golpe(g, 260, .22, .15 + Math.random() * .3)); cada(1.05, 1.15, () => latido(g, .16)); break }
+        case 'bebe': { zumbido(.1); cada(7, 15, () => { const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 2; bp.connect(g); for (let k = 0; k < 3; k++) setTimeout(() => { if (!vivo) return; const o = ctx.createOscillator(), t = t0(); o.type = 'sawtooth'; o.frequency.setValueAtTime(430, t); o.frequency.linearRampToValueAtTime(520, t + .3); o.frequency.linearRampToValueAtTime(400, t + .7); const e = env(o, .018, .08, .7); e.connect(bp); o.start(t); o.stop(t + .9) }, k * 850) }); cada(.5, 2, () => golpe(g, 4500, .02, .015)); break }
+        case 'parking': { cadena(fuente(this.marron(ctx)), filtro('lowpass', 120), gan(.3), g); cadena(osc('sine', 60), gan(.02), g); const e = eco(.6, .45, .6); cada(2, 6, () => gota(e, 700 + Math.random() * 500, .12)); break }
+        case 'guerra': { cadena(fuente(this.ruido(ctx)), filtro('highpass', 1500), gan(.06), g); cadena(fuente(this.marron(ctx)), filtro('lowpass', 200), gan(.2), g); cada(4, 10, () => golpe(g, 110, .5, .9)); break }
+        case 'metro': { const lp = filtro('lowpass', 90), gg = gan(.35); cadena(fuente(this.marron(ctx)), lp, gg, g); lfo(.06, .2, gg.gain); const e = eco(.45, .5, .5); cada(5, 12, () => tonoF(e, 'triangle', 900 + Math.random() * 400, .04, .3)); break }
+        case 'latido': cada(.95, 1.05, () => latido(g, .22)); break;
+        case 'respira': { const bp = filtro('bandpass', 850, 1.2), gg = gan(0); cadena(fuente(this.ruido(ctx)), bp, gg, g); const ciclo = () => { const t = t0(); gg.gain.cancelScheduledValues(t); gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(.07, t + 1.6); gg.gain.linearRampToValueAtTime(.01, t + 2.2); gg.gain.linearRampToValueAtTime(.05, t + 3.6); gg.gain.linearRampToValueAtTime(0, t + 4.8) }; ciclo(); cada(5, 5.3, ciclo); break }
+        default: zumbido(.12);
+      }
+      return () => { vivo = false; tm.forEach(clearTimeout); const t = t0(); g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .4); setTimeout(() => { nodos.forEach(n => { try { n.stop && n.stop() } catch (e) { } try { n.disconnect() } catch (e) { } }); try { g.disconnect() } catch (e) { } }, 2000) };
+    }
+  };
+  window.LO_SINT = Sint;
+})();
 
 </script>
 </body>
