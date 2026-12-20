@@ -610,7 +610,7 @@ function decoFrame(d) {
 }
 const decoAnimando = d => { const it = decoInfo(d); if (!it || it.f.length < 2 || !d.on) return false; return d.bucle || Math.floor((ahora() - (d.t0 || 0)) * (d.fps || 6) / 1000) < decoSeq(it).length };
 async function cargaDatos() {
-  const r = await fetch('partida/datos.json?v=b9917a76ad');
+  const r = await fetch('partida/datos.json?v=7ea32d0c32');
   if (!r.ok) throw new Error('No se pudieron cargar los datos (' + r.status + ')');
   try { const rd = await fetch('partida/deco.json?v=fd09253b28'); if (rd.ok) DECO = await rd.json() } catch (e) { DECO = null }
   D = await r.json(); D.cat = D.cat || []; D.kicon = D.kicon || {}; D.pnjs = D.pnjs || [];
@@ -2886,7 +2886,7 @@ Object.assign(UI, {
 
 /* ---------- campaña original: enemigos, luces y puertas como en el juego ---------- */
 async function aplicaOriginal(st, cuerpo) {
-  const r = await fetch('partida/original.json?v=e423c2b3c2'); if (!r.ok) throw new Error('No se pudo cargar la campaña original (' + r.status + ')');
+  const r = await fetch('partida/original.json?v=db5051f6ec'); if (!r.ok) throw new Error('No se pudo cargar la campaña original (' + r.status + ')');
   const O = await r.json(); let ne = 0, nl = 0, np = 0, no = 0, npj = 0;
   for (const [id, s] of Object.entries(O.salas || {})) {
     const esc_ = 's' + id, e = escInfo(esc_); if (!e) continue;
