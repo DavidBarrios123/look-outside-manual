@@ -4,6 +4,8 @@
 const D=window.SIM_DATA,root=document.getElementById('sim-root');
 if(!D||!root)return;
 const CLS=D.C,EN=D.E,WP=D.W,IT=D.I.slice(),AR=D.A;
+const ACOMP=[{"id": "npc-aster", "n": "Aster", "cl": "Observador", "pg": 10, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Psíquico", "esp": "Carta del cielo: una vez por combate, revela la debilidad de un enemigo; el siguiente ataque contra él hace +2.", "hab": {"n": "Alineación de los astros", "d": "Elige un enemigo: el siguiente ataque de un aliado contra él ignora su armadura y hace +2 de daño.", "p": false, "mis": "El ritual de los astrónomos"}}, {"id": "npc-audrey", "n": "Audrey", "cl": "Acumulador", "pg": 14, "ar": 1, "d": 4, "dmg": "1d4", "dt": "Contundente", "esp": "Lata de consejo: una vez por combate, un aliado recupera 1d4 PG o pierde 1 de Estrés.", "hab": null}, {"id": "npc-dan", "n": "Dan", "cl": "Cotilla", "pg": 12, "ar": 0, "d": 6, "dmg": "1d6", "dt": "Contundente", "esp": "Sonrisa enorme: un enemigo que lo ataque tira Control (12) o pierde su siguiente acción mirándolo.", "hab": {"n": "Partida a dobles", "d": "Cuando tú y otro aliado (o tu acompañante) golpeáis al mismo enemigo en la misma ronda, el segundo golpe hace +1 de daño.", "p": true, "mis": "La consola de Dan"}}, {"id": "npc-ernest", "n": "Ernest", "cl": "Sintonizado", "pg": 10, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Psíquico", "esp": "Canción del callejón: todos los aliados pierden 1 de Estrés. Al final de su turno su gato araña a un enemigo (1d2).", "hab": {"n": "Estribillo pegadizo", "d": "Tarareas la canción de Ernest: todos los aliados pierden 1 de Estrés y un enemigo tira Control (12); si falla, queda Aturdido y pierde su siguiente acción.", "p": false, "mis": "Rescatar a Ernest"}}, {"id": "npc-hellen", "n": "Hellen", "cl": "Cocinero", "pg": 14, "ar": 0, "d": 6, "dmg": "1d6", "dt": "Cortante", "esp": "Cuchilla de carnicero: si saca el máximo, el enemigo queda Sangrando.", "hab": {"n": "Hierbas del jardín", "d": "Lo que cocinas lleva hierbas de Hellen: cada plato cura 1 PG más y quita Envenenado a quien se lo coma.", "p": true, "mis": "El jardín de Hellen"}}, {"id": "npc-joel", "n": "Joel", "cl": "Ingenioso", "pg": 8, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Contundente", "esp": "Tirachinas: ataca a distancia. Una vez por combate distrae a un enemigo, que ataca a Joel en vez de a otro.", "hab": null}, {"id": "npc-leigh", "n": "Leigh", "cl": "Fracturado", "pg": 16, "ar": 1, "d": 8, "dmg": "1d8", "dt": "Cortante", "esp": "Bestia sonriente: por debajo de la mitad de sus PG, sus ataques hacen +2 pero gana 1 de Estrés el grupo.", "hab": {"n": "La sonrisa de la bestia", "d": "Dejas salir algo de la Grinning Beast: tu siguiente ataque de este combate hace +1d4 de daño y ganas 1 de Estrés.", "p": false, "mis": "El teléfono de Leigh"}}, {"id": "npc-lyle", "n": "Lyle", "cl": "Observador", "pg": 10, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Contundente", "esp": "Flash: un enemigo queda Cegado hasta el final de la ronda (una vez por combate).", "hab": {"n": "Instantánea", "d": "Sacas una foto con la cámara de Lyle: el DJ te dice los PG y las debilidades de un enemigo, y el siguiente ataque de un aliado contra él tiene ventaja.", "p": false, "mis": "Los besos de Lyle"}}, {"id": "npc-monty-y-xaria", "n": "Monty y Xaria", "cl": "Insomne", "pg": 14, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Psíquico", "esp": "A dúo: atacan dos veces con 1d4; si los dos golpes aciertan al mismo enemigo, este tira Control (12) o queda en Pánico.", "hab": {"n": "Velada gótica", "d": "Mientras estés por debajo de la mitad de tus PG, cada vez que ganes Estrés ganas 1 menos.", "p": true, "mis": "Los góticos"}}, {"id": "npc-morton", "n": "Morton", "cl": "Carroñero", "pg": 12, "ar": 1, "d": 6, "dmg": "1d6", "dt": "Contundente", "esp": "Montón de chatarra: lanza basura a un enemigo (1d4, a distancia) en vez de atacar.", "hab": {"n": "Chatarra útil", "d": "Conviertes un trasto del inventario en un arrojadizo improvisado: 1d6 Contundente a cualquier enemigo. El trasto se pierde.", "p": false, "mis": "La chatarra de Morton"}}, {"id": "npc-papineau", "n": "Papineau", "cl": "Conserje", "pg": 18, "ar": 1, "d": 6, "dmg": "1d6", "dt": "Contundente", "esp": "Fregona: barre el suelo; el siguiente ataque cuerpo a cuerpo de un enemigo contra el grupo hace la mitad.", "hab": null}, {"id": "npc-phillippe", "n": "Phillippe", "cl": "Exterminador", "pg": 12, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Ácido", "esp": "Esporas: un enemigo tira Fuerza (12) o queda Envenenado.", "hab": {"n": "Esporas amigas", "d": "Sueltas las esporas que te dio Phillippe: cada enemigo tira Fuerza (12) o queda Envenenado; los aliados no se ven afectados.", "p": false, "mis": "Rescate en la Guarida Fúngica"}}, {"id": "npc-nino-rata", "n": "Niño Rata", "cl": "Cuidador", "pg": 10, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Punzante", "esp": "Mordisco de alcantarilla: si saca el máximo, el enemigo queda Envenenado.", "hab": {"n": "Hermanos de alcantarilla", "d": "Tus criaturas compañeras tienen +2 PG máximos y las ratas del edificio nunca te atacan primero.", "p": true, "mis": "El niño rata"}}, {"id": "npc-las-cucarachas", "n": "Las Cucarachas", "cl": "Acumulador", "pg": 12, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Punzante", "esp": "Enjambre: ataca a dos enemigos distintos con 1d2 cada uno. Resistentes a Contundente.", "hab": null}, {"id": "npc-sophie", "n": "Sophie", "cl": "Cuidador", "pg": 8, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Contundente", "esp": "¿Has visto a mi mamá?: una vez por combate, un aliado Caído se levanta con 1 PG.", "hab": {"n": "Reencuentro", "d": "Una vez por combate: un aliado Caído se levanta con 1d4 PG y pierde 2 de Estrés.", "p": false, "mis": "La niña perdida"}}, {"id": "npc-la-arana", "n": "La Araña", "cl": "Ingenioso", "pg": 14, "ar": 1, "d": 6, "dmg": "1d6", "dt": "Punzante", "esp": "Seda antigua: un enemigo queda Ralentizado hasta el final de la ronda siguiente.", "hab": {"n": "Telaraña antigua", "d": "Tejes un hilo con lo que aprendiste del caparazón: un enemigo tira Destreza (12); si falla, queda atrapado en la tela (Aturdido) y pierde su siguiente acción.", "p": false, "mis": "El encargo del Spider Husk"}}, {"id": "npc-spine", "n": "Spine", "cl": "Resiliente", "pg": 16, "ar": 1, "d": 6, "dmg": "1d6", "dt": "Punzante", "esp": "Espinas: quien la ataque cuerpo a cuerpo recibe 1 de daño. Solo puede luchar en el Meat World.", "hab": null}];
+ACOMP.forEach(a=>{if(!a.hab)return;const c=Object.values(CLS).find(x=>x.n===a.cl);if(c&&!c.skills.some(s=>s.n===a.hab.n))c.skills.push({n:a.hab.n,d:a.hab.d,p:a.hab.p,acomp:a.n,mis:a.hab.mis})});
 IT.push({n:'Cinta americana',k:'repair',uses:'1',d:'Repara un arma rota (una vez por arma).'});
 const CURE_FIX={'Gotas para los ojos':['Cegado'],'Sales aromáticas':['Pánico'],'Desinfectante':[],'Alcohol desinfectante':[],'Bálsamo curador':['Sangrando','Ardiendo'],'Antídoto':['Envenenado'],'Vendas':['Sangrando'],'Botiquín básico':['Sangrando']};
 IT.forEach(i=>{for(const k in CURE_FIX)if(i.n.startsWith(k))i.cures=CURE_FIX[k];});
@@ -39,7 +41,7 @@ function desdeFicha(F){
   ['cuerpo','cabeza','pies','acc'].forEach(sl=>{const e=F.equip&&F.equip[sl];if(e&&e.n){const a=busca(AR.filter(z=>z.slot===sl),e.n);if(a)p.armor[sl]=a.n}});
   p.items=[];(F.inv||[]).forEach(s=>{if(s&&s.k==='objeto'&&s.n){const it=busca(IT,s.n);if(it){const q=p.items.find(i=>i.n===it.n);if(q)q.q++;else p.items.push({...it,q:1})}}});
   if(cl){const mias=Object.keys(F.abil||{}).filter(k=>F.abil[k]).map(nz);const sk=cl.skills.filter(x=>mias.includes(nz(x.n))).map(x=>x.n);if(sk.length)p.skills=sk;}
-  p.compMode=F.compMode==='una'?'una':'dos';p.petNames=(F.comps||[]).map(c=>c&&c.n||'');
+  p.compMode=F.compMode==='una'?'una':'dos';p.npc=F.comp||'';p.petNames=(F.comps||[]).map(c=>c&&c.n||'');
   return p;
 }
 function newPlayer(src){
@@ -60,13 +62,14 @@ function derived(p){
   const used=p.items.reduce((s,i)=>s+i.q,0);
   return{a,fo,hpMax,ar:Math.min(3,ar+sartén),slots,nskills,used,sum:p.base.f+p.base.d+p.base.c};
 }
-function compsOf(p){const nm=p.petNames||[];return p.compMode==='una'?[{hp:8,max:8,d:4,n:nm[0]||'Criatura grande'}]:[{hp:4,max:4,d:2,n:nm[0]||'Criatura 1'},{hp:4,max:4,d:2,n:nm[1]||'Criatura 2'}]}
+function compsOf(p){const nm=p.petNames||[],x=has(p,'Hermanos de alcantarilla')?2:0;return p.compMode==='una'?[{hp:8+x,max:8+x,d:4,n:nm[0]||'Criatura grande'}]:[{hp:4+x,max:4+x,d:2,n:nm[0]||'Criatura 1'},{hp:4+x,max:4+x,d:2,n:nm[1]||'Criatura 2'}]}
+function npcOf(p){const a=ACOMP.find(x=>x.id===p.npc);return a?[{hp:a.pg,max:a.pg,d:a.d,n:a.n,npc:a.id,dt:a.dt,ar:a.ar}]:[]}
 const petsMin=u=>u.cfg&&u.cfg.compMode==='una'?1:2;
 function mkUnitP(p){
   const d=derived(p);
   return{kind:'p',id:p.id,name:p.name,cfg:p,cls:p.cls,a:d.a,max:d.hpMax,hp:p.hpSet!=null&&p.hpSet!==''?clamp(+p.hpSet,1,d.hpMax):d.hpMax,en:5,stress:p.stress,pos:p.pos,s:{},fallen:false,dead:false,fled:false,fl:false,baseAr:d.ar,corr:0,
     weapons:p.weapons.slice(),eq:p.eq,broken:{},fixed:{},items:p.items.map(i=>({...i})),skills:p.skills.slice(),used:{},seen:{},dtHit:{},adv:false,dis:false,
-    comp:p.cls==='cuidador'?compsOf(p):[],mod:null,trap:false,muro:false,shield:false,decoy:false,buddy:0,pw:null,auto:0,calmed:{},acted:false,fo:d.fo};
+    comp:(p.cls==='cuidador'?compsOf(p):[]).concat(npcOf(p)),mod:null,trap:false,muro:false,shield:false,decoy:false,buddy:0,pw:null,auto:0,calmed:{},acted:false,fo:d.fo};
 }
 function mkUnitE(x){return{kind:'e',id:x.id,name:x.name,base:x.base,max:x.pg,hp:x.pg,ar:x.ar,corr:0,s:{},dead:false,dmg:x.dmg,dt:x.dt,hits:x.hits,fx:x.fx,stress:x.stress,w:x.w,r:x.r,ranged:x.ranged,sp:x.sp,ci:x.ci,fi:x.fi||0,atks:x.atks||[],nx:x.nx==null?null:x.nx,thr:x.thr||null,t:0,taunt:null,calm:0}}
 function unitOf(id){return C.P.find(u=>u.id===id)||C.E.find(u=>u.id===id)}
@@ -112,6 +115,7 @@ function addStress(u,n,horror){
   if(u.kind!=='p'||n<=0)return;
   if(u.noSt===C.round){log(u.name+' (Ojeras de acero) ignora '+n+' de Estrés.','note');return}
   if(u.cls==='sintonizado')n+=1;
+  if(has(u.cfg,'Velada gótica')&&u.hp<u.max/2){n-=1;log(u.name+' (Velada gótica) gana 1 de Estrés menos.','note');if(n<=0)return}
   if(has(u.cfg,'Resistencia al Estrés')&&!u.used.res){u.used.res=1;log(u.name+' ignora el Estrés (Resistencia al Estrés).','note');return}
   if(horror&&has(u.cfg,'Resistencia al pánico')){const t=d20(u.a.c);if(t.total>=t.dc){n=Math.floor(n/2);log(u.name+' supera Control ('+t.total+') y reduce el Estrés a la mitad.','note');}}
   u.stress+=n;log(u.name+' gana '+n+' de Estrés ('+u.stress+'/'+u.a.c+').','stress');flash(u.id,'+'+n+' Estrés','st');
@@ -171,7 +175,7 @@ function healU(u,n){const o=u.hp;u.hp=Math.min(u.max,u.hp+n);if(u.hp>0)u.fallen=
 function calcAttack(u,w,t,o){
   o=o||{};
   const dt=(u.mod&&u.mod.uses>0&&w.melee)?u.mod.dt:w.dt;
-  let adv=u.adv||(u.s['Furia']&&w.melee),dis=!!u.s['Pánico']||u.dis||(u.s['Envenenado']&&false);
+  let adv=u.adv||(u.s['Furia']&&w.melee)||!!t.foto,dis=!!u.s['Pánico']||u.dis||(u.s['Envenenado']&&false);
   let r=w.fixed!=null?{r:[w.fixed],t:w.fixed,max:w.fixed,s:w.fixed}:rollD(w.dice);
   let r2=null;
   if(adv&&!dis&&w.fixed==null){r2=rollD(w.dice);}
@@ -187,6 +191,11 @@ function calcAttack(u,w,t,o){
   let bonus=0;
   if(u.s['Furia']){bonus+=2;notes.push('+2 Furia')}if(u.ultForm){bonus+=4;notes.push('+4 verdadera forma')}if(u.borrow&&w.melee){bonus+=2;notes.push('+2 forma prestada')}if(has(u.cfg,'Plagas, no monstruos')&&isPest(t)){bonus+=1;notes.push('+1 plaga')}
   if(u.buddy>0&&o.comp){bonus+=2;notes.push('+2 (buen chico)')}
+  if(t.foto){notes.push('Ventaja por Instantánea');delete t.foto}
+  if(t.alin){bonus+=2;notes.push('+2 Alineación de los astros');delete t.alin}
+  if(u.bestia){bonus+=u.bestia;notes.push('+'+u.bestia+' sonrisa de la bestia');u.bestia=0}
+  if(has(u.cfg,'Partida a dobles')&&t.golpeR===C.round&&t.golpeU!==u.id){bonus+=1;notes.push('+1 Partida a dobles')}
+  t.golpeR=C.round;t.golpeU=u.id;
   if(u.cfg.caramelo_dmg)bonus+=0;
   let arm=armorOf(t);if(t.marked){delete t.marked;arm=0;notes.push('Señalado: ignora armadura');}else if(u.pw===t.id){arm=0;notes.push('Punto débil: ignora armadura');}else if(w.pierce){arm=Math.max(0,arm-1);notes.push('ignora 1 de armadura')}
   let dmg=Math.max(1,base+bonus-arm);
@@ -217,9 +226,10 @@ function playerHit(u,t,w,o){
   if(w.notes&&/Aturdir/.test(w.notes)&&/50%/.test(w.notes)&&t.hp<t.max/2&&!t.dead&&rnd(100)<=50)addState(t,'Aturdido',w.n);
   return a;
 }
-function petHit(u,c,t){c.acted=true;const r=rnd(c.d||2),bon=u.buddy>0?2:0;let base=r+bon;const notes=[];
-  if(t.w&&t.w.includes('Contundente')){base*=2;notes.push('Débil a Contundente ×2')}else if(t.r&&t.r.includes('Contundente')){base=Math.max(1,Math.floor(base/2));notes.push('Resistente a Contundente ÷2')}
+function petHit(u,c,t){c.acted=true;const r=rnd(c.d||2),bon=u.buddy>0&&!c.npc?2:0;let base=r+bon;const notes=[];const dt=c.dt||'Contundente';
+  if(t.w&&t.w.includes(dt)){base*=2;notes.push('Débil a '+dt+' ×2')}else if(t.r&&t.r.includes(dt)){base=Math.max(1,Math.floor(base/2));notes.push('Resistente a '+dt+' ÷2')}
   if(bon){notes.push('+2 (buen chico)');u.buddy=0}
+  if(has(u.cfg,'Partida a dobles')&&t.golpeR===C.round&&t.golpeU!==u.id+c.n){base+=1;notes.push('+1 Partida a dobles')}t.golpeR=C.round;t.golpeU=u.id+c.n;
   const arm=armorOf(t),dm=Math.max(1,base-arm),b=t.hp;hurt(t,dm,{src:u});
   setLast({who:c.n,title:c.n+' ('+u.name+') ataca a '+t.name,dice:[r],res:'dado '+r+(bon?' +2':'')+' − armadura '+arm+' = '+dm+' de daño',notes,out:t.name+': '+b+' → '+t.hp+'/'+t.max+' PG',ok:true,tgt:t.id});
   log(c.n+' de '+u.name+' ataca a '+t.name+': '+r+(bon?'+2':'')+' − '+arm+' = '+dm+' ('+b+'→'+t.hp+').','atk');checkEnd();}
@@ -322,7 +332,7 @@ async function applyItem(u,it,by,pre){
   if(it.k==='cure'){(it.cures||[]).forEach(s=>{if(tg.s[s]){delete tg.s[s];if(s==='Corroído')tg.corr=0;}});log(by.name+' usa '+nm+' en '+tg.name+': elimina '+((it.cures||[]).join(', ')||'infecciones')+'.','heal');return true}
   if(it.k==='heal'||it.k==='energy'){
     let msg=[];
-    if(it.dice){const r=rollD(it.dice);if(by!==tg&&has(by.cfg,'Buen provecho')&&!/venda|botiqu|kit|spray|medic|analg|ant[ií]|sutur|t[oó]nico|elixir|estimul|pastilla|jeringa|vendaje|desinfect/i.test(nm)){r.t+=2;log('(Buen provecho) la comida cura 2 PG más.','note');}const g=healU(tg,r.t);msg.push('+'+g+' PG (dado '+r.r.join('+')+')');setLast({who:by.name,title:nm+' → '+tg.name,dice:r.r,res:'recupera '+r.t+' PG',out:tg.name+': '+tg.hp+'/'+tg.max+' PG',ok:true});}
+    if(it.dice){const r=rollD(it.dice);if(has(by.cfg,'Hierbas del jardín')&&!/venda|botiqu|kit|spray|medic|analg|ant[ií]|sutur|t[oó]nico|elixir|estimul|pastilla|jeringa|vendaje|desinfect/i.test(nm)){r.t+=1;if(tg.s['Envenenado'])delete tg.s['Envenenado'];log('(Hierbas del jardín) la comida cura 1 PG más y quita Envenenado.','note');}if(by!==tg&&has(by.cfg,'Buen provecho')&&!/venda|botiqu|kit|spray|medic|analg|ant[ií]|sutur|t[oó]nico|elixir|estimul|pastilla|jeringa|vendaje|desinfect/i.test(nm)){r.t+=2;log('(Buen provecho) la comida cura 2 PG más.','note');}const g=healU(tg,r.t);msg.push('+'+g+' PG (dado '+r.r.join('+')+')');setLast({who:by.name,title:nm+' → '+tg.name,dice:r.r,res:'recupera '+r.t+' PG',out:tg.name+': '+tg.hp+'/'+tg.max+' PG',ok:true});}
     if(it.k==='energy'||it.amt_e){const a=it.amt||it.amt_e||1;tg.en=Math.min(5,tg.en+a);msg.push('+'+a+' Energía');}
     (it.cures||[]).forEach(s=>{if(tg.s[s]){delete tg.s[s];msg.push('quita '+s)}});
     if(/Pastilla de combate/.test(nm))addStress(tg,rnd(4));if(/Estimulante/.test(nm)){tg.cfg.dis2=true}
@@ -482,6 +492,14 @@ async function actSkill(u,skill,free){
   else if(is('Reflejos de madrugada')){await choose('Se usa al empezar',[],{sub:'Reflejos de madrugada se usa sola cuando empieza un combate con emboscada enemiga: actúas antes que los enemigos.'});return}
   else if(is('Señalar')){const t=await pickEnemy();if(!t)return;u.en--;t.marked=1;log(u.name+' señala el punto débil de '+t.name+': el próximo ataque de un aliado ignora su armadura.','note');act=false;}
   else if(is('Cable pelado')||is('Insecticida')){const t=await pickEnemy();if(!t)return;u.en--;const ins=is('Insecticida'),r=ins?(/rat|tick|insect|mite|bug|roach|worm|spider|arthrop|garrap|cucar|ara|bicho|chinch/i.test(t.name+' '+(t.n||''))?rnd(8):rnd(4)):rnd(6),dt=ins?'Ácido':'Eléctrico';let base=r;if(t.w.includes(dt))base*=2;else if(t.r.includes(dt))base=Math.max(1,Math.floor(base/2));const dm=Math.max(1,base-armorOf(t)),b=t.hp;hurt(t,dm,{src:u});log(u.name+' ('+skill.n+') → '+t.name+': '+dm+' de '+dt+' ('+b+'→'+t.hp+').','atk');if(!ins&&r>3&&!t.dead)addState(t,'Paralizado',skill.n);}
+  else if(is('Alineacion de los astros')){const t=await pickEnemy();if(!t)return;u.en--;t.marked=1;t.alin=1;log(u.name+' ('+skill.n+') alinea los astros sobre '+t.name+': el próximo ataque de un aliado ignora su armadura y hace +2.','note');}
+  else if(is('Instantanea')){const t=await pickEnemy();if(!t)return;u.en--;t.foto=1;log(u.name+' (Instantánea) fotografía a '+t.name+': '+t.hp+'/'+t.max+' PG'+(t.w.length?' · débil a '+t.w.join(', '):' · sin debilidades')+(t.r.length?' · resiste '+t.r.join(', '):'')+'. El próximo ataque contra él tiene ventaja.','note');}
+  else if(is('Estribillo pegadizo')){u.en--;C.P.filter(alive).forEach(a=>{if(a.stress>0)a.stress--});log(u.name+' tararea la canción de Ernest: todos los aliados pierden 1 de Estrés.','heal');const t=await pickEnemy('¿A quién se le pega la canción?');if(t){const r=rnd(20);if(r<12){addState(t,'Aturdido',skill.n);log(t.name+' saca '+r+' contra 12: queda Aturdido.','note')}else log(t.name+' saca '+r+' contra 12 y no se distrae.','note')}}
+  else if(is('La sonrisa de la bestia')){u.en--;u.bestia=rnd(4);log(u.name+' deja salir a la bestia: +'+u.bestia+' de daño en su próximo ataque.','note');addStress(u,1);act=false;}
+  else if(is('Chatarra util')){const t=await pickEnemy();if(!t)return;u.en--;const r=rnd(6);let base=r;if(t.w.includes('Contundente'))base*=2;else if(t.r.includes('Contundente'))base=Math.max(1,Math.floor(base/2));const dm=Math.max(1,base-armorOf(t)),b=t.hp;hurt(t,dm,{src:u});log(u.name+' (Chatarra útil) lanza un trasto a '+t.name+': '+r+' − '+armorOf(t)+' = '+dm+' ('+b+'→'+t.hp+'). El trasto se pierde.','atk');}
+  else if(is('Esporas amigas')){u.en--;const L=C.E.filter(e=>!e.dead);L.forEach(e=>{const r=rnd(20);if(r<12){addState(e,'Envenenado',skill.n);log(e.name+' respira las esporas ('+r+' contra 12): Envenenado.','note')}else log(e.name+' aguanta la respiración ('+r+').','note')});}
+  else if(is('Reencuentro')){if(u.used.reen){await choose('Ya usada',[],{sub:'Reencuentro solo se usa una vez por combate.'});return}const t=await pickAlly('¿A quién levantas?',x=>x.fallen);if(!t)return;u.en--;u.used.reen=1;t.fallen=false;t.hp=rnd(4);t.stress=Math.max(0,t.stress-2);flash(t.id,'+'+t.hp,'heal');log(u.name+' (Reencuentro) levanta a '+t.name+' con '+t.hp+' PG y le quita 2 de Estrés.','heal');}
+  else if(is('Telarana antigua')){const t=await pickEnemy();if(!t)return;u.en--;const r=rnd(20);if(r<12){addState(t,'Aturdido',skill.n);log(t.name+' saca '+r+' contra 12: queda atrapado en la tela y pierde su siguiente acción.','note')}else log(t.name+' saca '+r+' contra 12 y rompe la tela.','note');}
   else{u.en--;log(u.name+' usa «'+skill.n+'»: '+skill.d+' (resuélvelo narrativamente con el DJ).','note');}
   endAct(u,!act||free);
 }
@@ -684,6 +702,7 @@ function playerEditor(p){
   +'<label>Clase<select data-p="'+p.id+'" data-f="cls">'+Object.values(CLS).map(x=>'<option value="'+x.id+'"'+(x.id===p.cls?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select></label>'
   +'<label>¿Ha mirado?<select data-p="'+p.id+'" data-f="mirado"><option value="sup"'+(p.mirado==='sup'?' selected':'')+'>Superviviente (Control +1)</option><option value="con"'+(p.mirado==='con'?' selected':'')+'>Contaminado (Control +0, +1 Colapsos)</option></select></label>'
   +(p.cls==='cuidador'?'<label>Criaturas<select data-p="'+p.id+'" data-f="compMode"><option value="dos"'+(p.compMode!=='una'?' selected':'')+'>Dos pequeñas (4 PG, 1d2)</option><option value="una"'+(p.compMode==='una'?' selected':'')+'>Una grande (8 PG, 1d4)</option></select></label>':'')
+  +'<label>Acompañante (NPC)<select data-p="'+p.id+'" data-f="npc"><option value="">Sin acompañante</option>'+ACOMP.map(a=>'<option value="'+a.id+'"'+(p.npc===a.id?' selected':'')+'>'+esc(a.n)+' · '+a.pg+' PG · '+a.dmg+' '+esc(a.dt)+'</option>').join('')+'</select></label>'
   +'<label>Posición inicial<select data-p="'+p.id+'" data-f="pos"><option value="F"'+(p.pos==='F'?' selected':'')+'>Frente</option><option value="B"'+(p.pos==='B'?' selected':'')+'>Fondo</option></select></label>'
   +'<label>Día (1–15)<input type="number" min="1" max="15" data-p="'+p.id+'" data-f="dia" data-n value="'+p.dia+'"></label>'
   +'<label>Jefes derrotados (1.º punto con 1, 2.º con 3, 3.º con 6…)<input type="number" min="0" max="12" data-p="'+p.id+'" data-f="jefes" data-n value="'+p.jefes+'"></label>'
@@ -699,7 +718,7 @@ function playerEditor(p){
   +'<h5>Objetos</h5><div class="rowadd"><select id="isel-'+p.id+'">'+IT.map((i,k)=>'<option value="'+k+'">'+esc(i.n)+'</option>').join('')+'</select><button class="sbtn" data-act="addi" data-p="'+p.id+'">+ Añadir</button></div><div class="chips">'
   +p.items.map((i,k)=>'<span class="chip">'+esc(i.n)+' <button data-act="iq" data-p="'+p.id+'" data-k="'+k+'" data-v="-1">−</button><b>'+i.q+'</b><button data-act="iq" data-p="'+p.id+'" data-k="'+k+'" data-v="1">+</button></span>').join('')+'</div>'
   +'<h5>Habilidades <small>('+(c.special?esc(c.special):'sin especial')+')</small></h5><div class="skl">'
-  +c.skills.map(s=>{const on=p.skills.includes(s.n),nU=p.skills.filter(x=>!(c.skills.find(y=>y.n===x)||{}).u).length,dis=s.u?(+p.dia<9||((p.mirado==='con'?1:0)+(+p.foExtra||0))<1):(!on&&nU>=d.nskills);return'<label class="sk'+(on?' on':'')+(s.u?' ult':'')+'"><input type="checkbox" data-p="'+p.id+'" data-f="skill" data-v="'+esc(s.n)+'"'+(on?' checked':'')+(dis&&!on?' disabled':'')+'><span class="ac">'+(s.u?'Definitiva · día 9 · 1 Colapso B · 5 Energía':s.p?'Pasiva':'1 Energía')+'</span> <b>'+esc(s.n)+'</b><small>'+esc(s.d)+'</small></label>'}).join('')+'</div>'
+  +c.skills.map(s=>{const on=p.skills.includes(s.n),nU=p.skills.filter(x=>!(c.skills.find(y=>y.n===x)||{}).u).length,dis=s.u?(+p.dia<9||((p.mirado==='con'?1:0)+(+p.foExtra||0))<1):(!on&&nU>=d.nskills);return'<label class="sk'+(on?' on':'')+(s.u?' ult':'')+'"><input type="checkbox" data-p="'+p.id+'" data-f="skill" data-v="'+esc(s.n)+'"'+(on?' checked':'')+(dis&&!on?' disabled':'')+'><span class="ac">'+(s.u?'Definitiva · día 9 · 1 Colapso B · 5 Energía':s.p?'Pasiva':'1 Energía')+'</span> <b>'+esc(s.n)+'</b><small>'+esc(s.d)+(s.acomp?' <em>(Habilidad de acompañante: '+esc(s.acomp)+'. En la campaña se desbloquea al completar «'+esc(s.mis)+'».)</em>':'')+'</small></label>'}).join('')+'</div>'
   +(has(p,'Cuerpo adaptado')?'<label class="inl">Resistencia (Cuerpo adaptado)<select data-p="'+p.id+'" data-f="resist">'+selOpts(['Contundente','Cortante','Punzante','Balístico','Fuego','Frío','Eléctrico','Ácido','Psíquico'],p.resist)+'</select></label>':'')
   +'<div class="rowadd"><button class="sbtn ghost" data-act="done">Cerrar edición</button><button class="sbtn warn" data-act="delp" data-p="'+p.id+'">Eliminar jugador</button></div></div>';
 }
