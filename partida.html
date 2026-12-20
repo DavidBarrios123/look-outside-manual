@@ -414,7 +414,7 @@ details.zona-ene .lista{padding:0 6px 8px}
 .fi-atr .nota,.fi-fila .nota{flex-basis:100%;margin:0 0 0 116px;font-size:12px}
 .fi-fila select{flex:1;min-width:0}
 .fi-pts{margin:10px 0 4px;padding:6px 10px;border-left:3px solid var(--borde);background:#120f0d}.fi-pts.hay{border-color:var(--lamp)}.fi-pts.mal{border-color:var(--rojo)}.fi-pts b{font-family:var(--cond);font-size:18px}
-.eq-l{display:flex;flex-direction:column;gap:6px}.eq-f{display:flex;align-items:center;gap:8px}.eq-f .fi-l{min-width:92px}.eq-b{flex:1;min-width:0}
+.eq-f{display:flex;align-items:center;gap:8px}.eq-f .fi-l{min-width:84px}.eq-f .s{flex:1;min-width:0}
 .eq-b .nm small{display:block;color:var(--muted);font-size:11px;white-space:normal}
 .chip.eqc{color:var(--verde);border-color:var(--verde)}
 .hab-l{display:flex;flex-direction:column;gap:6px}
@@ -604,7 +604,7 @@ const slotd = () => ({ n: '', k: '', ci: -1, d: '', tipo: '', alc: '', e: '', fr
 const fichaVacia = () => ({ dinero: 0, name: '', player: '', age: '', job: '', home: '', gen: '', look: 'no', cls: '', clsName: '', portrait: '',
   pts: [0, 0, 0], day: 1, pg: null, stress: 0, energy: 5, pos: 'Frente',
   st: { sang: 0, ard: 0, env: 0, atur: false, corr: false, panico: false, caido: false },
-  abil: {}, habNotes: '', equip: { cuerpo: eqd(), cabeza: eqd(), pies: eqd(), acc: eqd(), acc2: eqd() }, natArm: 0, colLib: 0,
+  abil: {}, habNotes: '', equip: { cuerpo: eqd(), cabeza: eqd(), pies: eqd(), acc: eqd() }, natArm: 0, colLib: 0,
   inv: Array.from({ length: 12 }, () => slotd()), small: '',
   colA: [0, 0, 0].map(() => ({ n: '', c: '', b: '' })), colB: Array.from({ length: 6 }, () => ({ n: '', c: '', b: '', f: '' })),
   comps: [{ n: '', pg: 4, foto: '' }, { n: '', pg: 4, foto: '' }], compMode: 'dos', ses: 0, bio: {}, bosses: 0,
@@ -614,7 +614,8 @@ function mezcla(d, s) {
   if (d && typeof d === 'object') { const o = { ...d }; if (s && typeof s === 'object') for (const k in s) o[k] = (k in d) ? mezcla(d[k], s[k]) : s[k]; return o }
   return s === undefined || s === null ? d : s;
 }
-function normFicha(f) { const r = mezcla(fichaVacia(), f || {}); if (!Array.isArray(r.inv)) r.inv = []; r.inv = r.inv.map(x => mezcla(slotd(), x || {})); while (r.inv.length < 12) r.inv.push(slotd()); return r }
+function sinAcc2(r) { const e = r && r.equip && r.equip.acc2; if (!e) return r; delete r.equip.acc2; if (e.n && e.n.trim()) { const s = (r.inv || []).findIndex(x => !x.n || !x.n.trim()); const o = { ...slotd(), n: e.n, k: 'armadura', ci: e.ci, a: e.a, e: e.e }; if (s >= 0) r.inv[s] = o; else r.inv.push(o) } return r }
+function normFicha(f) { const r = sinAcc2(mezcla(fichaVacia(), f || {})); if (!Array.isArray(r.inv)) r.inv = []; r.inv = r.inv.map(x => mezcla(slotd(), x || {})); while (r.inv.length < 12) r.inv.push(slotd()); return r }
 const claseDe = f => D.clases.find(c => c.n === f.cls);
 function atributos(f) {
   const c = claseDe(f);
@@ -622,7 +623,7 @@ function atributos(f) {
 }
 const nColB = f => f.colB.filter(x => x.n && x.n.trim()).length;
 const nColA = f => f.colA.filter(x => x.n && x.n.trim()).length;
-function eqPG(f) { let t = 0; ['cuerpo', 'cabeza', 'pies', 'acc', 'acc2'].forEach(k => { const e = f.equip[k]; if (!e || !e.n) return; const m = String(e.e || '').match(/([+−-])\s*(\d+)\s*PG máxim/); if (m) t += (m[1] === '+' ? 1 : -1) * (+m[2]) }); return t }
+function eqPG(f) { let t = 0; ['cuerpo', 'cabeza', 'pies', 'acc'].forEach(k => { const e = f.equip[k]; if (!e || !e.n) return; const m = String(e.e || '').match(/([+−-])\s*(\d+)\s*PG máxim/); if (m) t += (m[1] === '+' ? 1 : -1) * (+m[2]) }); return t }
 const pgMax = f => Math.max(1, 12 + 2 * atributos(f)[0] + 2 * nColB(f) + eqPG(f));
 function armadura(f) { const c = claseDe(f), e = f.equip; let a = (c ? c.arm : 0) + ['cuerpo', 'cabeza', 'pies'].reduce((s, k) => s + Math.max(0, +e[k].a || 0), 0) + (+f.natArm || 0) - (f.st.corr ? 1 : 0); return clamp(a, 0, 3) }
 const pgDe = f => f.pg === null || f.pg === undefined ? pgMax(f) : f.pg;
@@ -805,7 +806,7 @@ const DJ = {
   pendiente: null, guardarT: null,
   inicia(estado) {
     E = estado; YO = { rol: 'dj', pid: 'dj', nombre: E.dj };
-    E.decos = E.decos || {}; E.luces = E.luces || {}; E.misiones = E.misiones || {}; E.tiendas = E.tiendas || {}; if (E.tiendaAb === undefined) E.tiendaAb = null;
+    E.decos = E.decos || {}; E.luces = E.luces || {}; E.misiones = E.misiones || {}; E.tiendas = E.tiendas || {}; if (E.tiendaAb === undefined) E.tiendaAb = null; Object.values(E.jugadores || {}).forEach(j => { if (j.ficha) sinAcc2(j.ficha) });
     // las animaciones automáticas vuelven a empezar al abrir la partida
     Object.values(E.decos).forEach(d => { if (d.auto && decoInfo(d) && decoInfo(d).f.length > 1) { d.on = true; d.t0 = ahora() } });
     Object.values(E.jugadores).forEach(j => j.on = false);
@@ -956,7 +957,7 @@ const ACC = {
     const pid = c.dj ? a.pid : c.quien; const j = E.jugadores[pid]; if (!j || j.rol !== 'jug') return;
     const viejo = j.ficha; const f = normFicha(a.ficha); f.portrait = imgRef(f.portrait);
     if (!c.dj && E.combate && E.combate.jug.some(x => x.pid === pid)) { f.pg = viejo.pg; f.stress = viejo.stress } // en combate lo lleva el combate
-    if (viejo) { if (!(a.ficha && 'colLib' in a.ficha)) f.colLib = +viejo.colLib || 0; if (!(a.ficha && a.ficha.equip && a.ficha.equip.acc2) && viejo.equip && viejo.equip.acc2) f.equip.acc2 = viejo.equip.acc2; if (!(a.ficha && 'dinero' in a.ficha)) f.dinero = viejo.dinero || 0 }
+    if (viejo) { if (!(a.ficha && 'colLib' in a.ficha)) f.colLib = +viejo.colLib || 0; if (!(a.ficha && 'dinero' in a.ficha)) f.dinero = viejo.dinero || 0 }
     j.ficha = f; f.pg = clamp(pgDe(f), 0, pgMax(f));
     const t = tokenJug(pid); if (t) t.n = f.name || j.nombre;
     DJ.revisaColapso(pid); DJ.cambio();
@@ -1181,7 +1182,7 @@ const Cli = {
     if (m.t === 'bienvenida') { YO.pid = m.pid; ls.set(KEY_JUG, { codigo: m.codigo, pid: m.pid, nombre: YO.nombre, rol: YO.rol2, guardaLocal: this.hola.guardaLocal }) }
     else if (m.t === 'estado') {
       const primera = !E; const imgs = (E && E.imgs) || {};
-      E = m.e; E.imgs = Object.assign(imgs, m.imgs || {}); E.decos = E.decos || {}; E.luces = E.luces || {}; E.misiones = E.misiones || {}; E.tiendas = E.tiendas || {}; if (E.tiendaAb === undefined) E.tiendaAb = null;
+      E = m.e; E.imgs = Object.assign(imgs, m.imgs || {}); E.decos = E.decos || {}; E.luces = E.luces || {}; E.misiones = E.misiones || {}; E.tiendas = E.tiendas || {}; if (E.tiendaAb === undefined) E.tiendaAb = null; Object.values(E.jugadores || {}).forEach(j => { if (j.ficha) sinAcc2(j.ficha) });
       if (primera) UI.arranca();
       this.guardaFicha(); UI.pinta(); UI.musica();
     }
@@ -2762,7 +2763,7 @@ const habN = f => { const c = claseDe(f); return c ? c.hab.filter(h => h.t !== '
 const ptsTot = f => 5 + bossPts(f.bosses);
 const ptsUsados = f => f.pts.reduce((a, b) => a + (+b || 0), 0);
 const tablaCol = f => (f.look === 'si' || nColA(f) >= 3) ? 'B' : 'A';
-const EQUIPO = [['cuerpo', 'Cuerpo'], ['cabeza', 'Cabeza'], ['pies', 'Pies'], ['acc', 'Accesorio 1'], ['acc2', 'Accesorio 2']];
+const EQUIPO = [['cuerpo', 'Cuerpo'], ['cabeza', 'Cabeza'], ['pies', 'Pies'], ['acc', 'Accesorio']];
 const eqVacio = e => !e || !e.n || !e.n.trim();
 const slotDeObj = s => { const c = catDe(s); return (c && c.slot) || (s.k === 'armadura' ? 'cuerpo' : null) };
 
@@ -2799,8 +2800,7 @@ Object.assign(ACC, {
     else if (op === 'equipa') {
       const i = +a.i, s = f.inv[i]; if (!s || !s.n) return; const cat = catDe(s);
       let k = a.k || slotDeObj(s); if (!k || (s.k !== 'armadura' && !(cat && cat.k === 'armadura'))) return no(s.n + ' no se puede equipar.');
-      if (k === 'acc' && !a.k && !eqVacio(f.equip.acc) && eqVacio(f.equip.acc2)) k = 'acc2';
-      if ((k === 'acc' || k === 'acc2') !== (slotDeObj(s) === 'acc')) return no(s.n + ' no va en ese hueco.');
+      if (k !== slotDeObj(s)) return no(s.n + ' no va en ese hueco.');
       const viejo = f.equip[k];
       f.equip[k] = { n: s.n, k: 'armadura', ci: cat ? D.cat.indexOf(cat) : s.ci, a: cat ? (+cat.a || 0) : (+s.a || 0), e: cat ? (cat.e || '') : (s.e || '') };
       f.inv[i] = eqVacio(viejo) ? { ...slotd(), big: s.big, nt: s.nt } : { ...slotd(), n: viejo.n, k: 'armadura', ci: viejo.ci, a: viejo.a, e: viejo.e };
@@ -2856,14 +2856,14 @@ Object.assign(UI, {
   secInv(pid, ed) {
     const f = E.jugadores[pid].ficha;
     const eq = EQUIPO.map(([k, n]) => { const e = f.equip[k] || eqd(), v = eqVacio(e), c = v ? null : catDe(e);
-      return `<div class="eq-f"><span class="fi-l">${n}</span>${v ? `<button class="s vacio eq-b" ${ed ? `data-eqp="${k}"` : 'disabled'}><span class="mas">+</span><span class="nm">${ed ? 'Equipar…' : 'Vacío'}</span></button>`
-        : `<button class="s lleno eq-b" ${ed ? `data-equ="${k}"` : 'disabled'} title="${esc(e.n)}"><img src="${esc((c && c.img) || D.kicon.armadura)}" alt=""><span class="nm">${esc(e.n)}<small>${k.startsWith('acc') ? '' : 'Armadura ' + (+e.a || 0) + ' · '}${esc(String(e.e || '').slice(0, 90))}</small></span>${ed ? '<span class="chip">quitar</span>' : ''}</button>`}</div>` }).join('');
+      return `<div class="eq-f"><span class="fi-l">${n}</span>${v ? (ed ? `<button class="s vacio" data-eqp="${k}"><span class="mas">+</span><span class="nm">Equipar…</span></button>` : '<span class="s vacio"><span class="nm">Vacío</span></span>')
+        : `<button class="s lleno" data-equ="${k}" title="${esc(e.n)}"><img src="${esc((c && c.img) || D.kicon.armadura)}" alt=""><span class="nm">${esc(e.n)}</span></button>`}</div>` }).join('');
     return `${this.htmlDinero(pid, ed)}<div class="grupo-t">Inventario ${llenos(f)}/${capInv(f)}</div>
      <div class="inv">${f.inv.map((s, i) => ({ s, i })).filter(({ s, i }) => (s.n && s.n.trim()) || i < Math.max(capInv(f), 1)).map(({ s, i }) => s.n && s.n.trim()
         ? `<button class="s lleno" data-obj="${i}" title="${esc(s.n)}"><img src="${esc(iconoObj(s))}" alt=""><span class="nm">${esc(s.n)}</span>${s.k === 'arma' && s.d ? `<span class="chip">${esc(s.d)}</span>` : ''}${s.usos > 1 ? `<span class="chip">×${s.usos}</span>` : ''}${usoObj(s) ? '<span class="chip usa">usar</span>' : ''}${slotDeObj(s) ? '<span class="chip eqc">equipable</span>' : ''}</button>`
         : (ed ? `<button class="s vacio" data-add="${i}"><span class="mas">+</span><span class="nm">Añadir objeto…</span></button>` : '')).join('') || '<p class="nota">Vacío.</p>'}</div>
-     <div class="grupo-t">Equipo · Armadura ${armadura(f)}/3</div><div class="eq-l">${eq}</div>
-     <p class="nota">Las piezas de cuerpo, cabeza y pies suman armadura (máx. 3 con la de la clase). Los accesorios no dan armadura, pero sí su efecto. Lo equipado no ocupa sitio en el inventario.</p>`;
+     <div class="grupo-t">Equipo · Armadura ${armadura(f)}/3</div><div class="inv eq-l">${eq}</div>
+     <p class="nota">Cuerpo, cabeza y pies suman armadura (máx. 3 con la de la clase). El accesorio no da armadura, pero sí su efecto. Lo equipado no ocupa sitio en el inventario.</p>`;
   },
   secHab(pid, ed) {
     const f = E.jugadores[pid].ficha, cl = claseDe(f); if (!cl) return '<p class="nota">Elige primero una clase en Atributos.</p>';
@@ -2897,12 +2897,20 @@ Object.assign(UI, {
     });
   },
   elegirEquipo(pid, k) {
-    const f = E.jugadores[pid].ficha, acc = k.startsWith('acc');
-    const L = f.inv.map((s, i) => ({ s, i })).filter(({ s }) => s.n && slotDeObj(s) && (acc ? slotDeObj(s) === 'acc' : slotDeObj(s) === k));
+    const f = E.jugadores[pid].ficha, acc = k === 'acc';
+    const L = f.inv.map((s, i) => ({ s, i })).filter(({ s }) => s.n && slotDeObj(s) && slotDeObj(s) === k);
     const nom = (EQUIPO.find(x => x[0] === k) || [, k])[1];
     this.modal(`<h2>Equipar · ${esc(nom)}</h2>${L.length ? `<div class="lista">${L.map(({ s, i }) => { const c = catDe(s); return `<button class="it eq-op" data-i="${i}"><img src="${esc(iconoObj(s))}" alt="" style="width:32px;height:32px;image-rendering:pixelated"><span class="t"><b>${esc(s.n)}</b><small>${acc ? '' : 'Armadura ' + ((c && c.a) || s.a || 0) + ' · '}${esc((c && c.e) || s.e || '')}</small></span></button>` }).join('')}</div>`
       : `<p class="nota">No tienes en el inventario nada que vaya en ${esc(nom.toLowerCase())}. Cómpralo o recógelo primero.</p>`}`, (m, cierra) => {
       $$('.eq-op', m).forEach(b => b.onclick = () => { Cli.pide({ tipo: 'fichaOp', pid, op: 'equipa', i: +b.dataset.i, k }); cierra() }) });
+  },
+  verEquipo(pid, k, editable) {
+    const f = E.jugadores[pid].ficha, e = f.equip[k]; if (eqVacio(e)) return; const c = catDe(e), nom = (EQUIPO.find(x => x[0] === k) || [, k])[1];
+    const desc = String((c && c.e) || e.e || '').replace(/\s·\s*\d+\s*$/, '');
+    this.modal(`<div class="obj-cab"><img src="${esc((c && c.img) || D.kicon.armadura)}" alt=""><div><h2>${esc(e.n)}</h2><p class="nota">${k === 'acc' ? 'Accesorio' : 'Armadura ' + (+e.a || 0) + ' · ' + esc(nom.toLowerCase())} · equipado</p></div></div>
+      <p style="line-height:1.5">${esc(desc) || '<span class="nota">Sin descripción.</span>'}</p>
+      ${editable ? `<div class="fila obj-acc"><button class="btn pri" id="ob-deq">Desequipar</button></div>` : ''}`, (m, cierra) => {
+      const d = $('#ob-deq', m); if (d) d.onclick = () => { if (hayHueco(f) < 0) return aviso('No hay espacio en el inventario para guardar ' + e.n + '.'); Cli.pide({ tipo: 'fichaOp', pid, op: 'desequipa', k }); cierra() } });
   },
   enlazaSecs(el, pid) {
     $$('[data-sec]', el).forEach(b => b.onclick = () => { this.fichaSec[pid] = b.dataset.sec; this.firmas.der = null; if (this.modalFicha && document.body.contains(this.modalFicha.m)) this.modalFicha.pinta(); this.pintaDer() });
@@ -2912,7 +2920,7 @@ Object.assign(UI, {
     $$('[data-colp]', el).forEach(b => b.onclick = () => this.elegirColapso(pid));
     $$('[data-colq]', el).forEach(b => b.onclick = () => { const [t, k] = b.dataset.colq.split(':'); if (confirm('¿Quitar este Colapso de la ficha?')) Cli.pide({ tipo: 'fichaOp', pid, op: 'colQuita', tabla: t, k: +k }) });
     $$('[data-eqp]', el).forEach(b => b.onclick = () => this.elegirEquipo(pid, b.dataset.eqp));
-    $$('[data-equ]', el).forEach(b => b.onclick = () => Cli.pide({ tipo: 'fichaOp', pid, op: 'desequipa', k: b.dataset.equ }));
+    $$('[data-equ]', el).forEach(b => b.onclick = () => this.verEquipo(pid, b.dataset.equ, esDJ() || pid === YO.pid));
   }
 });
 
