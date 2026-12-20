@@ -3246,7 +3246,7 @@ Object.assign(UI, {
     const d = document.createElement('div');
     d.innerHTML = `<div class="tit" style="margin-top:10px">Sonido ambiente</div><label class="fila"><input type="checkbox" id="pa-on" ${Amb.on ? 'checked' : ''}> Sonido de la zona</label>
       <label for="pa-v">Volumen <b id="pa-n">${Amb.vol}</b></label><input type="range" id="pa-v" min="0" max="100" step="5" value="${Amb.vol}" style="width:100%">
-      <p class="nota">Suena según la sala en la que esté tu personaje (goteo en las alcantarillas, agua en el piso inundado…). Se calla cuando el DJ pone música${esDJ() ? ' o si tienes más de una vista abierta' : ''}. Necesita «Escuchar la música» activado.</p>`;
+      <p class="nota">Suena según la sala en la que esté tu personaje (goteo en las alcantarillas, agua en el piso inundado…). Se calla cuando el DJ pone música${esDJ() ? ' o si tienes más de una vista abierta' : ''}. Necesita «Escuchar la música» activado. Grabaciones CC0 de OpenGameArt (<a href="partida/amb/CREDITOS.txt" target="_blank" rel="noopener">créditos</a>).</p>`;
     p.appendChild(d);
     $('#pa-on', p).onchange = e => { Amb.on = e.target.checked; Amb.guarda(); Amb.actual = undefined; Amb.actualiza() };
     $('#pa-v', p).oninput = e => { Amb.vol = +e.target.value; $('#pa-n', p).textContent = Amb.vol; Amb.guarda(); Amb.actual = undefined; Amb.actualiza() };
@@ -3257,7 +3257,25 @@ Object.assign(UI, {
   const Sint = {
     ruido(ctx) { if (this._r && this._r.sampleRate === ctx.sampleRate) return this._r; const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; d[i] = w } this._r = b; return b },
     marron(ctx) { if (this._m && this._m.sampleRate === ctx.sampleRate) return this._m; const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5 } this._m = b; return b },
+    ARCH: new Set(['alcantarillas', 'sotano', 'metro', 'parking', 'calderas', 'casa-p3', 'casa-p2', 'casa-p1', 'casa-pb', 'pasillo-so', 'pasillo-p3', 'pasillo-p2', 'inundado', 'carne', 'latido', 'respira', 'ratas', 'jungla', 'helado', 'tejado', 'guerra', 'hongos', 'conductos', 'lavanderia', 'cafeteria', 'electrico']),
+    CAPA: { 'casa-p3': .45, 'casa-p2': .4, 'pasillo-p2': .5, 'carne': .35, 'pasillo-p3': .3, 'parking': .5, 'calderas': .3 },
+    bufs: {},
+    buf(ctx, k) {
+      if (!this.bufs[k]) this.bufs[k] = fetch('partida/amb/' + k + '.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(a => new Promise((ok, mal) => ctx.decodeAudioData(a, ok, mal)));
+      return this.bufs[k];
+    },
     crea(ctx, sal, tipo) {
+      if (!this.ARCH.has(tipo)) return this.sint(ctx, sal, tipo);
+      let vivo = true, fuente = null, capa = null; const g = ctx.createGain(); g.gain.value = 0; g.connect(sal);
+      this.buf(ctx, tipo).then(b => {
+        if (!vivo) return; fuente = ctx.createBufferSource(); fuente.buffer = b; fuente.loop = true; fuente.connect(g); fuente.start(0, Math.random() * b.duration);
+        g.gain.setTargetAtTime(1, ctx.currentTime, .8);
+        if (this.CAPA[tipo]) { const cg = ctx.createGain(); cg.gain.value = this.CAPA[tipo]; cg.connect(sal); capa = { stop: this.sint(ctx, cg, tipo), cg } }
+      }).catch(() => { if (vivo) { capa = { stop: this.sint(ctx, sal, tipo) } } });
+      return () => { vivo = false; const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .5); if (capa) capa.stop();
+        setTimeout(() => { try { fuente && fuente.stop() } catch (e) { } try { g.disconnect() } catch (e) { } try { capa && capa.cg && capa.cg.disconnect() } catch (e) { } }, 2500) };
+    },
+    sint(ctx, sal, tipo) {
       const nodos = [], tm = [], g = ctx.createGain(); g.gain.value = 0; g.connect(sal); g.gain.setTargetAtTime(1, ctx.currentTime, .6);
       const t0 = () => ctx.currentTime;
       const fuente = (buf) => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(t0(), Math.random() * 1.9); nodos.push(s); return s };
