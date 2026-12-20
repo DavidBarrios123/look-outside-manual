@@ -400,6 +400,34 @@ details.zona-ene .lista{padding:0 6px 8px}
 @keyframes viAbre{to{transform:rotateY(-105deg);opacity:.2}}
 @keyframes viApa{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.vi-door,.vi-ojo,.vi-hoja,.vi-npc,.vi-nadie,.vi-sil img{animation-duration:.01s!important;animation-delay:0s!important}}
+.mi-ol li.oc{color:var(--dim);letter-spacing:.2em}
+
+/* ---- ficha por secciones ---- */
+.fi-secs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0 8px}
+.fi-secs button{position:relative;font-family:var(--cond);font-size:13px;padding:8px 4px;background:#0e0c0a;border:1px solid var(--borde);color:var(--muted);cursor:var(--ptr)}
+.fi-secs button[aria-selected=true]{color:var(--lamp);border-color:var(--lamp);background:#1a1512}
+.fi-secs .pto{position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--rosa)}
+.fi-sec{min-height:80px}
+.fi-fila,.fi-atr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--borde)}
+.fi-l{font-family:var(--cond);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);min-width:110px}
+.fi-n{font-family:var(--cond);font-size:18px;min-width:28px;text-align:center}.fi-n.grande{font-size:24px;color:var(--lamp)}
+.fi-atr .nota,.fi-fila .nota{flex-basis:100%;margin:0 0 0 116px;font-size:12px}
+.fi-fila select{flex:1;min-width:0}
+.fi-pts{margin:10px 0 4px;padding:6px 10px;border-left:3px solid var(--borde);background:#120f0d}.fi-pts.hay{border-color:var(--lamp)}.fi-pts.mal{border-color:var(--rojo)}.fi-pts b{font-family:var(--cond);font-size:18px}
+.eq-l{display:flex;flex-direction:column;gap:6px}.eq-f{display:flex;align-items:center;gap:8px}.eq-f .fi-l{min-width:92px}.eq-b{flex:1;min-width:0}
+.eq-b .nm small{display:block;color:var(--muted);font-size:11px;white-space:normal}
+.chip.eqc{color:var(--verde);border-color:var(--verde)}
+.hab-l{display:flex;flex-direction:column;gap:6px}
+.hab{display:flex;gap:10px;text-align:left;align-items:flex-start;padding:8px;background:#120f0d;border:1px solid var(--borde);color:var(--text);font:inherit;cursor:var(--ptr)}
+.hab.on{border-color:var(--lamp);background:#1c1712}.hab.ult{border-style:dashed}.hab[aria-disabled=true]{opacity:.55}
+.hab small{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-top:3px}
+.hab-c{flex:none;width:20px;height:20px;border:2px solid var(--borde);display:flex;align-items:center;justify-content:center;color:var(--lamp);font-weight:bold}.hab.on .hab-c{border-color:var(--lamp)}
+.col-f{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--borde)}.col-f b{color:var(--rosa)}.col-f .nota{margin:4px 0 0}
+.col-lib{width:100%;margin:4px 0;border-color:var(--rosa)!important}.col-lib .nm{color:var(--rosa)}
+.col-pick{max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.col-op{text-align:left;padding:8px;background:#120f0d;border:1px solid var(--borde);color:var(--text);font:inherit;cursor:var(--ptr)}.col-op:hover{border-color:var(--rosa)}
+.col-op small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.est-ic{width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px;margin-right:4px}
 </style>
 </head>
 <body>
@@ -503,6 +531,17 @@ const ahora = () => Date.now();
 const hora = t => new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 const PARAMS = new URLSearchParams(location.search);
 const KEY_FICHA = 'lookoutside_ficha_v1', KEY_FICHA_P = 'lookoutside_ficha_partida', KEY_JUG = 'lo_partida_jug', KEY_DJ = 'lo_partida_dj';
+/* guardados de campañas del DJ: varias a la vez, en IndexedDB (cabe mucho más que en localStorage) */
+const Guard = {
+  db: null,
+  abre() { if (this.db) return Promise.resolve(this.db); return new Promise((ok, mal) => { const r = indexedDB.open('lo_partidas', 1); r.onupgradeneeded = () => r.result.createObjectStore('camp', { keyPath: 'codigo' }); r.onsuccess = () => { this.db = r.result; ok(this.db) }; r.onerror = () => mal(r.error) }) },
+  async op(modo, fn) { const db = await this.abre(); return new Promise((ok, mal) => { const t = db.transaction('camp', modo), s = t.objectStore('camp'), r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => mal(t.error) }) },
+  pon(estado) { return this.op('readwrite', s => s.put({ codigo: estado.codigo, nombre: estado.nombre, guardada: ahora(), estado })) },
+  todas() { return this.op('readonly', s => s.getAll()).then(L => (L || []).sort((a, b) => b.guardada - a.guardada)) },
+  una(c) { return this.op('readonly', s => s.get(c)) },
+  quita(c) { return this.op('readwrite', s => s.delete(c)) },
+  async migra() { try { const v = localStorage.getItem('lo_partida_dj'); if (!v) return; const g = JSON.parse(v); if (g && g.estado && g.estado.codigo) { const ya = await this.una(g.estado.codigo); if (!ya) await this.op('readwrite', s => s.put({ codigo: g.estado.codigo, nombre: g.estado.nombre, guardada: g.guardada || ahora(), estado: g.estado })) } localStorage.removeItem('lo_partida_dj') } catch (e) { } }
+};
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch (e) { return false } } };
 const ATR = ['Fuerza', 'Destreza', 'Control'];
 const CELDA = 48;
@@ -531,7 +570,7 @@ function decoFrame(d) {
 }
 const decoAnimando = d => { const it = decoInfo(d); if (!it || it.f.length < 2 || !d.on) return false; return d.bucle || Math.floor((ahora() - (d.t0 || 0)) * (d.fps || 6) / 1000) < decoSeq(it).length };
 async function cargaDatos() {
-  const r = await fetch('partida/datos.json?v=810e56717e');
+  const r = await fetch('partida/datos.json?v=4e3e4e10d0');
   if (!r.ok) throw new Error('No se pudieron cargar los datos (' + r.status + ')');
   try { const rd = await fetch('partida/deco.json?v=fd09253b28'); if (rd.ok) DECO = await rd.json() } catch (e) { DECO = null }
   D = await r.json(); D.cat = D.cat || []; D.kicon = D.kicon || {}; D.pnjs = D.pnjs || [];
@@ -565,7 +604,7 @@ const slotd = () => ({ n: '', k: '', ci: -1, d: '', tipo: '', alc: '', e: '', fr
 const fichaVacia = () => ({ dinero: 0, name: '', player: '', age: '', job: '', home: '', gen: '', look: 'no', cls: '', clsName: '', portrait: '',
   pts: [0, 0, 0], day: 1, pg: null, stress: 0, energy: 5, pos: 'Frente',
   st: { sang: 0, ard: 0, env: 0, atur: false, corr: false, panico: false, caido: false },
-  abil: {}, habNotes: '', equip: { cuerpo: eqd(), cabeza: eqd(), pies: eqd(), acc: eqd() }, natArm: 0,
+  abil: {}, habNotes: '', equip: { cuerpo: eqd(), cabeza: eqd(), pies: eqd(), acc: eqd(), acc2: eqd() }, natArm: 0, colLib: 0,
   inv: Array.from({ length: 12 }, () => slotd()), small: '',
   colA: [0, 0, 0].map(() => ({ n: '', c: '', b: '' })), colB: Array.from({ length: 6 }, () => ({ n: '', c: '', b: '', f: '' })),
   comps: [{ n: '', pg: 4, foto: '' }, { n: '', pg: 4, foto: '' }], compMode: 'dos', ses: 0, bio: {}, bosses: 0,
@@ -583,7 +622,7 @@ function atributos(f) {
 }
 const nColB = f => f.colB.filter(x => x.n && x.n.trim()).length;
 const nColA = f => f.colA.filter(x => x.n && x.n.trim()).length;
-function eqPG(f) { let t = 0; ['cuerpo', 'cabeza', 'pies', 'acc'].forEach(k => { const e = f.equip[k]; if (!e || !e.n) return; const m = String(e.e || '').match(/([+−-])\s*(\d+)\s*PG máxim/); if (m) t += (m[1] === '+' ? 1 : -1) * (+m[2]) }); return t }
+function eqPG(f) { let t = 0; ['cuerpo', 'cabeza', 'pies', 'acc', 'acc2'].forEach(k => { const e = f.equip[k]; if (!e || !e.n) return; const m = String(e.e || '').match(/([+−-])\s*(\d+)\s*PG máxim/); if (m) t += (m[1] === '+' ? 1 : -1) * (+m[2]) }); return t }
 const pgMax = f => Math.max(1, 12 + 2 * atributos(f)[0] + 2 * nColB(f) + eqPG(f));
 function armadura(f) { const c = claseDe(f), e = f.equip; let a = (c ? c.arm : 0) + ['cuerpo', 'cabeza', 'pies'].reduce((s, k) => s + Math.max(0, +e[k].a || 0), 0) + (+f.natArm || 0) - (f.st.corr ? 1 : 0); return clamp(a, 0, 3) }
 const pgDe = f => f.pg === null || f.pg === undefined ? pgMax(f) : f.pg;
@@ -828,8 +867,8 @@ const DJ = {
     clearTimeout(this.guardarT); this.guardarT = setTimeout(() => this.guardaLocal(), 1500);
   },
   guardaLocal() {
-    const copia = { ...E, imgs: E.imgs }; const ok = ls.set(KEY_DJ, { guardada: ahora(), estado: copia });
-    if (!ok) { const sin = { ...E, imgs: {} }; ls.set(KEY_DJ, { guardada: ahora(), estado: sin }) }
+    if (!E || !E.codigo) return;
+    Guard.pon(JSON.parse(JSON.stringify(E))).catch(() => { const ok = ls.set(KEY_DJ, { guardada: ahora(), estado: { ...E, imgs: {} } }); if (!ok) aviso('No se ha podido guardar la partida en este navegador. Descárgala en un archivo.', 6000) });
   },
   para(pid) {
     const j = E.jugadores[pid];
@@ -917,6 +956,7 @@ const ACC = {
     const pid = c.dj ? a.pid : c.quien; const j = E.jugadores[pid]; if (!j || j.rol !== 'jug') return;
     const viejo = j.ficha; const f = normFicha(a.ficha); f.portrait = imgRef(f.portrait);
     if (!c.dj && E.combate && E.combate.jug.some(x => x.pid === pid)) { f.pg = viejo.pg; f.stress = viejo.stress } // en combate lo lleva el combate
+    if (viejo) { if (!(a.ficha && 'colLib' in a.ficha)) f.colLib = +viejo.colLib || 0; if (!(a.ficha && a.ficha.equip && a.ficha.equip.acc2) && viejo.equip && viejo.equip.acc2) f.equip.acc2 = viejo.equip.acc2; if (!(a.ficha && 'dinero' in a.ficha)) f.dinero = viejo.dinero || 0 }
     j.ficha = f; f.pg = clamp(pgDe(f), 0, pgMax(f));
     const t = tokenJug(pid); if (t) t.n = f.name || j.nombre;
     DJ.revisaColapso(pid); DJ.cambio();
@@ -1360,7 +1400,10 @@ class Vista {
     if (t.muerto) { x.strokeStyle = '#d8433a'; x.lineWidth = 4; x.beginPath(); x.moveTo(dx + 6, dy + 6); x.lineTo(dx + s - 6, dy + s - 6); x.moveTo(dx + s - 6, dy + 6); x.lineTo(dx + 6, dy + s - 6); x.stroke() }
     // estados
     const est = t.tipo === 'jug' ? estadosFicha(t.pid) : Object.keys(t.est || {}).filter(k => t.est[k]);
-    est.slice(0, 5).forEach((k, i) => { const d = ESTADOS.find(q => q[0] === k); if (!d) return; x.fillStyle = d[3]; x.fillRect(dx + s - 12, dy + 2 + i * 11, 11, 10); x.fillStyle = '#000'; x.font = 'bold 8px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(d[2][0], dx + s - 6.5, dy + 7.5 + i * 11) });
+    const nEst = t.tipo === 'jug' ? ((E.jugadores[t.pid] || {}).ficha || { st: {} }).st : (t.est || {}), ti = Math.max(12, Math.min(22, s / 4));
+    est.slice(0, 5).forEach((k, i) => { const d = ESTADOS.find(q => q[0] === k); if (!d) return; const L = D.estIco && D.estIco[k];
+      if (L) { const im = imagen(L[Math.min(L.length, Math.max(1, +nEst[k] || 1)) - 1]); if (im && im.complete && im.naturalWidth) { x.imageSmoothingEnabled = false; x.fillStyle = 'rgba(0,0,0,.65)'; x.fillRect(dx + s - ti - 1, dy + 1 + i * (ti + 1), ti + 1, ti + 1); x.drawImage(im, dx + s - ti - .5, dy + 1.5 + i * (ti + 1), ti, ti); return } }
+      x.fillStyle = d[3]; x.fillRect(dx + s - 12, dy + 2 + i * 11, 11, 10); x.fillStyle = '#000'; x.font = 'bold 8px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(d[2][0], dx + s - 6.5, dy + 7.5 + i * 11) });
     // vida (DJ ve la de enemigos; todos ven la de jugadores)
     let pg = null, mx = null;
     if (t.tipo === 'jug') { const j = E.jugadores[t.pid]; if (j && j.ficha) { pg = pgDe(j.ficha); mx = pgMax(j.ficha) } }
@@ -1890,7 +1933,7 @@ const UI = {
   efecto(k, pid) {
     const j = E.jugadores[pid], n = j ? (j.ficha && j.ficha.name) || j.nombre : '';
     if (k === 'mirado') { aviso(n + ' ha mirado fuera.', 6000); document.body.animate([{ filter: 'invert(1) hue-rotate(180deg)' }, { filter: 'none' }], { duration: 900, easing: 'steps(6)' }) }
-    if (k === 'colapso') { aviso(n + ' sufre un Colapso. Mirad el registro.', 6000); document.body.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 300, iterations: 2 }) }
+    if (k === 'colapso') { aviso(n + ' sufre un Colapso: se abre un hueco para elegirlo en su ficha → Colapsos.', 6000); document.body.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 300, iterations: 2 }) }
   },
   fuera(m) { Red.cierra(); alert(m || 'Has salido de la partida.'); location.href = location.pathname },
   // ---------- utilidades de interfaz
@@ -1972,8 +2015,9 @@ const UI = {
     this.modal(`<div class="obj-cab"><img src="${esc(iconoObj(s))}" alt=""><div><h2>${esc(s.n)}</h2><p class="nota">${esc(datos)}${s.usos > 1 ? ' · quedan ' + s.usos + ' usos' : ''}</p></div></div>
       <p style="line-height:1.5">${esc(descObj(s)) || '<span class="nota">Sin descripción.</span>'}</p>${s.nt ? `<p class="nota">Notas: ${esc(s.nt)}</p>` : ''}
       ${u ? `<p class="nota">Al usarlo: ${esc(usoTxt)}.</p>` : ''}
-      ${editable ? `<div class="fila obj-acc">${u ? `<button class="btn pri" id="ob-usar">Usar</button>` : ''}<button class="btn" id="ob-dar">Dar a…</button><button class="btn" id="ob-quitar">Quitar del inventario</button></div><div id="ob-dar-l" class="lista oculto"></div>` : ''}`, (m, cierra) => {
+      ${editable ? `<div class="fila obj-acc">${u ? `<button class="btn pri" id="ob-usar">Usar</button>` : ''}${slotDeObj(s) ? '<button class="btn pri" id="ob-eq">Equipar</button>' : ''}<button class="btn" id="ob-dar">Dar a…</button><button class="btn" id="ob-quitar">Quitar del inventario</button></div><div id="ob-dar-l" class="lista oculto"></div>` : ''}`, (m, cierra) => {
       const us = $('#ob-usar', m); if (us) us.onclick = () => { if (lleno) { aviso('No puedes usarlo: tienes los PG al máximo (' + pg + '/' + pgMax(f) + ').'); return } Cli.pide({ tipo: 'usarObj', pid, slot }); cierra() };
+      const eqb = $('#ob-eq', m); if (eqb) eqb.onclick = () => { Cli.pide({ tipo: 'fichaOp', pid, op: 'equipa', i: slot }); cierra() };
       const q = $('#ob-quitar', m); if (q) q.onclick = () => { if (confirm('¿Quitar ' + s.n + ' del inventario?')) { Cli.pide({ tipo: 'quitarObj', pid, slot }); cierra() } };
       const dr = $('#ob-dar', m); if (dr) dr.onclick = () => { const l = $('#ob-dar-l', m); l.classList.toggle('oculto');
         l.innerHTML = cerca.length ? cerca.map(x => `<button class="it" data-a="${x.pid}" style="text-align:left;border-left:4px solid ${x.color}"><span class="t"><b>${esc(x.ficha.name || x.nombre)}</b><small>${llenos(x.ficha)}/${capInv(x.ficha)} en el inventario</small></span></button>`).join('') : '<p class="nota">No hay nadie más en esta sala. Solo puedes dar objetos a quien esté contigo.</p>';
@@ -2004,20 +2048,15 @@ const UI = {
       <div class="barra ene"><span class="l">Energía</span><span class="b"><i style="width:${clamp(r.en / 5, 0, 1) * 100}%"></i></span><span class="v">${B('energy', -1, '−')}${r.en}${B('energy', 1, '+')}</span></div></div>
      <div class="atrs"><div><b>${r.atr[0]}</b><small>Fuerza</small></div><div><b>${r.atr[1]}</b><small>Destreza</small></div><div><b>${r.atr[2]}</b><small>Control</small></div><div><b>${r.ar}</b><small>Armadura</small></div></div>
      <div class="fila"><span class="chip">Posición: ${esc(f.pos || 'Frente')}</span>${editable ? '<button class="btn peq" data-c="pos" data-d="0">Cambiar</button>' : ''}</div>
-     <div class="grupo-t">Estados</div><div class="ests">${ESTADOS.filter(q => q[0] in f.st).map(([k, n, , , niv]) => `<button ${editable ? '' : 'disabled'} class="${f.st[k] ? 'on' : ''}" data-c="st" data-k="${k}" data-d="${niv ? (f.st[k] >= 3 ? -3 : 1) : 0}">${n}${niv && f.st[k] ? ' ' + f.st[k] : ''}</button>`).join('')}</div>
-     <div class="grupo-t">Inventario ${llenos(f)}/${capInv(f)}</div>${this.htmlDinero(pid, editable)}
-     <div class="inv">${f.inv.map((s, i) => ({ s, i })).filter(({ s, i }) => (s.n && s.n.trim()) || i < Math.max(capInv(f), 1)).map(({ s, i }) => s.n && s.n.trim()
-        ? `<button class="s lleno" data-obj="${i}" title="${esc(s.n)}"><img src="${esc(iconoObj(s))}" alt=""><span class="nm">${esc(s.n)}</span>${s.k === 'arma' && s.d ? `<span class="chip">${esc(s.d)}</span>` : ''}${s.usos > 1 ? `<span class="chip">×${s.usos}</span>` : ''}${usoObj(s) ? '<span class="chip usa">usar</span>' : ''}</button>`
-        : (editable ? `<button class="s vacio" data-add="${i}"><span class="mas">+</span><span class="nm">Añadir objeto…</span></button>` : '')).join('') || '<p class="nota">Vacío.</p>'}</div>
-     ${cl ? `<div class="grupo-t">${esc(cl.n)}: especial y habilidades</div><p class="nota">${esc((cl.esp || []).join(' '))}</p>${cl.hab.filter(h => f.abil[h.n] || h.t === 'U').map(h => `<p class="nota"><b style="color:var(--text)">${esc(h.n)}</b> ${h.t === 'P' ? '(pasiva)' : h.t === 'U' ? '(única)' : '(1 Energía)'}: ${esc(h.d)}</p>`).join('') || '<p class="nota">Sin habilidades elegidas en la ficha.</p>'}` : ''}
-     <div class="grupo-t">Colapsos</div>${[...f.colA, ...f.colB].filter(c => c.n && c.n.trim()).map(c => `<p class="nota"><b style="color:var(--rosa)">${esc(c.n)}</b>: ${esc(c.c)} <i>${esc(c.b)}</i></p>`).join('') || '<p class="nota">Ninguno todavía.</p>'}
+     <div class="grupo-t">Estados</div><div class="ests">${ESTADOS.filter(q => q[0] in f.st).map(([k, n, , , niv]) => `<button ${editable ? '' : 'disabled'} class="${f.st[k] ? 'on' : ''}" data-c="st" data-k="${k}" data-d="${niv ? (f.st[k] >= 3 ? -3 : 1) : 0}">${this.icoEst(k, f.st[k])}${n}${niv && f.st[k] ? ' ' + f.st[k] : ''}</button>`).join('')}</div>
+     ${this.htmlSecs(pid, editable)}
      ${editable ? `<div class="grupo-t">Notas</div><textarea data-diario rows="4">${esc(f.diario || '')}</textarea>` : ''}
-     <div class="fila" style="margin-top:10px">${propia ? '<a class="btn peq" href="ficha.html" target="_blank" rel="noopener">Abrir ficha completa</a><button class="btn peq" data-recarga>Traer cambios de mi ficha</button>' : ''}${esDJ() ? '<button class="btn peq" data-colapso>Forzar Colapso</button>' : ''}${editable && f.look !== 'si' ? '<button class="btn peq pri" data-mirar>Mirar fuera…</button>' : ''}</div>`;
+     <div class="fila" style="margin-top:10px">${propia ? '<a class="btn peq" href="ficha.html" target="_blank" rel="noopener">Abrir ficha completa</a><button class="btn peq" data-recarga>Traer cambios de mi ficha</button>' : ''}${esDJ() ? '<button class="btn peq" data-colapso>Provocar un Colapso</button>' : ''}${editable && f.look !== 'si' ? '<button class="btn peq pri" data-mirar>Mirar fuera…</button>' : ''}</div>`;
   },
   enlazaFicha(el, pid) {
     $$('[data-c]', el).forEach(b => b.onclick = () => Cli.pide({ tipo: 'cambia', pid, campo: b.dataset.c, d: +b.dataset.d, k: b.dataset.k }));
     const guarda = () => { const f = JSON.parse(JSON.stringify(E.jugadores[pid].ficha)); f.portrait = imgSrc(f.portrait); const d = $('[data-diario]', el); if (d) f.diario = d.value; Cli.pide({ tipo: 'ficha', pid, ficha: f }) };
-    const d = $('[data-diario]', el); if (d) d.onchange = guarda; this.enlazaDinero(el, pid);
+    const d = $('[data-diario]', el); if (d) d.onchange = guarda; this.enlazaDinero(el, pid); this.enlazaSecs(el, pid);
     const editable = esDJ() || pid === YO.pid;
     $$('[data-add]', el).forEach(b => b.onclick = () => this.elegirObjeto(ci => Cli.pide({ tipo: 'ponObj', pid, slot: +b.dataset.add, ...ci })));
     $$('[data-obj]', el).forEach(b => b.onclick = () => this.verObjeto(pid, +b.dataset.obj, editable));
@@ -2389,16 +2428,20 @@ const Inicio = {
     const a = D.armaN[$('#c-arma').value]; if (a && a.n !== 'Manos vacías') f.inv[0] = { ...slotd(), n: a.n, k: 'arma', d: a.dice || String(a.fixed || 1), tipo: a.dt, alc: a.melee ? (a.ext ? 'Extendido' : 'CaC') : 'Distancia' };
     f.pg = pgMax(f); return f;
   },
-  guardadas() {
-    const g = ls.get(KEY_DJ); if (!g || !g.estado) return;
-    const e = g.estado, n = Object.values(e.jugadores || {}).filter(j => j.rol === 'jug').length;
-    $('#dj-guardadas').innerHTML = `<div class="it" style="flex-wrap:wrap"><span class="t"><b>${esc(e.nombre)}</b><small>Código ${esc(e.codigo)} · ${n} jugador(es) · día ${e.campana ? e.campana.dia : 1} · guardada ${new Date(g.guardada).toLocaleString('es-ES')}</small></span><button class="btn pri peq" id="b-continuar">Continuar esta partida</button></div>`;
-    $('#b-continuar').onclick = () => DJ.inicia(g.estado);
+  async guardadas() {
+    const el = $('#dj-guardadas'); if (!el) return;
+    let L = []; try { await Guard.migra(); L = await Guard.todas() } catch (e) { const g = ls.get(KEY_DJ); if (g && g.estado) L = [{ codigo: g.estado.codigo, nombre: g.estado.nombre, guardada: g.guardada, estado: g.estado }] }
+    if (!L.length) { el.innerHTML = ''; return }
+    el.innerHTML = `<div class="grupo-t" style="margin-top:14px">Tus campañas guardadas (${L.length})</div>` + L.map(g => { const e = g.estado || {}, n = Object.values(e.jugadores || {}).filter(j => j.rol === 'jug').length;
+      return `<div class="it" style="flex-wrap:wrap"><span class="t"><b>${esc(e.nombre || 'Sin nombre')}</b><small>${e.origen === 'original' ? 'Campaña original' : e.origen === 'cero' ? 'Desde cero' : 'Campaña'} · código ${esc(e.codigo)} · ${n} jugador(es) · día ${e.campana ? e.campana.dia : 1} · ${new Date(g.guardada).toLocaleString('es-ES')}</small></span>
+        <span class="fila" style="gap:6px"><button class="btn pri peq" data-gc="${esc(g.codigo)}">Continuar</button><button class="btn peq" data-gd="${esc(g.codigo)}">Descargar</button><button class="btn peq" data-gb="${esc(g.codigo)}">Borrar</button></span></div>` }).join('');
+    const de = c => L.find(g => g.codigo === c);
+    $$('[data-gc]', el).forEach(b => b.onclick = () => DJ.inicia(de(b.dataset.gc).estado));
+    $$('[data-gd]', el).forEach(b => b.onclick = () => { const g = de(b.dataset.gd); const bl = new Blob([JSON.stringify({ tipo: 'lookoutside-partida', guardada: g.guardada, estado: g.estado })], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'partida-' + (g.estado.nombre || g.codigo).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) });
+    $$('[data-gb]', el).forEach(b => b.onclick = () => { const g = de(b.dataset.gb); if (!confirm('¿Borrar la campaña «' + (g.estado.nombre || g.codigo) + '» de este navegador? No se puede deshacer (descárgala antes si la quieres conservar).')) return; Guard.quita(g.codigo).then(() => this.guardadas()) });
   },
   crear() {
     if (typeof Peer === 'undefined') return aviso('Falta la librería de conexión.');
-    const g = ls.get(KEY_DJ);
-    if (g && g.estado && !confirm('Ya tienes una partida guardada en este navegador («' + g.estado.nombre + '»). Si creas otra, la nueva la sustituirá al guardarse. Descárgala antes desde «Continuar → Guardar» si la quieres conservar. ¿Crear una nueva?')) return;
     const st = estadoNuevo($('#dj-partida').value.trim(), $('#dj-nombre').value.trim() || 'DJ', $('#dj-pass').value);
     if (($('[name=dj-tipo]:checked') || {}).value === 'original') {
       $('#b-crear').disabled = true; $('#b-crear').textContent = 'Preparando…';
@@ -2576,7 +2619,8 @@ Object.assign(UI, {
     const ord = { activa: 0, hecha: 1, fallida: 2 };
     return L.sort((a, b) => ord[a.s.est] - ord[b.s.est] || b.s.t - a.s.t).map(({ id, s, m }) => `<div class="mi-card ${s.est}"><div class="fila" style="justify-content:space-between"><b class="pix">${esc(m.n)}</b><span class="chip">${s.est === 'activa' ? 'En curso' : s.est === 'hecha' ? 'Completada' : 'Fallida'}</span></div>
       <p class="nota" style="margin:4px 0">${esc(m.quien)} · ${esc(m.donde)}</p>
-      <ol class="mi-ol">${m.obj.map((o, k) => `<li class="${s.obj[k] ? 'ok' : ''}${s.est === 'activa' && k === s.obj.findIndex(x => !x) ? ' ya' : ''}">${esc(o)}</li>`).join('')}</ol></div>`).join('');
+      <ol class="mi-ol">${(() => { const sig = s.obj.findIndex(x => !x); return m.obj.map((o, k) => { const oculto = s.est !== 'hecha' && !s.obj[k] && sig >= 0 && k > sig;
+        return `<li class="${s.obj[k] ? 'ok' : ''}${s.est === 'activa' && k === sig ? ' ya' : ''}${oculto ? ' oc' : ''}">${oculto ? '???' : esc(o)}</li>` }).join('') })()}</ol></div>`).join('');
   },
   // ---------- dinero en la ficha
   htmlDinero(pid, editable) {
@@ -2710,6 +2754,167 @@ async function aplicaOriginal(st) {
   }
   st.origen = 'original'; return { ne, nl, np };
 }
+
+/* =================== FICHA POR SECCIONES: atributos, inventario y equipo, habilidades, colapsos =================== */
+const bossPts = n => Math.floor((Math.sqrt(8 * Math.max(0, +n || 0) + 1) - 1) / 2);
+const habMax = d => 2 + (d >= 4) + (d >= 7) + (d >= 10) + (d >= 13);
+const habN = f => { const c = claseDe(f); return c ? c.hab.filter(h => h.t !== 'U' && f.abil[h.n]).length : 0 };
+const ptsTot = f => 5 + bossPts(f.bosses);
+const ptsUsados = f => f.pts.reduce((a, b) => a + (+b || 0), 0);
+const tablaCol = f => (f.look === 'si' || nColA(f) >= 3) ? 'B' : 'A';
+const EQUIPO = [['cuerpo', 'Cuerpo'], ['cabeza', 'Cabeza'], ['pies', 'Pies'], ['acc', 'Accesorio 1'], ['acc2', 'Accesorio 2']];
+const eqVacio = e => !e || !e.n || !e.n.trim();
+const slotDeObj = s => { const c = catDe(s); return (c && c.slot) || (s.k === 'armadura' ? 'cuerpo' : null) };
+
+Object.assign(ACC, {
+  fichaOp: { jug: 1, f(a, c) {
+    const pid = c.dj && a.pid ? a.pid : c.quien, j = E.jugadores[pid]; if (!j || !j.ficha) return;
+    const f = j.ficha, dj = c.dj, nom = f.name || j.nombre;
+    const no = t => c.dj ? aviso(t) : DJ.aJug(c.quien, { t: 'aviso', txt: t });
+    const dile = t => { if (j.on !== false) DJ.aJug(pid, { t: 'aviso', txt: t }) };
+    f.equip = f.equip || {}; EQUIPO.forEach(([k]) => { if (!f.equip[k]) f.equip[k] = eqd() });
+    const op = a.op, d = Math.round(+a.d || 0);
+    if (op === 'day') { const ant = f.day; f.day = clamp((+f.day || 1) + d, 1, 99); if (f.day > ant && habMax(f.day) > habMax(ant)) dile('Día ' + f.day + ': puedes añadir una habilidad nueva (Ficha → Habilidades).') }
+    else if (op === 'boss') { const ant = bossPts(f.bosses); f.bosses = Math.max(0, (+f.bosses || 0) + d); if (bossPts(f.bosses) > ant) dile('¡Nuevo punto de atributo! Repártelo en Ficha → Atributos.') }
+    else if (op === 'pt') { const i = clamp(+a.i, 0, 2); if (d > 0 && ptsUsados(f) >= ptsTot(f) && !dj) return no('No te quedan puntos de atributo por repartir.'); f.pts[i] = Math.max(0, (+f.pts[i] || 0) + d) }
+    else if (op === 'cls') { const cl = D.clases.find(x => x.n === a.n); if (!cl && a.n) return; if (f.cls !== a.n) { f.cls = a.n || ''; f.abil = {} } }
+    else if (op === 'hab') {
+      const cl = claseDe(f), h = cl && cl.hab.find(x => x.n === a.n); if (!h) return;
+      if (f.abil[h.n]) delete f.abil[h.n];
+      else if (h.t === 'U') { if (!dj && (f.day < 9 || nColB(f) < 1)) return no('La habilidad definitiva se desbloquea el día 9 y con al menos 1 Colapso de la tabla B.'); f.abil[h.n] = true }
+      else { if (!dj && habN(f) >= habMax(f.day)) return no('Ya tienes las ' + habMax(f.day) + ' habilidades del día ' + f.day + '. La próxima llega el día ' + ([4, 7, 10, 13].find(x => x > f.day) || '—') + '.'); f.abil[h.n] = true }
+    }
+    else if (op === 'colPon' || op === 'colAzar') {
+      if (!dj && !(+f.colLib > 0)) return no('No tienes ningún hueco de Colapso desbloqueado.');
+      const tabla = a.tabla === 'B' || a.tabla === 'A' ? a.tabla : tablaCol(f), T = D.colapsos[tabla] || []; if (!T.length) return;
+      let cat, ent; if (op === 'colAzar') { cat = T[rnd(T.length) - 1]; ent = cat.e[rnd(cat.e.length) - 1] } else { cat = T[+a.ci]; ent = cat && cat.e[+a.ei] } if (!ent) return;
+      const L = tabla === 'A' ? f.colA : f.colB; let k = L.findIndex(x => !x.n || !x.n.trim());
+      if (k < 0) { L.push(tabla === 'A' ? { n: '', c: '', b: '' } : { n: '', c: '', b: '', f: '' }); k = L.length - 1 }
+      L[k] = tabla === 'A' ? { n: ent.n, c: ent.c, b: ent.b } : { n: ent.n, c: ent.c, b: ent.b, f: ent.f || '' };
+      if (+f.colLib > 0) f.colLib = +f.colLib - 1;
+      DJ.log({ tipo: 'evento', clase: 'colapso', txt: nom + ' toma el Colapso «' + ent.n + '» (tabla ' + tabla + ', ' + cat.t + '). Consecuencia: ' + ent.c + ' Beneficio: ' + ent.b });
+    }
+    else if (op === 'colQuita') { const L = a.tabla === 'B' ? f.colB : f.colA, x = L[+a.k]; if (!x || !x.n) return; L[+a.k] = a.tabla === 'B' ? { n: '', c: '', b: '', f: '' } : { n: '', c: '', b: '' }; DJ.log({ tipo: 'sis', txt: nom + ' quita el Colapso «' + x.n + '».' }) }
+    else if (op === 'colLib') { if (!dj) return; f.colLib = Math.max(0, (+f.colLib || 0) + d); if (d > 0) dile('El DJ te desbloquea un hueco de Colapso. Elige cuál en Ficha → Colapsos.') }
+    else if (op === 'equipa') {
+      const i = +a.i, s = f.inv[i]; if (!s || !s.n) return; const cat = catDe(s);
+      let k = a.k || slotDeObj(s); if (!k || (s.k !== 'armadura' && !(cat && cat.k === 'armadura'))) return no(s.n + ' no se puede equipar.');
+      if (k === 'acc' && !a.k && !eqVacio(f.equip.acc) && eqVacio(f.equip.acc2)) k = 'acc2';
+      if ((k === 'acc' || k === 'acc2') !== (slotDeObj(s) === 'acc')) return no(s.n + ' no va en ese hueco.');
+      const viejo = f.equip[k];
+      f.equip[k] = { n: s.n, k: 'armadura', ci: cat ? D.cat.indexOf(cat) : s.ci, a: cat ? (+cat.a || 0) : (+s.a || 0), e: cat ? (cat.e || '') : (s.e || '') };
+      f.inv[i] = eqVacio(viejo) ? { ...slotd(), big: s.big, nt: s.nt } : { ...slotd(), n: viejo.n, k: 'armadura', ci: viejo.ci, a: viejo.a, e: viejo.e };
+      DJ.log({ tipo: 'sis', txt: nom + ' se equipa ' + s.n + '.' });
+    }
+    else if (op === 'desequipa') {
+      const e = f.equip[a.k]; if (eqVacio(e)) return; const h = hayHueco(f); if (h < 0) return no('No hay espacio en el inventario para guardar ' + e.n + '.');
+      f.inv[h] = { ...slotd(), n: e.n, k: 'armadura', ci: e.ci, a: e.a, e: e.e }; f.equip[a.k] = eqd();
+    }
+    else return;
+    f.pg = clamp(pgDe(f), 0, pgMax(f)); DJ.cambio();
+  } },
+});
+// el Colapso ya no se pone solo: desbloquea un hueco y se elige a mano
+DJ.tiraColapso = function (pid) {
+  const j = E.jugadores[pid]; if (!j || !j.ficha) return; const f = j.ficha, tabla = tablaCol(f);
+  f.colLib = (+f.colLib || 0) + 1; f.stress = 0; f.pg = clamp(pgDe(f), 0, pgMax(f));
+  DJ.log({ tipo: 'evento', clase: 'colapso', txt: (f.name || j.nombre) + ' sufre un Colapso: se desbloquea un hueco de Colapso (tabla ' + tabla + '). El jugador o el DJ lo eligen en la ficha → Colapsos.' });
+  DJ.aTodos({ t: 'efecto', k: 'colapso', pid }); UI.efecto('colapso', pid);
+};
+// derrotar a un jefe suma 1 a «jefes vencidos» de los jugadores del combate
+(function () {
+  const tras = Combate.tras;
+  Combate.tras = function () { const r = tras.apply(this, arguments); const C = E.combate;
+    if (C && C.fase === 'fin' && !C.jefeOk) { C.jefeOk = 1; const jefes = C.ene.filter(e => e.muerto && D.eneN[e.eid] && D.eneN[e.eid].jefe);
+      if (jefes.length) { C.jug.forEach(q => { const f = E.jugadores[q.pid] && E.jugadores[q.pid].ficha; if (!f) return; const ant = bossPts(f.bosses); f.bosses = (+f.bosses || 0) + 1;
+        DJ.aJug(q.pid, { t: 'aviso', txt: 'Jefe derrotado: ' + jefes.map(e => e.n).join(', ') + '. +1 a jefes vencidos' + (bossPts(f.bosses) > ant ? '. ¡Nuevo punto de atributo!' : '.') }) });
+        this.m('Jefe derrotado: los jugadores suman 1 a «jefes vencidos».'); DJ.cambio(true) } }
+    return r };
+})();
+
+Object.assign(UI, {
+  fichaSec: {},
+  icoEst(k, n) { const L = D.estIco && D.estIco[k]; return L ? `<img class="est-ic" src="${esc(L[Math.min(L.length, Math.max(1, +n || 1)) - 1])}" alt="">` : '' },
+  secFicha(pid) { return this.fichaSec[pid] || 'inv' },
+  htmlSecs(pid, editable) {
+    const f = E.jugadores[pid].ficha, s = this.secFicha(pid), libres = +f.colLib || 0;
+    const pend = { atr: ptsTot(f) - ptsUsados(f) > 0, hab: claseDe(f) && habN(f) < habMax(f.day), col: libres > 0 };
+    const tabs = [['atr', 'Atributos'], ['inv', 'Inventario'], ['hab', 'Habilidades'], ['col', 'Colapsos']];
+    const cuerpo = s === 'atr' ? this.secAtr(pid, editable) : s === 'hab' ? this.secHab(pid, editable) : s === 'col' ? this.secCol(pid, editable) : this.secInv(pid, editable);
+    return `<div class="fi-secs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${k === s}" data-sec="${k}">${n}${pend[k] && editable ? '<i class="pto" title="Tienes algo por elegir"></i>' : ''}</button>`).join('')}</div><div class="fi-sec">${cuerpo}</div>`;
+  },
+  secAtr(pid, ed) {
+    const f = E.jugadores[pid].ficha, cl = claseDe(f), a = atributos(f), tot = ptsTot(f), us = ptsUsados(f), q = tot - us, nb = +f.bosses || 0, gan = bossPts(nb), sig = (gan + 1) * (gan + 2) / 2;
+    const P = (op, d, txt, extra = '') => ed ? `<button class="btn peq" data-fo="${op}" data-d="${d}" ${extra} aria-label="${txt}">${d > 0 ? '+' : '−'}</button>` : '';
+    return `<div class="fi-fila"><span class="fi-l">Clase</span>${ed ? `<select data-cls><option value="">Sin clase</option>${D.clases.map(c => `<option ${c.n === f.cls ? 'selected' : ''}>${esc(c.n)}</option>`).join('')}</select>` : `<b>${esc(f.cls || '—')}</b>`}</div>
+      <div class="fi-fila"><span class="fi-l">Días pasados</span>${P('day', -1, 'Un día menos')}<b class="fi-n">${f.day || 1}</b>${P('day', 1, 'Un día más')}<span class="nota">Habilidades: ${habMax(f.day)}${[4, 7, 10, 13].find(x => x > f.day) ? ' (otra el día ' + [4, 7, 10, 13].find(x => x > f.day) + ')' : ''}</span></div>
+      <div class="fi-fila"><span class="fi-l">Jefes vencidos</span>${P('boss', -1, 'Un jefe menos')}<b class="fi-n">${nb}</b>${P('boss', 1, 'Un jefe más')}<span class="nota">${gan} punto(s) ganados · el siguiente con ${sig} jefes</span></div>
+      <div class="fi-pts ${q < 0 ? 'mal' : q > 0 ? 'hay' : ''}">Puntos por repartir: <b>${q}</b> de ${tot} <span class="nota">(5 iniciales${gan ? ' + ' + gan + ' por jefes' : ''})</span></div>
+      ${['Fuerza', 'Destreza', 'Control'].map((n, i) => `<div class="fi-atr"><span class="fi-l">${n}</span>${P('pt', -1, 'Quitar un punto a ' + n, `data-i="${i}" ${(+f.pts[i] || 0) <= 0 ? 'disabled' : ''}`)}<b class="fi-n grande">${a[i]}</b>${P('pt', 1, 'Añadir un punto a ' + n, `data-i="${i}" ${q <= 0 && !esDJ() ? 'disabled' : ''}`)}<span class="nota">1 base + ${+f.pts[i] || 0} puntos${cl && cl.mod[i] ? (cl.mod[i] > 0 ? ' + ' : ' − ') + Math.abs(cl.mod[i]) + ' clase' : ''}${i === 2 && f.look === 'no' ? ' + 1 por no haber mirado' : ''}</span></div>`).join('')}
+      <p class="nota">Fuerza da PG (${pgMax(f)} máx.), Destreza ayuda a atacar y huir, Control aguanta el Estrés. Derrotar a un jefe en combate suma 1 a «jefes vencidos» sola; el DJ puede corregirlo con − y +.</p>`;
+  },
+  secInv(pid, ed) {
+    const f = E.jugadores[pid].ficha;
+    const eq = EQUIPO.map(([k, n]) => { const e = f.equip[k] || eqd(), v = eqVacio(e), c = v ? null : catDe(e);
+      return `<div class="eq-f"><span class="fi-l">${n}</span>${v ? `<button class="s vacio eq-b" ${ed ? `data-eqp="${k}"` : 'disabled'}><span class="mas">+</span><span class="nm">${ed ? 'Equipar…' : 'Vacío'}</span></button>`
+        : `<button class="s lleno eq-b" ${ed ? `data-equ="${k}"` : 'disabled'} title="${esc(e.n)}"><img src="${esc((c && c.img) || D.kicon.armadura)}" alt=""><span class="nm">${esc(e.n)}<small>${k.startsWith('acc') ? '' : 'Armadura ' + (+e.a || 0) + ' · '}${esc(String(e.e || '').slice(0, 90))}</small></span>${ed ? '<span class="chip">quitar</span>' : ''}</button>`}</div>` }).join('');
+    return `${this.htmlDinero(pid, ed)}<div class="grupo-t">Inventario ${llenos(f)}/${capInv(f)}</div>
+     <div class="inv">${f.inv.map((s, i) => ({ s, i })).filter(({ s, i }) => (s.n && s.n.trim()) || i < Math.max(capInv(f), 1)).map(({ s, i }) => s.n && s.n.trim()
+        ? `<button class="s lleno" data-obj="${i}" title="${esc(s.n)}"><img src="${esc(iconoObj(s))}" alt=""><span class="nm">${esc(s.n)}</span>${s.k === 'arma' && s.d ? `<span class="chip">${esc(s.d)}</span>` : ''}${s.usos > 1 ? `<span class="chip">×${s.usos}</span>` : ''}${usoObj(s) ? '<span class="chip usa">usar</span>' : ''}${slotDeObj(s) ? '<span class="chip eqc">equipable</span>' : ''}</button>`
+        : (ed ? `<button class="s vacio" data-add="${i}"><span class="mas">+</span><span class="nm">Añadir objeto…</span></button>` : '')).join('') || '<p class="nota">Vacío.</p>'}</div>
+     <div class="grupo-t">Equipo · Armadura ${armadura(f)}/3</div><div class="eq-l">${eq}</div>
+     <p class="nota">Las piezas de cuerpo, cabeza y pies suman armadura (máx. 3 con la de la clase). Los accesorios no dan armadura, pero sí su efecto. Lo equipado no ocupa sitio en el inventario.</p>`;
+  },
+  secHab(pid, ed) {
+    const f = E.jugadores[pid].ficha, cl = claseDe(f); if (!cl) return '<p class="nota">Elige primero una clase en Atributos.</p>';
+    const n = habN(f), m = habMax(f.day);
+    return `<p class="nota">${esc((cl.esp || []).join(' '))}</p><div class="fi-pts ${n > m ? 'mal' : n < m ? 'hay' : ''}">Habilidades: <b>${n}</b> de ${m} <span class="nota">(día ${f.day}${[4, 7, 10, 13].find(x => x > f.day) ? '; otra el día ' + [4, 7, 10, 13].find(x => x > f.day) : ''})</span></div>
+      <div class="hab-l">${cl.hab.map(h => { const on = !!f.abil[h.n], lockU = h.t === 'U' && (f.day < 9 || nColB(f) < 1), lleno = h.t !== 'U' && !on && n >= m;
+        return `<button class="hab ${on ? 'on' : ''} ${h.t === 'U' ? 'ult' : ''}" ${ed ? `data-hab="${esc(h.n)}"` : 'disabled'} ${(!on && (lockU || lleno) && !esDJ()) ? 'aria-disabled="true"' : ''}><span class="hab-c">${on ? '✓' : ''}</span><span><b>${esc(h.n)}</b> <span class="chip">${h.t === 'P' ? 'Pasiva' : h.t === 'U' ? 'Definitiva · 5 Energía' : '1 Energía'}</span><small>${esc(h.d)}</small>${h.t === 'U' ? `<small class="nota">${lockU ? 'Se desbloquea el día 9 con al menos 1 Colapso de la tabla B.' : 'No ocupa hueco. Una vez por campaña.'}</small>` : ''}</span></button>` }).join('')}</div>`;
+  },
+  secCol(pid, ed) {
+    const f = E.jugadores[pid].ficha, libres = +f.colLib || 0, tabla = tablaCol(f), dj = esDJ();
+    const fila = (c, t, k) => `<div class="col-f"><div><b>${esc(c.n)}</b> <span class="chip">Tabla ${t}</span><p class="nota"><b>Consecuencia:</b> ${esc(c.c)}<br><b>Beneficio:</b> ${esc(c.b)}${c.f ? '<br><b>Forma:</b> ' + esc(c.f) : ''}</p></div>${ed ? `<button class="btn peq" data-colq="${t}:${k}" aria-label="Quitar este Colapso">Quitar</button>` : ''}</div>`;
+    const A = f.colA.map((c, k) => c.n && c.n.trim() ? fila(c, 'A', k) : '').join(''), B = f.colB.map((c, k) => c.n && c.n.trim() ? fila(c, 'B', k) : '').join('');
+    return `<p class="nota">Cuando el Estrés llega a tu Control sufres un Colapso: se abre un hueco y eliges cuál (o lo elige el DJ). Antes de mirar fuera son de la tabla A (máx. 3); después, de la B.</p>
+      ${Array.from({ length: libres }, () => `<button class="s vacio col-lib" ${ed ? 'data-colp' : 'disabled'}><span class="mas">+</span><span class="nm">Colapso desbloqueado · tabla ${tabla}${ed ? ' — elegir…' : ''}</span></button>`).join('')}
+      ${A + B || (libres ? '' : '<p class="nota">Ninguno todavía.</p>')}
+      ${dj ? `<div class="fila" style="margin-top:8px"><button class="btn peq" data-fo="colLib" data-d="1">Desbloquear un hueco</button>${libres ? '<button class="btn peq" data-fo="colLib" data-d="-1">Quitar un hueco</button>' : ''}<button class="btn peq" data-colp>Añadir un Colapso…</button></div>` : ''}`;
+  },
+  elegirColapso(pid) {
+    const f = E.jugadores[pid].ficha; let tabla = tablaCol(f);
+    this.modal(`<h2>Elegir Colapso</h2><div class="fila"><input type="search" id="co-q" placeholder="Buscar por nombre, consecuencia o beneficio…" style="flex:1;min-width:0" autocomplete="off"><button class="btn" id="co-az">Al azar</button></div>
+      <div class="fila" style="margin:6px 0">${['A', 'B'].map(t => `<button class="btn peq" data-tb="${t}">Tabla ${t}</button>`).join('')}<span class="nota" id="co-n"></span></div><div id="co-l" class="col-pick"></div>`, (m, cierra) => {
+      const pinta = () => { const q = $('#co-q', m).value.trim().toLowerCase(), T = D.colapsos[tabla] || []; let n = 0;
+        $$('[data-tb]', m).forEach(b => b.classList.toggle('pri', b.dataset.tb === tabla));
+        $('#co-l', m).innerHTML = T.map((cat, ci) => { const L = cat.e.map((e, ei) => ({ e, ei })).filter(({ e }) => !q || (e.n + ' ' + e.c + ' ' + e.b + ' ' + cat.t).toLowerCase().includes(q)); n += L.length;
+          return L.length ? `<div class="grupo-t">${esc(cat.t)}</div>` + L.map(({ e, ei }) => `<button class="col-op" data-ci="${ci}" data-ei="${ei}"><b>${esc(e.n)}</b><small><b>Consecuencia:</b> ${esc(e.c)}</small><small><b>Beneficio:</b> ${esc(e.b)}</small></button>`).join('') : '' }).join('') || '<p class="nota">Nada coincide.</p>';
+        $('#co-n', m).textContent = n + ' colapsos';
+        $$('.col-op', m).forEach(b => b.onclick = () => { Cli.pide({ tipo: 'fichaOp', pid, op: 'colPon', tabla, ci: +b.dataset.ci, ei: +b.dataset.ei }); cierra() }) };
+      $('#co-q', m).oninput = pinta; $$('[data-tb]', m).forEach(b => b.onclick = () => { tabla = b.dataset.tb; pinta() });
+      $('#co-az', m).onclick = () => { Cli.pide({ tipo: 'fichaOp', pid, op: 'colAzar', tabla }); cierra() };
+      m.querySelector('.caja').classList.add('ti-caja'); pinta(); setTimeout(() => $('#co-q', m).focus(), 50);
+    });
+  },
+  elegirEquipo(pid, k) {
+    const f = E.jugadores[pid].ficha, acc = k.startsWith('acc');
+    const L = f.inv.map((s, i) => ({ s, i })).filter(({ s }) => s.n && slotDeObj(s) && (acc ? slotDeObj(s) === 'acc' : slotDeObj(s) === k));
+    const nom = (EQUIPO.find(x => x[0] === k) || [, k])[1];
+    this.modal(`<h2>Equipar · ${esc(nom)}</h2>${L.length ? `<div class="lista">${L.map(({ s, i }) => { const c = catDe(s); return `<button class="it eq-op" data-i="${i}"><img src="${esc(iconoObj(s))}" alt="" style="width:32px;height:32px;image-rendering:pixelated"><span class="t"><b>${esc(s.n)}</b><small>${acc ? '' : 'Armadura ' + ((c && c.a) || s.a || 0) + ' · '}${esc((c && c.e) || s.e || '')}</small></span></button>` }).join('')}</div>`
+      : `<p class="nota">No tienes en el inventario nada que vaya en ${esc(nom.toLowerCase())}. Cómpralo o recógelo primero.</p>`}`, (m, cierra) => {
+      $$('.eq-op', m).forEach(b => b.onclick = () => { Cli.pide({ tipo: 'fichaOp', pid, op: 'equipa', i: +b.dataset.i, k }); cierra() }) });
+  },
+  enlazaSecs(el, pid) {
+    $$('[data-sec]', el).forEach(b => b.onclick = () => { this.fichaSec[pid] = b.dataset.sec; this.firmas.der = null; if (this.modalFicha && document.body.contains(this.modalFicha.m)) this.modalFicha.pinta(); this.pintaDer() });
+    $$('[data-fo]', el).forEach(b => b.onclick = () => Cli.pide({ tipo: 'fichaOp', pid, op: b.dataset.fo, d: +b.dataset.d, i: b.dataset.i != null ? +b.dataset.i : undefined }));
+    const cs = $('[data-cls]', el); if (cs) cs.onchange = () => { const f = E.jugadores[pid].ficha; if (Object.keys(f.abil || {}).length && !confirm('Al cambiar de clase se quitan las habilidades elegidas. ¿Seguir?')) { cs.value = f.cls || ''; return } Cli.pide({ tipo: 'fichaOp', pid, op: 'cls', n: cs.value }) };
+    $$('[data-hab]', el).forEach(b => b.onclick = () => Cli.pide({ tipo: 'fichaOp', pid, op: 'hab', n: b.dataset.hab }));
+    $$('[data-colp]', el).forEach(b => b.onclick = () => this.elegirColapso(pid));
+    $$('[data-colq]', el).forEach(b => b.onclick = () => { const [t, k] = b.dataset.colq.split(':'); if (confirm('¿Quitar este Colapso de la ficha?')) Cli.pide({ tipo: 'fichaOp', pid, op: 'colQuita', tabla: t, k: +k }) });
+    $$('[data-eqp]', el).forEach(b => b.onclick = () => this.elegirEquipo(pid, b.dataset.eqp));
+    $$('[data-equ]', el).forEach(b => b.onclick = () => Cli.pide({ tipo: 'fichaOp', pid, op: 'desequipa', k: b.dataset.equ }));
+  }
+});
 
 </script>
 </body>
