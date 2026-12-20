@@ -490,3 +490,5 @@ body.sin-scroll{overflow:hidden;}
 
 @media(max-width:760px){.lo-pop{left:8px!important;right:8px!important;width:auto!important}}
 
+.enc-form>label{min-width:0}.enc-form select{width:100%;min-width:0;max-width:100%}
+
