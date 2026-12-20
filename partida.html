@@ -467,6 +467,7 @@ html,body{background:#050403}
 #b-dia{display:inline-flex;align-items:center;gap:6px}.dpct{display:inline-block;width:46px;height:7px;border:1px solid #000;background:#2a211c;box-shadow:0 0 0 1px #5a4638;position:relative;overflow:hidden}.dpct i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#f4c95d,#e0574f)}#b-dia small{font-size:10px;opacity:.8}
 .dpct-dj{display:flex;align-items:center;gap:10px;margin:4px 0 6px}.dpct.gr{width:160px;height:12px}
 .diario{max-height:60vh;overflow:auto;padding-right:6px}.dia-d h3{margin:10px 0 4px;font-family:var(--pix,monospace);color:var(--lamp,#f4c95d)}.dia-d ul{margin:0;padding-left:0;list-style:none}.dia-d li{padding:3px 0;border-bottom:1px dashed #3a2e27;display:flex;gap:8px}.dia-d li span{flex:none;min-width:44px;font-size:11px;opacity:.7;padding-top:2px}.dia-d li.colapso{color:#ff9d8a}.dia-d li.combate{font-weight:700}
+.tp-ll{border:2px solid #000;box-shadow:0 0 0 2px #3a3a3a;padding:6px 10px;margin:8px 0}.tp-ll legend{padding:0 6px;font-family:inherit}.tp-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -613,7 +614,7 @@ function decoFrame(d) {
 }
 const decoAnimando = d => { const it = decoInfo(d); if (!it || it.f.length < 2 || !d.on) return false; return d.bucle || Math.floor((ahora() - (d.t0 || 0)) * (d.fps || 6) / 1000) < decoSeq(it).length };
 async function cargaDatos() {
-  const r = await fetch('partida/datos.json?v=ba48cf984b');
+  const r = await fetch('partida/datos.json?v=d6ca9990e0');
   if (!r.ok) throw new Error('No se pudieron cargar los datos (' + r.status + ')');
   try { const rd = await fetch('partida/deco.json?v=fd09253b28'); if (rd.ok) DECO = await rd.json() } catch (e) { DECO = null }
   D = await r.json(); D.cat = D.cat || []; D.kicon = D.kicon || {}; D.pnjs = D.pnjs || [];
@@ -780,8 +781,10 @@ function escInfo(id) {
     r.puertas = (s.p || []).map(p => ({ ...p, dest: destino(p.a) }));
   } else if (id[0] === 'f') {
     const p = D.pisos.find(x => x.id === id.slice(1)); if (!p || !p.img) return null;
-    const cols = p.cols, rows = p.rows;
-    r = { id, tipo: 'piso', n: p.n + ' · pasillo', img: p.img, g: null, cols, rows, ix: 0, iy: 0, iw: cols, ih: rows, notas: [], ref: p };
+    if (p.g && p.b) { const g = p.g, b = p.b, fx = Math.floor(b[0]), fy = Math.floor(b[1]);
+      r = { id, tipo: 'piso', n: p.n + ' · pasillo', img: p.img, g, cols: g[0].length, rows: g.length, ix: b[0] - fx, iy: b[1] - fy, iw: b[2] - b[0], ih: b[3] - b[1], notas: [], ref: p };
+    } else { const cols = p.cols, rows = p.rows;
+      r = { id, tipo: 'piso', n: p.n + ' · pasillo', img: p.img, g: null, cols, rows, ix: 0, iy: 0, iw: cols, ih: rows, notas: [], ref: p }; }
     r.puertas = (p.p || []).map(q => ({ ...q, dest: destino(q.a) }));
   }
   if (r) r.puertas.forEach((p, i) => { p.i = i; p.gx = r.ix + p.x / 100 * r.iw; p.gy = r.iy + p.y / 100 * r.ih; p.cx = clamp(Math.floor(p.gx), 0, r.cols - 1); p.cy = clamp(Math.floor(p.gy), 0, r.rows - 1) });
@@ -821,7 +824,7 @@ function vision(e, fuentes, radio) {
 function estadoNuevo(nombre, djNombre, pass) {
   return { v: 1, codigo: codigoNuevo(), nombre: nombre || 'Partida sin nombre', dj: djNombre || 'DJ', pass: pass || '', creada: ahora(),
     opc: { niebla: 'luz', radio: 6, mover: 'libre', paredes: true, inicio: 's3', vision: 'grupo' },
-    jugadores: {}, tokens: {}, decos: {}, luces: {}, puertas: {}, trazos: {}, explorado: {}, log: [], vetados: [], misiones: {}, tiendas: {}, puerta: null, tiendaAb: null,
+    jugadores: {}, tokens: {}, decos: {}, luces: {}, tps: {}, puertas: {}, trazos: {}, explorado: {}, log: [], vetados: [], misiones: {}, tiendas: {}, puerta: null, tiendaAb: null,
     campana: { dia: 1, inventario: [], vecinos: [], botin: [], notas: '' }, musica: { pista: -1, t: 0 }, mostrar: null, turnos: { lista: [], i: 0 }, combate: null, imgs: {} };
 }
 function codigoNuevo() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 5; i++) s += A[rnd(A.length) - 1]; return s }
@@ -850,7 +853,7 @@ const DJ = {
   inicia(estado) {
     Carga.puerta(true, 'Abriendo la sala para los jugadores…');
     E = estado; YO = { rol: 'dj', pid: 'dj', nombre: E.dj };
-    E.decos = E.decos || {}; E.luces = E.luces || {}; E.misiones = E.misiones || {}; E.tiendas = E.tiendas || {}; if (E.tiendaAb === undefined) E.tiendaAb = null; Object.values(E.jugadores || {}).forEach(j => { if (j.ficha) sinAcc2(j.ficha) });
+    E.decos = E.decos || {}; E.luces = E.luces || {}; E.tps = E.tps || {}; E.misiones = E.misiones || {}; E.tiendas = E.tiendas || {}; if (E.tiendaAb === undefined) E.tiendaAb = null; Object.values(E.jugadores || {}).forEach(j => { if (j.ficha) sinAcc2(j.ficha) });
     // las animaciones automáticas vuelven a empezar al abrir la partida
     Object.values(E.decos).forEach(d => { if (d.auto && decoInfo(d) && decoInfo(d).f.length > 1) { d.on = true; d.t0 = ahora() } });
     Object.values(E.jugadores).forEach(j => j.on = false);
@@ -922,7 +925,7 @@ const DJ = {
     const log = E.log.filter(m => !m.priv || m.priv.includes(pid) || m.de === pid);
     const cmb = E.combate && (E.combate.jug.some(x => x.pid === pid) || (j && j.rol === 'esp')) ? E.combate : (E.combate ? { activo: true, ronda: E.combate.ronda, solo: true } : null);
     const decos = {}; for (const [k, d] of Object.entries(E.decos || {})) if (!d.oculto) decos[k] = d;
-    return { v: E.v, codigo: E.codigo, nombre: E.nombre, dj: E.dj, opc: E.opc, jugadores: jug, tokens: tok, decos, luces: E.luces || {}, puertas: E.puertas, trazos: E.trazos, explorado: E.explorado,
+    return { v: E.v, codigo: E.codigo, nombre: E.nombre, dj: E.dj, opc: E.opc, jugadores: jug, tokens: tok, decos, luces: E.luces || {}, tps: E.tps || {}, puertas: E.puertas, trazos: E.trazos, explorado: E.explorado,
       log, campana: { ...E.campana, notas: '' }, musica: E.musica, mostrar: E.mostrar, turnos: E.turnos, combate: cmb, misiones: E.misiones || {}, tiendas: E.tiendas || {}, puerta: E.puerta || null, tiendaAb: E.tiendaAb == null ? null : E.tiendaAb };
   },
   reparte() {
@@ -964,11 +967,12 @@ const ACC = {
     DJ.aTodos({ t: 'mov', tid: t.id, x, y }, null); DJ.cambio();
   } },
   puerta: { jug: 1, f(a, c) {
-    const t = E.tokens[a.tid]; if (!c.propio(t)) return; const e = escInfo(t.esc); const p = e && e.puertas[a.i]; if (!p || !p.dest) return;
+    const t = E.tokens[a.tid]; if (!c.propio(t)) return; const e = escInfo(t.esc); const p = e && puertasDe(e).find(q => String(q.i) === String(a.i)); if (!p || !p.dest || !escInfo(p.dest)) return;
     const est = E.puertas[t.esc + ':' + a.i];
     if (!c.dj && est === 'bloqueada') { DJ.aJug(c.quien, { t: 'aviso', txt: 'Esa puerta está bloqueada.' }); return }
     if (!c.dj && est === 'cerrada') { DJ.aJug(c.quien, { t: 'aviso', txt: 'La puerta está cerrada. Pide al DJ que la abra o fuérzala.' }); DJ.sis((t.n) + ' intenta abrir la puerta hacia ' + p.n + ', pero está cerrada.', ['dj']); return }
-    DJ.mueveAEscena(t, p.dest, t.esc);
+    if (p.llx != null && p.lly != null) { const de = escInfo(p.dest), oc = new Set(tokensDe(p.dest).map(q => q.x + ',' + q.y)); const [lx, ly] = celdaLibreCerca(de, clamp(p.llx, 0, de.cols - 1), clamp(p.lly, 0, de.rows - 1), oc); DJ.mueveAEscena(t, p.dest, t.esc, lx, ly) }
+    else DJ.mueveAEscena(t, p.dest, t.esc);
     DJ.log({ tipo: 'sis', txt: t.n + ' pasa a ' + nombreEsc(p.dest) + '.' });
   } },
   chat: { jug: 1, f(a, c) {
@@ -1193,7 +1197,7 @@ DJ.mueveAEscena = function (t, dest, desde, x, y) {
   const e = escInfo(dest); if (!e) return;
   let cx = x, cy = y;
   if (cx === undefined) {
-    const vuelta = desde ? e.puertas.find(p => p.dest === desde) : null;
+    const vuelta = desde ? (e.puertas.find(p => p.dest === desde) || puertasDe(e).find(p => p.dest === desde)) : null;
     const oc = new Set(tokensDe(dest).map(q => q.x + ',' + q.y));
     [cx, cy] = celdaLibreCerca(e, vuelta ? vuelta.cx : Math.floor(e.cols / 2), vuelta ? vuelta.cy : Math.floor(e.rows / 2), oc);
   }
@@ -1226,7 +1230,7 @@ const Cli = {
     if (m.t === 'bienvenida') { YO.pid = m.pid; ls.set(KEY_JUG, { codigo: m.codigo, pid: m.pid, nombre: YO.nombre, rol: YO.rol2, guardaLocal: this.hola.guardaLocal }) }
     else if (m.t === 'estado') {
       const primera = !E; const imgs = (E && E.imgs) || {};
-      E = m.e; E.imgs = Object.assign(imgs, m.imgs || {}); E.decos = E.decos || {}; E.luces = E.luces || {}; E.misiones = E.misiones || {}; E.tiendas = E.tiendas || {}; if (E.tiendaAb === undefined) E.tiendaAb = null; Object.values(E.jugadores || {}).forEach(j => { if (j.ficha) sinAcc2(j.ficha) });
+      E = m.e; E.imgs = Object.assign(imgs, m.imgs || {}); E.decos = E.decos || {}; E.luces = E.luces || {}; E.tps = E.tps || {}; E.misiones = E.misiones || {}; E.tiendas = E.tiendas || {}; if (E.tiendaAb === undefined) E.tiendaAb = null; Object.values(E.jugadores || {}).forEach(j => { if (j.ficha) sinAcc2(j.ficha) });
       if (primera) UI.arranca();
       this.guardaFicha(); UI.pinta(); UI.musica();
     }
@@ -1324,12 +1328,14 @@ class Vista {
     Object.values(E.decos || {}).filter(d => d.esc === e.id).sort((a, b) => (a.z || 0) - (b.z || 0)).forEach(d => { if (d.oculto && !esDJ()) return; this.pintaDeco(x, d); if (decoAnimando(d)) prox = Math.max(prox, d.fps || 6) });
     if (prox && !this.animT) this.animT = setTimeout(() => { this.animT = null; this.pinta() }, 1000 / Math.min(prox, 24));
     // puertas
-    e.puertas.forEach(p => {
+    puertasDe(e).forEach(p => {
+      if (p.tp && p.oculta && !esDJ()) return;
       if (!esDJ() && vis && !seVe(p.cx, p.cy) && !(expl && expl[p.cy * e.cols + p.cx] === '1')) return;
       const st = E.puertas[e.id + ':' + p.i], X = p.gx * CELDA, Y = p.gy * CELDA;
       x.fillStyle = st === 'bloqueada' ? 'rgba(216,67,58,.85)' : st === 'cerrada' ? 'rgba(244,201,93,.85)' : 'rgba(127,166,255,.75)';
       x.strokeStyle = '#000'; x.lineWidth = 2; const r = CELDA * .28;
       x.beginPath(); x.moveTo(X, Y - r); x.lineTo(X + r, Y); x.lineTo(X, Y + r); x.lineTo(X - r, Y); x.closePath(); x.fill(); x.stroke();
+      if (p.tp && esDJ()) { x.strokeStyle = p.oculta ? 'rgba(200,120,255,.5)' : '#c878ff'; x.lineWidth = 2; x.beginPath(); x.arc(X, Y, r * 1.45, 0, Math.PI * 2); x.stroke() }
     });
     // tokens
     const toks = tokensDe(e.id).sort((a, b) => (a.tipo === 'jug') - (b.tipo === 'jug') || a.y - b.y);
@@ -1469,7 +1475,7 @@ class Vista {
     if (Math.abs(sx - X) < r && Math.abs(sy - (Y + s)) < r) return { t, esq: 'bl' };
     return null;
   }
-  puertaEn(wx, wy) { const e = escInfo(this.esc); return e && e.puertas.find(p => Math.abs(p.gx - wx) < .45 && Math.abs(p.gy - wy) < .45) }
+  puertaEn(wx, wy) { const e = escInfo(this.esc); return e && puertasDe(e).filter(p => !(p.tp && p.oculta && !esDJ())).find(p => Math.abs(p.gx - wx) < .45 && Math.abs(p.gy - wy) < .45) }
   puedeMover(t) { return esDJ() || (t.tipo === 'jug' && t.pid === YO.pid) || t.dueno === YO.pid }
   // ---- entrada (ratón, táctil, lápiz)
   eventos() {
@@ -1532,6 +1538,7 @@ class Vista {
     cv.tabIndex = 0;
   }
   clic(ev, wx, wy) {
+    if (this.tpMover && esDJ()) { const id = this.tpMover; this.tpMover = null; Cli.pide({ tipo: 'tpProp', id, p: { x: Math.floor(wx) + .5, y: Math.floor(wy) + .5 } }); return }
     const p = this.puertaEn(wx, wy), t = this.tokenEn(wx, wy);
     if (p) return this.menuPuerta(ev, p);
     if (t) { if (esDJ()) { if (ev.shiftKey || ev.ctrlKey || ev.metaKey) { this.sel.has(t.id) ? this.sel.delete(t.id) : this.sel.add(t.id) } else { this.sel.clear(); this.sel.add(t.id) } this.pinta(); UI.pintaSel(this) } else if (this.puedeMover(t)) { if (this.sel.has(t.id)) this.sel.clear(); else { this.sel.clear(); this.sel.add(t.id) } this.pinta() } else if (t.tipo === 'jug') UI.verFicha(t.pid); return }
@@ -1544,6 +1551,8 @@ class Vista {
       if (p.dest) it.push(['Ver ' + nombreEsc(p.dest), () => { UI.abreEnVista(p.dest) }]);
       if (this.sel.size && p.dest) it.push(['Llevar los seleccionados ahí', () => { Cli.pide({ tipo: 'moverA', tids: [...this.sel], esc: p.dest }); this.sel.clear() }]);
       it.push(['sep']); ['abierta', 'cerrada', 'bloqueada'].forEach(s => it.push([(s === st ? '● ' : '○ ') + 'Puerta ' + s, () => Cli.pide({ tipo: 'puertaEstado', esc: e.id, i: p.i, estado: s })]));
+      if (p.tp) { const q = E.tps[p.tp]; it.push(['sep'], ['Editar destino, nombre y llegada…', () => UI.dialogoTp({ id: p.tp })], ['Mover (haz clic en el sitio nuevo)', () => { this.tpMover = p.tp; aviso('Haz clic donde quieras poner la puerta.') }],
+        [q && q.oculta ? 'Mostrar a los jugadores' : 'Ocultar a los jugadores', () => Cli.pide({ tipo: 'tpProp', id: p.tp, p: { oculta: !(q && q.oculta) } })], ['Borrar esta puerta', () => Cli.pide({ tipo: 'borraTp', id: p.tp })]) }
     } else {
       const mio = tokensDe(this.esc).find(t => t.tipo === 'jug' && t.pid === YO.pid);
       if (mio && p.dest) { const d = Math.hypot(mio.x + .5 - p.gx, mio.y + .5 - p.gy); it.push([d <= 2.6 ? 'Cruzar a ' + (p.n || nombreEsc(p.dest)) : 'Acércate para cruzar (' + (p.n || '') + ')', d <= 2.6 ? () => Cli.pide({ tipo: 'puerta', tid: mio.id, i: p.i }) : null]) }
@@ -1579,6 +1588,7 @@ class Vista {
       it.push(['Señalar aquí', () => Cli.pide({ tipo: 'ping', esc: this.esc, x: wx, y: wy })]);
       if (esDJ()) {
         it.push(['Poner enemigo aquí…', () => UI.elegirEnemigo(id => Cli.pide({ tipo: 'ponEne', eid: id, esc: this.esc, x: Math.floor(wx), y: Math.floor(wy) }))]);
+        it.push(['Poner puerta o teletransporte aquí…', () => UI.dialogoTp({ esc: this.esc, x: Math.floor(wx) + .5, y: Math.floor(wy) + .5 })]);
         it.push(['Poner vecino / PNJ aquí…', () => { const n = prompt('Nombre del vecino o PNJ'); if (n) Cli.pide({ tipo: 'ponTok', esc: this.esc, x: Math.floor(wx), y: Math.floor(wy), n }) }]);
         if (this.sel.size) it.push(['Mover seleccionados aquí', () => { [...this.sel].forEach((id, k) => Cli.pide({ tipo: 'mov', tid: id, x: Math.floor(wx) + (k % 3), y: Math.floor(wy) + Math.floor(k / 3) })) }]);
         it.push(['sep'], ['Revelar toda la sala', () => Cli.pide({ tipo: 'revelar', esc: this.esc, todo: true })], ['Volver a ocultar lo explorado', () => Cli.pide({ tipo: 'revelar', esc: this.esc, todo: false })]);
@@ -2257,7 +2267,7 @@ Object.assign(UI, {
     const vista = this.vistas[this.vistaActiva] || this.vistas[0], escAct = vista && vista.esc;
     if (t === 'escenas') { if (this.firma('izq', ['e', this.buscaEsc, escAct, Object.values(E.tokens).map(q => q.esc + q.tipo), this.nVistas])) { c.innerHTML = this.htmlEscenas(escAct); this.enlazaEscenas(c) } }
     else if (t === 'enemigos' || t === 'pnj') { if (this.firma('izq', [t, this.buscaEne, this.buscaPnj, escAct, Object.keys(E.tokens).length])) { c.innerHTML = this.htmlEnemigos(escAct, t); this.enlazaEnemigos(c, escAct, t) } }
-    else if (t === 'deco') { if (this.firma('izq', ['d', this.buscaDeco, escAct, this.decoAbiertas && [...this.decoAbiertas], Object.values(E.decos || {}).filter(d => d.esc === escAct).length, JSON.stringify(Object.values(E.luces || {}).filter(l => l.esc === escAct))])) { c.innerHTML = this.htmlDeco(escAct); this.enlazaDeco(c, escAct) } }
+    else if (t === 'deco') { if (this.firma('izq', ['d', this.buscaDeco, escAct, this.decoAbiertas && [...this.decoAbiertas], Object.values(E.decos || {}).filter(d => d.esc === escAct).length, JSON.stringify(Object.values(E.luces || {}).filter(l => l.esc === escAct)), JSON.stringify(Object.values(E.tps || {}).filter(q => q.esc === escAct))])) { c.innerHTML = this.htmlDeco(escAct); this.enlazaDeco(c, escAct) } }
     else if (t === 'grupo') { if (this.firma('izq', ['g', E.jugadores, Object.values(E.tokens).filter(q => q.tipo === 'jug').map(q => q.esc), E.imgs && Object.keys(E.imgs).length])) { c.innerHTML = this.htmlGrupoDJ(); this.enlazaGrupoDJ(c) } }
     else if (t === 'campana') { if (this.firma('izq', ['c', E.campana, E.musica, E.turnos, !!E.mostrar, E.misiones, E.puerta, Object.values(E.jugadores).map(j => j.pid + (j.on ? 1 : 0) + (j.ficha ? j.ficha.name + dineroDe(j.ficha) : ''))])) { c.innerHTML = this.htmlCampana(); this.enlazaCampana(c) } }
     else if (t === 'opciones') { if (this.firma('izq', ['o', E.opc, this.djNiebla, this.rejilla, this.nombres, E.pass, escAct])) { c.innerHTML = this.htmlOpciones(escAct); this.enlazaOpciones(c, escAct) } }
@@ -2558,7 +2568,7 @@ const Inicio = {
     const st = estadoNuevo($('#dj-partida').value.trim(), $('#dj-nombre').value.trim() || 'DJ', $('#dj-pass').value);
     if (($('[name=dj-tipo]:checked') || {}).value === 'original') {
       $('#b-crear').disabled = true; $('#b-crear').textContent = 'Preparando…'; Carga.puerta(true, 'Colocando enemigos, luces y puertas como en el juego…');
-      aplicaOriginal(st, $('#dj-cuerpo') && $('#dj-cuerpo').checked).then(n => { DJ.inicia(st); setTimeout(() => DJ.sis('Campaña original: ' + n.ne + ' enemigos (' + n.no + ' ocultos: aparecen más tarde en el juego), ' + n.npj + ' PNJ, ' + n.np + ' puertas cerradas y ' + n.nl + ' luces.'), 1500) })
+      aplicaOriginal(st, $('#dj-cuerpo') && $('#dj-cuerpo').checked).then(n => { DJ.inicia(st); setTimeout(() => DJ.sis('Campaña original: ' + n.ne + ' enemigos (los que hay el día 1), ' + n.npj + ' PNJ, ' + n.np + ' puertas cerradas y ' + n.nl + ' luces.'), 1500) })
         .catch(e => { Carga.puerta(false); aviso(e.message, 7000); $('#b-crear').disabled = false; $('#b-crear').textContent = 'Crear sala' });
     } else { st.origen = 'cero'; DJ.inicia(st) }
   },
@@ -2889,7 +2899,7 @@ Object.assign(UI, {
 
 /* ---------- campaña original: enemigos, luces y puertas como en el juego ---------- */
 async function aplicaOriginal(st, cuerpo) {
-  const r = await fetch('partida/original.json?v=3cd90e4789'); if (!r.ok) throw new Error('No se pudo cargar la campaña original (' + r.status + ')');
+  const r = await fetch('partida/original.json?v=d27503c116'); if (!r.ok) throw new Error('No se pudo cargar la campaña original (' + r.status + ')');
   const O = await r.json(); let ne = 0, nl = 0, np = 0, no = 0, npj = 0;
   for (const [id, s] of Object.entries(O.salas || {})) {
     const esc_ = 's' + id, e = escInfo(esc_); if (!e) continue;
@@ -2899,6 +2909,10 @@ async function aplicaOriginal(st, cuerpo) {
       st.tokens[tid] = { id: tid, tipo: 'npc', esc: esc_, x: clamp(q.x, 0, e.cols - 1), y: clamp(q.y, 0, e.rows - 1), n: p.n.slice(0, 30), img: '', color: '#7fb7d9', est: {}, tam: 1, oculto: !!q.oc, pj: p.i, forma: 0, modo: cuerpo && p.full ? 'cuerpo' : 'icono' }; npj++ });
     (s.luces || []).forEach(l => { const lid = uid(7); st.luces[lid] = { id: lid, esc: esc_, x: clamp(l.x, 0, e.cols - 1), y: clamp(l.y, 0, e.rows - 1), r: l.r || 6, i: l.i || 1, on: true, color: '#ffcf70', n: 'Luz ' + (++nl) } });
     for (const [i, v] of Object.entries(s.puertas || {})) { st.puertas[esc_ + ':' + i] = v; np++ }
+  }
+  for (const [pid, s] of Object.entries(O.pisos || {})) {
+    const esc_ = 'f' + pid, e = escInfo(esc_); if (!e) continue;
+    (s.luces || []).forEach(l => { const lid = uid(7); st.luces[lid] = { id: lid, esc: esc_, x: clamp(l.x, 0, e.cols - 1), y: clamp(l.y, 0, e.rows - 1), r: l.r || 7, i: 1, on: true, color: '#ffcf70', n: 'Luz ' + (++nl) } });
   }
   st.origen = 'original'; return { ne, nl, np, no, npj };
 }
@@ -3204,7 +3218,7 @@ Object.assign(UI, {
     });
   };
 
-  /* ---------- sonido ambiente por zona (sintetizado) ---------- */
+  /* ---------- sonido ambiente por zona ---------- */
   const Amb = window.Amb = {
     ctx: null, sal: null, actual: null, stop: null, on: true, vol: 50,
     carga() { const p = ls.get('lo_partida_amb', null); if (p) { this.on = p.on !== false; this.vol = p.v == null ? 50 : p.v } },
@@ -3216,8 +3230,8 @@ Object.assign(UI, {
       if (esDJ()) { if ((UI.nVistas || 1) > 1) return null; esc = UI.vistas[0] && UI.vistas[0].esc }
       else { const t = tokenJug(YO.pid); esc = t && t.esc }
       if (!esc) return null;
-      if (esc[0] === 's') return (D.amb || {})[esc.slice(1)] || 'casa-p3';
-      if (esc[0] === 'f') return (D.ambP || {})[esc.slice(1)] || 'pasillo-p3';
+      if (esc[0] === 's') return (D.amb || {})[esc.slice(1)] || 'casa';
+      if (esc[0] === 'f') return (D.ambP || {})[esc.slice(1)] || 'pasillo';
       return null;
     },
     actualiza() {
@@ -3246,7 +3260,7 @@ Object.assign(UI, {
     const d = document.createElement('div');
     d.innerHTML = `<div class="tit" style="margin-top:10px">Sonido ambiente</div><label class="fila"><input type="checkbox" id="pa-on" ${Amb.on ? 'checked' : ''}> Sonido de la zona</label>
       <label for="pa-v">Volumen <b id="pa-n">${Amb.vol}</b></label><input type="range" id="pa-v" min="0" max="100" step="5" value="${Amb.vol}" style="width:100%">
-      <p class="nota">Suena según la sala en la que esté tu personaje (goteo en las alcantarillas, agua en el piso inundado…). Se calla cuando el DJ pone música${esDJ() ? ' o si tienes más de una vista abierta' : ''}. Necesita «Escuchar la música» activado. Grabaciones CC0 de OpenGameArt (<a href="partida/amb/CREDITOS.txt" target="_blank" rel="noopener">créditos</a>).</p>`;
+      <p class="nota">Suena según la sala en la que esté tu personaje: un fondo suave y, de vez en cuando, algún ruido suelto (una gota en el baño, moscas, un crujido…). Se calla cuando el DJ pone música${esDJ() ? ' o si tienes más de una vista abierta' : ''}. Necesita «Escuchar la música» activado. Grabaciones CC0 de OpenGameArt y sonidos sintetizados (<a href="partida/amb/CREDITOS.txt" target="_blank" rel="noopener">créditos</a>).</p>`;
     p.appendChild(d);
     $('#pa-on', p).onchange = e => { Amb.on = e.target.checked; Amb.guarda(); Amb.actual = undefined; Amb.actualiza() };
     $('#pa-v', p).oninput = e => { Amb.vol = +e.target.value; $('#pa-n', p).textContent = Amb.vol; Amb.guarda(); Amb.actual = undefined; Amb.actualiza() };
@@ -3257,23 +3271,61 @@ Object.assign(UI, {
   const Sint = {
     ruido(ctx) { if (this._r && this._r.sampleRate === ctx.sampleRate) return this._r; const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; d[i] = w } this._r = b; return b },
     marron(ctx) { if (this._m && this._m.sampleRate === ctx.sampleRate) return this._m; const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5 } this._m = b; return b },
-    ARCH: new Set(['alcantarillas', 'sotano', 'metro', 'parking', 'calderas', 'casa-p3', 'casa-p2', 'casa-p1', 'casa-pb', 'pasillo-so', 'pasillo-p3', 'pasillo-p2', 'inundado', 'carne', 'latido', 'respira', 'ratas', 'jungla', 'helado', 'tejado', 'guerra', 'hongos', 'conductos', 'lavanderia', 'cafeteria', 'electrico']),
-    CAPA: { 'casa-p3': .45, 'casa-p2': .4, 'pasillo-p2': .5, 'carne': .35, 'pasillo-p3': .3, 'parking': .5, 'calderas': .3 },
+    // camas: [archivo, volumen]; sueltos: [archivos, cada mín, cada máx (s), vol mín, vol máx]
+    DEF: (() => {
+      const G = n => Array.from({ length: n }, (_, i) => 'gota' + (i + 1)), M = ['mosca1', 'mosca2', 'mosca3', 'mosca4', 'mosca5', 'mosca6'];
+      const CR = ['cruje1', 'cruje2', 'cruje3'], PU = ['puerta1', 'puerta3'], VI = ['viscoso1', 'viscoso2', 'viscoso3', 'viscoso4'];
+      const casa = { c: [['tono', 1]], s: [[CR, 35, 95, .08, .2]] };
+      return {
+        pasillo: { c: [['pasillo', 1]], s: [[PU, 50, 140, .08, .18]] },
+        casa, salon: { c: [['tono', .9], ['reloj', .45]], s: casa.s }, cocina: { c: [['tono', .6], ['nevera', .9]], s: [] },
+        bano: { c: [['tono', .7]], s: [[G(8), 1.8, 8, .12, .35]] },
+        moscas: { c: [['tono', .7]], s: [[M, 3, 16, .3, .75]] },
+        hongos: { c: [['dron', .55], ['tono', .35]], s: [[VI, 16, 42, .1, .25]] },
+        inundado: { c: [['metro', .3], ['tono', .35]], s: [[G(8), 1.2, 5, .18, .45], [['chapoteo1', 'chapoteo2', 'chapoteo3'], 22, 60, .1, .25], [['burbuja1', 'burbuja2'], 14, 35, .08, .2]] },
+        alcantarillas: { c: [['alcantarillas', 1]], s: [[G(8), 2, 7, .12, .35]] },
+        carne: { c: [['carne', 1]], s: [[VI, 20, 55, .08, .22]] },
+        dientes: { c: [['tararea', .55], ['tono', .5]], s: [] },
+        calderas: { c: [['fabrica', .9], ['calderas', .3]], s: [] },
+        electrico: { c: [['tono', .7], ['electrico', .15]], s: [[['chispa1'], 12, 35, .08, .2]] },
+        cafeteria: { c: [['tono', .6], ['nevera', .6]], s: [[['cazo1', 'cazo2'], 18, 45, .06, .15]] },
+        escalera: { c: [['tumba', .7]], s: [[PU, 45, 110, .08, .16]] },
+        ratas: { c: [['ratas', 1]] }, jungla: { c: [['jungla', 1]] }, helado: { c: [['helado', 1]] }, tejado: { c: [['tejado', 1]] }, guerra: { c: [['guerra', 1]] },
+        metro: { c: [['metro', 1]] }, parking: { c: [['parking', 1]] }, latido: { c: [['latido', 1]] }, respira: { c: [['respira', 1]] },
+        conductos: { c: [['conductos', 1]] }, lavanderia: { c: [['lavanderia', 1]] },
+      };
+    })(),
+    ALIAS: { estudio: 'salon', sotano: 'casa', dormitorio: 'casa', 'casa-p1': 'casa', 'casa-p2': 'casa', 'casa-p3': 'casa', 'casa-pb': 'casa', vestibulo: 'pasillo', 'pasillo-p1': 'pasillo', 'pasillo-p2': 'pasillo', 'pasillo-p3': 'pasillo', 'pasillo-so': 'pasillo' },
     bufs: {},
     buf(ctx, k) {
       if (!this.bufs[k]) this.bufs[k] = fetch('partida/amb/' + k + '.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(a => new Promise((ok, mal) => ctx.decodeAudioData(a, ok, mal)));
       return this.bufs[k];
     },
     crea(ctx, sal, tipo) {
-      if (!this.ARCH.has(tipo)) return this.sint(ctx, sal, tipo);
-      let vivo = true, fuente = null, capa = null; const g = ctx.createGain(); g.gain.value = 0; g.connect(sal);
-      this.buf(ctx, tipo).then(b => {
-        if (!vivo) return; fuente = ctx.createBufferSource(); fuente.buffer = b; fuente.loop = true; fuente.connect(g); fuente.start(0, Math.random() * b.duration);
+      const def = this.DEF[this.ALIAS[tipo] || tipo];
+      if (!def) return this.sint(ctx, sal, tipo);
+      let vivo = true; const fuentes = [], timers = [], g = ctx.createGain(); g.gain.value = 0; g.connect(sal);
+      let fallo = null;
+      Promise.all(def.c.map(([f, v]) => this.buf(ctx, f).then(b => [b, v]))).then(L => {
+        if (!vivo) return;
+        L.forEach(([b, v]) => { const s = ctx.createBufferSource(), gv = ctx.createGain(); gv.gain.value = v; s.buffer = b; s.loop = true; s.connect(gv); gv.connect(g); s.start(0, Math.random() * b.duration); fuentes.push(s) });
         g.gain.setTargetAtTime(1, ctx.currentTime, .8);
-        if (this.CAPA[tipo]) { const cg = ctx.createGain(); cg.gain.value = this.CAPA[tipo]; cg.connect(sal); capa = { stop: this.sint(ctx, cg, tipo), cg } }
-      }).catch(() => { if (vivo) { capa = { stop: this.sint(ctx, sal, tipo) } } });
-      return () => { vivo = false; const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .5); if (capa) capa.stop();
-        setTimeout(() => { try { fuente && fuente.stop() } catch (e) { } try { g.disconnect() } catch (e) { } try { capa && capa.cg && capa.cg.disconnect() } catch (e) { } }, 2500) };
+        (def.s || []).forEach(([fs, a, b, v0, v1]) => {
+          const toca = () => {
+            if (!vivo) return;
+            const f = fs[Math.floor(Math.random() * fs.length)];
+            this.buf(ctx, 's/' + f).then(bf => {
+              if (!vivo) return; const s = ctx.createBufferSource(), gv = ctx.createGain(); s.buffer = bf; s.playbackRate.value = .9 + Math.random() * .2; gv.gain.value = v0 + Math.random() * (v1 - v0);
+              let nodo = gv; if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.random() * 1.4 - .7; gv.connect(p); nodo = p }
+              s.connect(gv); nodo.connect(g); s.start(); s.onended = () => { try { nodo.disconnect(); gv.disconnect() } catch (e) { } };
+            }).catch(() => { });
+            timers.push(setTimeout(toca, (a + Math.random() * (b - a)) * 1000));
+          };
+          timers.push(setTimeout(toca, (a * .5 + Math.random() * (b - a) * .5) * 1000));
+        });
+      }).catch(() => { if (vivo) { const cg = ctx.createGain(); cg.connect(sal); fallo = { stop: this.sint(ctx, cg, tipo), cg } } });
+      return () => { vivo = false; timers.forEach(clearTimeout); const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .5); if (fallo) fallo.stop();
+        setTimeout(() => { fuentes.forEach(s => { try { s.stop() } catch (e) { } }); try { g.disconnect() } catch (e) { } try { fallo && fallo.cg.disconnect() } catch (e) { } }, 2500) };
     },
     sint(ctx, sal, tipo) {
       const nodos = [], tm = [], g = ctx.createGain(); g.gain.value = 0; g.connect(sal); g.gain.setTargetAtTime(1, ctx.currentTime, .6);
@@ -3343,6 +3395,102 @@ Object.assign(UI, {
   };
   window.LO_SINT = Sint;
 })();
+
+/* ---------- puertas y teletransportes que pone el DJ (pestaña Decoración) ---------- */
+function puertasDe(e) {
+  if (!e) return [];
+  const extra = Object.values((E && E.tps) || {}).filter(q => q.esc === e.id).map(q => ({
+    i: 't' + q.id, tp: q.id, gx: q.x, gy: q.y, cx: clamp(Math.floor(q.x), 0, e.cols - 1), cy: clamp(Math.floor(q.y), 0, e.rows - 1),
+    dest: q.dest || null, n: q.n || (q.dest ? nombreEsc(q.dest) : 'Puerta sin destino'), llx: q.llx, lly: q.lly, oculta: !!q.oculta }));
+  return extra.length ? e.puertas.concat(extra) : e.puertas;
+}
+const TP_CAMPOS = ['x', 'y', 'dest', 'n', 'llx', 'lly', 'oculta'];
+function tpLimpia(p) { const o = {}; TP_CAMPOS.forEach(k => { if (k in p) o[k] = p[k] }); if ('n' in o) o.n = String(o.n || '').slice(0, 40); ['llx', 'lly'].forEach(k => { if (k in o && (o[k] === '' || o[k] === null || isNaN(+o[k]))) o[k] = null; else if (k in o) o[k] = +o[k] }); return o }
+ACC.ponTp = { f(a) {
+  const e = escInfo(a.esc); if (!e) return; E.tps = E.tps || {};
+  const id = uid(6), x = clamp(+a.x || e.cols / 2, .5, e.cols - .5), y = clamp(+a.y || e.rows / 2, .5, e.rows - .5);
+  E.tps[id] = Object.assign({ id, esc: a.esc, x, y, dest: null, n: '', llx: null, lly: null, oculta: false }, tpLimpia(a.p || {}), { x, y });
+  if (a.estado && a.estado !== 'abierta') E.puertas[a.esc + ':t' + id] = a.estado;
+  const q = E.tps[id], de = q.dest && escInfo(q.dest);
+  if (a.vuelta && de) {   // la puerta de vuelta, en el punto de llegada
+    const id2 = uid(6), lx = q.llx != null ? q.llx + .5 : de.cols / 2, ly = q.lly != null ? q.lly + .5 : de.rows / 2;
+    E.tps[id2] = { id: id2, esc: q.dest, x: clamp(lx, .5, de.cols - .5), y: clamp(ly, .5, de.rows - .5), dest: a.esc, n: (q.n ? 'Vuelta: ' + q.n : nombreEsc(a.esc)).slice(0, 40), llx: Math.floor(x), lly: Math.floor(y), oculta: q.oculta };
+    if (a.estado && a.estado !== 'abierta') E.puertas[q.dest + ':t' + id2] = a.estado;
+  }
+  DJ.cambio();
+} };
+ACC.tpProp = { f(a) {
+  const q = E.tps && E.tps[a.id]; if (!q) return; const p = a.p || {};
+  Object.assign(q, tpLimpia(p));
+  const e = escInfo(q.esc); if (e) { q.x = clamp(+q.x, .5, e.cols - .5); q.y = clamp(+q.y, .5, e.rows - .5) }
+  if ('estado' in p) { const k = q.esc + ':t' + q.id; if (!p.estado || p.estado === 'abierta') delete E.puertas[k]; else E.puertas[k] = p.estado }
+  DJ.cambio();
+} };
+ACC.borraTp = { f(a) { (a.ids || [a.id]).forEach(id => { const q = E.tps && E.tps[id]; if (!q) return; delete E.puertas[q.esc + ':t' + id]; delete E.tps[id] }); DJ.cambio() } };
+
+Object.assign(UI, {
+  opcionesEscenas(sel) {
+    const pisos = D.pisos.filter(p => escInfo('f' + p.id)).map(p => `<option value="f${p.id}" ${sel === 'f' + p.id ? 'selected' : ''}>${esc(p.n)} · pasillo</option>`).join('');
+    const porZona = {}; Object.values(D.salas).forEach(s => (porZona[s.z] = porZona[s.z] || []).push(s));
+    const ordenP = D.pisos.map(p => p.id); const zonas = Object.keys(porZona).sort((a, b) => { const za = D.zonas[a] || {}, zb = D.zonas[b] || {}; return (ordenP.indexOf(za.piso) - ordenP.indexOf(zb.piso)) || String(za.n || a).localeCompare(String(zb.n || b)) });
+    return `<optgroup label="Pasillos">${pisos}</optgroup>` + zonas.map(z => `<optgroup label="${esc((D.zonas[z] || {}).n || z)}">${porZona[z].map(s => `<option value="s${s.id}" ${sel === 's' + s.id ? 'selected' : ''}>${esc(s.n)}</option>`).join('')}</optgroup>`).join('');
+  },
+  dialogoTp(o) {
+    const q = o.id ? E.tps[o.id] : null; if (o.id && !q) return;
+    const escO = q ? q.esc : o.esc, st = q ? (E.puertas[q.esc + ':t' + q.id] || 'abierta') : 'abierta';
+    const llAuto = !q || q.llx == null;
+    this.modal(`<h2>${q ? 'Editar puerta' : 'Nueva puerta o teletransporte'}</h2>
+      <p class="nota">En ${esc(nombreEsc(escO))}. Puede llevar a cualquier sala o pasillo, aunque en el juego no estén unidos.</p>
+      <label class="bo-lab">Nombre (lo ven los jugadores)<input type="text" id="tp-n" maxlength="40" value="${esc(q ? q.n : '')}" placeholder="Si lo dejas vacío, el nombre del destino"></label>
+      <label class="bo-lab">Buscar destino<input type="text" id="tp-b" placeholder="Escribe para filtrar"></label>
+      <label class="bo-lab">Lleva a<select id="tp-d"><option value="">— Sin destino (decorativa) —</option>${this.opcionesEscenas(q ? q.dest : '')}</select></label>
+      <fieldset class="tp-ll"><legend>Dónde aparece al cruzar</legend>
+        <label class="chk"><input type="radio" name="tp-ll" value="auto" ${llAuto ? 'checked' : ''}><span>Junto a la puerta de vuelta (o en el centro si no hay)</span></label>
+        <label class="chk"><input type="radio" name="tp-ll" value="fija" ${llAuto ? '' : 'checked'}><span>En una casilla concreta:</span></label>
+        <div class="fila"><label class="bo-lab">X<input type="number" id="tp-x" min="0" value="${q && q.llx != null ? q.llx : ''}" style="width:70px"></label><label class="bo-lab">Y<input type="number" id="tp-y" min="0" value="${q && q.lly != null ? q.lly : ''}" style="width:70px"></label><small class="nota" id="tp-tam"></small></div>
+      </fieldset>
+      <label class="bo-lab">Estado<select id="tp-e">${['abierta', 'cerrada', 'bloqueada'].map(s => `<option value="${s}" ${s === st ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}</select></label>
+      <label class="chk"><input type="checkbox" id="tp-o" ${q && q.oculta ? 'checked' : ''}><span>Oculta a los jugadores (solo la ves tú)</span></label>
+      ${q ? '' : '<label class="chk"><input type="checkbox" id="tp-v" checked><span>Poner también una puerta de vuelta en el destino</span></label>'}
+      <div class="fila" style="margin-top:10px"><button class="btn pri" id="tp-ok">${q ? 'Guardar' : 'Crear'}</button>${q ? '<button class="btn" id="tp-del">Borrar</button>' : ''}<button class="btn" id="tp-no">Cancelar</button></div>`, (m, c) => {
+      const sel = $('#tp-d', m), tam = () => { const d = escInfo(sel.value); $('#tp-tam', m).textContent = d ? 'La escena mide ' + d.cols + ' × ' + d.rows + ' casillas.' : '' };
+      sel.onchange = tam; tam();
+      $('#tp-b', m).oninput = ev => { const t = ev.target.value.toLowerCase(); $$('option', sel).forEach(op => { if (!op.value) return; const g = op.parentElement.label || ''; op.hidden = !!t && !(op.textContent + ' ' + g).toLowerCase().includes(t) }) };
+      $$('#tp-x, #tp-y', m).forEach(i => i.oninput = () => { m.querySelector('[name=tp-ll][value=fija]').checked = true });
+      $('#tp-no', m).onclick = c;
+      if (q) $('#tp-del', m).onclick = () => { Cli.pide({ tipo: 'borraTp', id: q.id }); c() };
+      $('#tp-ok', m).onclick = () => {
+        const fija = m.querySelector('[name=tp-ll]:checked').value === 'fija';
+        const p = { n: $('#tp-n', m).value.trim(), dest: sel.value || null, llx: fija ? $('#tp-x', m).value : null, lly: fija ? $('#tp-y', m).value : null, oculta: $('#tp-o', m).checked };
+        if (fija && (p.llx === '' || p.lly === '')) return aviso('Pon la casilla X e Y, o elige «Junto a la puerta de vuelta».');
+        if (q) Cli.pide({ tipo: 'tpProp', id: q.id, p: Object.assign(p, { estado: $('#tp-e', m).value }) });
+        else Cli.pide({ tipo: 'ponTp', esc: o.esc, x: o.x, y: o.y, p, estado: $('#tp-e', m).value, vuelta: $('#tp-v', m).checked });
+        c();
+      };
+    });
+  },
+});
+{
+  const htmlBase = UI.htmlDeco.bind(UI), enlBase = UI.enlazaDeco.bind(UI);
+  UI.htmlDeco = function (escAct) {
+    let h = htmlBase(escAct); const marca = '<input type="text" class="buscador" id="b-deco"';
+    if (!escAct || !h.includes(marca)) return h;
+    const L = Object.values(E.tps || {}).filter(q => q.esc === escAct);
+    const bloque = `<details class="zona-ene dc-cat dc-luz" data-dc="__tp" ${this.decoAbiertas.has('__tp') ? 'open' : ''}><summary><span>Puertas y teletransportes</span><small>${L.length}</small></summary><div class="dc-luces">
+      <p class="nota">Crea puertas donde quieras y elige a dónde llevan y si están abiertas, cerradas o bloqueadas. También con clic derecho en el mapa: «Poner puerta o teletransporte aquí». Llevan un aro morado que solo ves tú.</p>
+      <button class="btn pri peq" id="tp-pon">Añadir puerta</button>
+      ${L.map(q => { const st = E.puertas[q.esc + ':t' + q.id] || 'abierta'; return `<div class="lz-fila"><span class="tp-n">${esc(q.n || (q.dest ? nombreEsc(q.dest) : 'Sin destino'))}<small> · ${esc(st)}${q.oculta ? ' · oculta' : ''}</small></span>
+        <button class="btn peq" data-tpe="${q.id}">Editar</button><button class="btn peq" data-tpx="${q.id}" aria-label="Borrar">✕</button></div>` }).join('')}
+    </div></details>`;
+    return h.replace(marca, bloque + marca);
+  };
+  UI.enlazaDeco = function (c, escAct) {
+    enlBase(c, escAct);
+    const b = $('#tp-pon', c); if (b) b.onclick = () => { const v = this.vistas[this.vistaActiva] || this.vistas[0]; let x, y; if (v && v.esc === escAct) { const [w, hh] = v.tam(), [cx, cy] = v.aMundo(w / 2, hh / 2); x = Math.floor(cx) + .5; y = Math.floor(cy) + .5 } this.dialogoTp({ esc: escAct, x, y }) };
+    $$('[data-tpe]', c).forEach(x => x.onclick = () => this.dialogoTp({ id: x.dataset.tpe }));
+    $$('[data-tpx]', c).forEach(x => x.onclick = () => Cli.pide({ tipo: 'borraTp', id: x.dataset.tpx }));
+  };
+}
 
 </script>
 </body>
