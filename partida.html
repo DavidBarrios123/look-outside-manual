@@ -502,6 +502,7 @@ html,body{background:#050403}
 #inicio .mirilla img{display:block;height:200px;image-rendering:pixelated;filter:brightness(1.7) drop-shadow(0 0 22px rgba(244,201,93,.28))}
 #inicio .caja{box-shadow:inset 0 0 0 1px #000,6px 6px 0 #000}
 @media(max-width:720px){#inicio .mirilla{display:none}#inicio .top{min-height:0;padding-top:64px}}
+@media(max-width:720px){#dj-guardadas .it .t{flex:1 1 100%}}
 .cb-com .cara{background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#111}
 .chip{max-width:100%;overflow-wrap:anywhere}.chk .chip,.mis-ok .chip{display:inline-block;white-space:normal;line-height:1.3;margin-top:2px}
 #b-dia{display:inline-flex;align-items:center;gap:6px}.dpct{display:inline-block;width:46px;height:7px;border:1px solid #000;background:#2a211c;box-shadow:0 0 0 1px #5a4638;position:relative;overflow:hidden}.dpct i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#f4c95d,#e0574f)}#b-dia small{font-size:10px;opacity:.8}
@@ -786,7 +787,9 @@ const Red = {
   host(codigo, alListo) {
     this.rol = 'dj';
     const p = this.peer = new Peer(PREFIJO + codigo, opcionesPeer());
-    p.on('open', () => { this.abierta = true; this.reintentos = 0; this.vez = 0; this.pon(true); alListo && alListo(); alListo = null });
+    // si el servidor de conexión tarda, el DJ entra igual a preparar la partida y los jugadores se unen cuando vuelva
+    const sinRed = setTimeout(() => { if (alListo && this.peer === p && !p.open) { alListo(); alListo = null; this.pon(false); aviso('El servidor de conexión no responde: puedes ir preparando la partida. Los jugadores podrán entrar cuando el punto de arriba se ponga verde.', 10000) } }, 9000);
+    p.on('open', () => { clearTimeout(sinRed); this.abierta = true; this.reintentos = 0; this.vez = 0; this.pon(true); alListo && alListo(); alListo = null });
     p.on('connection', c => this.acepta(c));
     p.on('disconnected', () => { this.pon(false); if (p.destroyed || this.peer !== p) return; this.vez = (this.vez || 0) + 1; setTimeout(() => { if (!p.destroyed && p.disconnected && this.peer === p) try { p.reconnect() } catch (e) { } }, Math.min(20000, 1000 * 2 ** (this.vez - 1))) });
     p.on('error', e => {
