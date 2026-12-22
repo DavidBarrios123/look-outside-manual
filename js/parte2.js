@@ -85,7 +85,7 @@ const ITEMS = {
   "Botas de goma": {"cat": "armadura", "img": 146, "icon": "🧥", "desc": "Pies · Armadura 1. Inmunidad al daño Eléctrico recibido por el suelo. Ventaja en salvaciones contra Ácido aplicado en los pies.", "rar": "", "src": "manual"},
   "Botiquín básico": {"cat": "medico", "img": 199, "icon": "🩺", "desc": "Recupera 2d6 PG fuera de combate. Puede detener hemorragia.", "rar": "", "src": "manual"},
   "Consola retro": {"cat": "coleccion", "img": 423, "icon": "🎁", "desc": "Valor 90 monedas. Consola antigua con mandos que parecen mandos de tele. Del Apto. de Frederic.", "rar": "", "src": "manual"},
-  "Casco del ejército": {"cat": "armadura", "img": 137, "icon": "🧥", "desc": "Cabeza · Armadura 2. Inmunidad al estado Aturdido por impactos. El daño Ballístico recibido en la cabeza se reduce en 1 adicional.", "rar": "", "src": "manual"},
+  "Casco del ejército": {"cat": "armadura", "img": 137, "icon": "🧥", "desc": "Cabeza · Armadura 2. Inmunidad al estado Aturdido por impactos. El daño Balístico recibido en la cabeza se reduce en 1 adicional.", "rar": "", "src": "manual"},
   "Bastón paralizante": {"cat": "arma", "img": 258, "icon": "🗡️", "desc": "Contundente · 1d6 + Parálisis · CaC. Aplica Paralizado automáticamente en el primer impacto de cada combate. Requiere batería (6 usos).", "rar": "Poco común", "src": "manual"},
   "Colador": {"cat": "arma", "img": 119, "icon": "🗡️", "desc": "Contundente · 1d4 · CaC. También puede equiparse como casco improvisado (+1 Armadura en cabeza).", "rar": "Común", "src": "manual"},
   "Uniforme antiguo": {"cat": "armadura", "img": 97, "icon": "🧥", "desc": "Cuerpo · Armadura 1. Resta 1 al daño de Frío recibido. Ventaja en tiradas de persuasión con figuras de autoridad.", "rar": "", "src": "manual"},

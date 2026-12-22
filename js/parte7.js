@@ -77,16 +77,34 @@ window.LO_FIJOS={"1": "Empieza el encierro. Sybil habla por el agujero de la par
       h+='<div class="lb-hoja" data-i="'+i+'" style="z-index:'+(n-i+1)+'"><div class="lb-cara" data-p="'+(movil?i+1:2*i+1)+'">'+a+'</div><div class="lb-cara dorso" data-p="'+(movil?'':2*i+2)+'">'+b+'</div></div>';}
     B.innerHTML=h;B.querySelectorAll('img[data-zimg],img[data-eneimg],img[data-npcimg]').forEach(img);pos=Math.min(pos,n);pinta();}
   function hojas(){return [...B.querySelectorAll('.lb-hoja')]}
-  let mueve=-1,tz;
-  function pinta(){const H=hojas(),n=H.length;H.forEach((x,i)=>{const v=i<pos;x.classList.toggle('vuelta',v);x.style.zIndex=i===mueve?(n+5):(v?(i+1):(n-i+1));if(movil)x.style.visibility=(i<pos-1&&i!==mueve)?'hidden':''});
-    clearTimeout(tz);if(mueve>=0)tz=setTimeout(()=>{mueve=-1;pinta()},950);
+  let fin=null; // termina de golpe la hoja que esté pasando
+  function pinta(){const H=hojas(),n=H.length;H.forEach((x,i)=>{const v=i<pos;x.classList.toggle('vuelta',v);x.style.zIndex=v?(i+1):(n-i+1);if(movil)x.style.visibility=v?'hidden':''});
     if(!movil)B.style.transform=pos===0?'translateX(-25%)':pos>=n?'translateX(25%)':'';B.classList.toggle('cerrado',!movil&&pos===0);B.classList.toggle('final',!movil&&pos>=n);
+    B.style.setProperty('--izq',Math.min(pos,n)*1.5+'px');B.style.setProperty('--der',(n-pos)*1.5+'px');
     num.textContent=movil?('Página '+Math.min(pos+1,n)+' / '+n):(pos===0?'Portada':pos>=n?'Fin':'Páginas '+(2*pos)+'–'+(2*pos+1));}
-  function pasa(d){const n=hojas().length,p0=pos;pos=Math.max(0,Math.min(n,pos+d));if(movil&&pos>=n)pos=n-1;if(pos===p0)return;mueve=d>0?p0:pos;pinta()}
+  function pasa(d){const n=hojas().length;if(!n)return;let q=Math.max(0,Math.min(n,pos+d));if(movil&&q>=n)q=n-1;if(q===pos)return;if(fin)fin();
+    const i=d>0?pos:q;pos=q;pinta();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)riza(hojas()[i],d>0,!movil&&(i===0||i===n-1))}
+  // La hoja se parte en tiras encadenadas: el borde exterior va por delante del lomo y el papel se curva
+  function riza(hoja,ida,dura){
+    const w=hoja.offsetWidth,h=hoja.offsetHeight,N=dura?1:12,tw=w/N,R3=document.createElement('div');R3.className='lb-rizo';
+    const cara=hoja.children[0],dorso=hoja.children[1],T=[];let pa=R3;
+    for(let k=0;k<N;k++){const t=document.createElement('div');t.className='lb-tira';t.style.cssText='width:'+tw+'px;left:'+(k?tw:0)+'px';
+      [[cara,'f',-k*tw],[dorso,'d',-(N-1-k)*tw]].forEach(([c,l,x])=>{const s=document.createElement('div');s.className='lb-lado '+l;const y=c.cloneNode(true);y.style.cssText='width:'+w+'px;height:'+h+'px;left:'+x+'px!important';y.style.setProperty('left',x+'px','important');s.append(y,document.createElement('i'));t.appendChild(s)});
+      pa.appendChild(t);pa=t;T.push(t)}
+    const so=document.createElement('div');so.className='lb-sombra';hoja.style.visibility='hidden';B.append(so,R3);
+    const D=dura?800:950,ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,lag=dura?0:.32;let t0=0,raf=0,tm=0;
+    const cierra=()=>{cancelAnimationFrame(raf);clearTimeout(tm);R3.remove();so.remove();hoja.style.visibility=movil&&hoja.classList.contains('vuelta')?'hidden':'';fin=null};
+    const paso=now=>{if(!t0)t0=now;const t=Math.min(1,(now-t0)/D);let prev=0;
+      for(let k=0;k<N;k++){const lead=N>1?k/(N-1):1;const e=ease(Math.max(0,Math.min(1,(t*(1+lag)-lag*(1-lead)))));const a=-180*(ida?e:1-e);
+        T[k].style.transform='rotateY('+(a-prev).toFixed(2)+'deg)';prev=a;const luz=Math.sin(-a*Math.PI/180)*.38;T[k].children[0].lastChild.style.opacity=luz;T[k].children[1].lastChild.style.opacity=luz*.75}
+      so.style.opacity=Math.sin(t*Math.PI)*.8;if(t<1)raf=requestAnimationFrame(paso);else cierra()};
+    fin=cierra;tm=setTimeout(cierra,D+900);paso(performance.now())}
   B.style.transition='transform .9s cubic-bezier(.45,.05,.3,1)';
   B.addEventListener('click',e=>{if(e.target.closest('a'))return;const r=B.getBoundingClientRect();pasa(movil?(e.clientX-r.left<r.width*.3?-1:1):(e.clientX<r.left+r.width/2?-1:1))});
   B.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){pasa(1);e.preventDefault()}if(e.key==='ArrowLeft'){pasa(-1);e.preventDefault()}});
   R.querySelectorAll('[data-lb]').forEach(b=>b.onclick=()=>pasa(+b.dataset.lb));
+  let tx=null;B.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+  B.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>45){e.preventDefault();pasa(dx<0?1:-1)}});
   let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(matchMedia('(max-width:760px)').matches!==movil)monta()},200)});
   const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&!hechas){hechas=true;monta()}});io.observe(R);
   window.LO_LIBRO={pasa,monta};
@@ -105,11 +123,9 @@ window.LO_FIJOS={"1": "Empieza el encierro. Sybil habla por el agujero de la par
     D.querySelectorAll('i').forEach(x=>{const k=+x.dataset.n;x.style.display=(n>=1&&k<3)||(n>=2&&k<5)||(n>=3)?'':'none'});}
   aplica();setInterval(aplica,800);
   /* pasillo al cambiar de sección */
-  const T=document.createElement('div');T.className='lo-pasillo';T.innerHTML='<div class="pz"></div><div class="hi"></div><div class="hd"></div>';document.body.appendChild(T);
-  let antes=location.hash,tm;
+  let antes=location.hash;
   addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(LS.g('lo-pasillo','si')==='no'||!h||h===antes.slice(1)){antes=location.hash;return}antes=location.hash;
-    const s=document.getElementById(h);if(!s||s.tagName!=='SECTION'&&!h.startsWith('v-'))return;
-    T.classList.remove('on');void T.offsetWidth;T.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>T.classList.remove('on'),900)});
+    const s=document.getElementById(h);if(s&&s.tagName==='SECTION'&&window.LO_PUERTA)LO_PUERTA(h)});
   /* interruptores en Extras */
   function mete(){const p=document.querySelector('.lo-pop-ext');if(!p||p.querySelector('[data-id="deterioro"]'))return!!p;
     const tit=[...p.querySelectorAll('.lo-pop-t')].find(x=>/Acciones/.test(x.textContent));

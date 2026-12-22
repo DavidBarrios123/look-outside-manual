@@ -615,7 +615,7 @@ function decoFrame(d) {
 }
 const decoAnimando = d => { const it = decoInfo(d); if (!it || it.f.length < 2 || !d.on) return false; return d.bucle || Math.floor((ahora() - (d.t0 || 0)) * (d.fps || 6) / 1000) < decoSeq(it).length };
 async function cargaDatos() {
-  const r = await fetch('partida/datos.json?v=d6ca9990e0');
+  const r = await fetch('partida/datos.json?v=8815450b0c');
   if (!r.ok) throw new Error('No se pudieron cargar los datos (' + r.status + ')');
   try { const rd = await fetch('partida/deco.json?v=fd09253b28'); if (rd.ok) DECO = await rd.json() } catch (e) { DECO = null }
   D = await r.json(); D.cat = D.cat || []; D.kicon = D.kicon || {}; D.pnjs = D.pnjs || [];
@@ -664,7 +664,7 @@ function normFicha(f) { const r = sinAcc2(mezcla(fichaVacia(), f || {})); if (!A
 const claseDe = f => D.clases.find(c => c.n === f.cls);
 function atributos(f) {
   const c = claseDe(f);
-  return [0, 1, 2].map(i => 1 + (+f.pts[i] || 0) + (c ? c.mod[i] : 0) + ((i === 2 && f.look === 'no') ? 1 : 0));
+  return [0, 1, 2].map(i => Math.max(1, Math.min(8, 1 + (+f.pts[i] || 0) + (c ? c.mod[i] : 0) + ((i === 2 && f.look === 'no') ? 1 : 0))));
 }
 const nColB = f => f.colB.filter(x => x.n && x.n.trim()).length;
 const nColA = f => f.colA.filter(x => x.n && x.n.trim()).length;
@@ -2543,7 +2543,7 @@ const Inicio = {
   },
   pintaAtr() {
     const c = D.clases.find(x => x.n === $('#c-clase').value), quedan = 5 - this.pts.reduce((a, b) => a + b, 0);
-    $('#c-atr').innerHTML = ATR.map((n, i) => { const tot = 1 + this.pts[i] + (c ? c.mod[i] : 0) + (i === 2 ? 1 : 0); return `<div class="a"><small>${n}</small><b>${tot}</b><div class="fila" style="justify-content:center"><button class="btn peq" data-a="${i}" data-d="-1" aria-label="Menos ${n}">−</button><button class="btn peq" data-a="${i}" data-d="1" aria-label="Más ${n}">+</button></div></div>` }).join('') + `<p class="nota" style="grid-column:1/-1;margin:4px 0 0">Te quedan ${quedan} puntos. Control lleva +1 por no haber mirado fuera.</p>`;
+    $('#c-atr').innerHTML = ATR.map((n, i) => { const tot = Math.max(1, Math.min(8, 1 + this.pts[i] + (c ? c.mod[i] : 0) + (i === 2 ? 1 : 0))); return `<div class="a"><small>${n}</small><b>${tot}</b><div class="fila" style="justify-content:center"><button class="btn peq" data-a="${i}" data-d="-1" aria-label="Menos ${n}">−</button><button class="btn peq" data-a="${i}" data-d="1" aria-label="Más ${n}">+</button></div></div>` }).join('') + `<p class="nota" style="grid-column:1/-1;margin:4px 0 0">Te quedan ${quedan} puntos. Control lleva +1 por no haber mirado fuera.</p>`;
     $$('#c-atr [data-a]').forEach(b => b.onclick = () => { const i = +b.dataset.a, d = +b.dataset.d, q = 5 - this.pts.reduce((a, x) => a + x, 0); if (d > 0 && q <= 0) return; if (d < 0 && this.pts[i] <= 0) return; this.pts[i] += d; this.pintaAtr() });
   },
   fichaRapida() {

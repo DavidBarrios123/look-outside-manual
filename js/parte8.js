@@ -5,7 +5,7 @@
   var hero=document.querySelector('.hero');
   if(hero&&!hero.querySelector('.pintada')){
     var p=document.createElement('div');p.className='pintada';p.setAttribute('aria-hidden','true');
-    p.innerHTML='NO MIRES<br>FUERA<small>— día 1 de 15 —</small>';(hero.querySelector('.alfeizar')||hero).appendChild(p);
+    p.innerHTML='NO MIRES <br>FUERA<small>— día 1 de 15 —</small>';(hero.querySelector('.alfeizar')||hero).appendChild(p);
   }
   // Fotos torcidas, cada una a su manera
   var rots=[-1.6,1.2,-0.8,1.7,-1.3,0.9];
@@ -644,7 +644,7 @@
     o.preparar();cabeceras.push(o);
     if(t==='dientes')h.addEventListener('mouseenter',function(){muerde(o);});
   }
-  Object.keys(mapa).forEach(function(id){var s=document.getElementById(id);if(s){s.setAttribute('data-horror',mapa[id]);monta(s,mapa[id]);}});
+  Object.keys(mapa).forEach(function(id){var s=document.getElementById(id);if(s){s.setAttribute('data-horror',mapa[id]);if(!s.querySelector('.sec-head.con-escena'))monta(s,mapa[id]);}});
 
   // Solo se animan las cabeceras que están en pantalla
   if('IntersectionObserver' in window){
@@ -988,7 +988,7 @@
     const nb=document.getElementById('navbtn'),nav=document.getElementById('nav');if(nav&&nav.classList.contains('open')&&nb)nb.click();abre(id)},true);
 
   /* ---------- Pantalla del DJ ---------- */
-  const ESTADOS=[['Sangrando','1 de daño por nivel al final de la ronda (máx. 3).','Fuerza (12) o vendas'],['Ardiendo','1 de daño por nivel al final de la ronda.','Destreza (12) o bálsamo'],['Envenenado','1 de daño por nivel al final de la ronda.','Fuerza (12) o antídoto'],['Aturdido','Pierde su siguiente acción. Incluye Congelado, Paralizado, Inmovilizado y Dormido.','Se pasa solo'],['Corroído','−1 Armadura por aplicación.','Descanso largo'],['Pánico','Desventaja en sus tiradas. Incluye Confusión.','Control (12)'],['Encanto','No puede atacar a la fuente.','Control (12) o recibir daño de ella'],['Furia','+2 al daño y ventaja cuerpo a cuerpo durante 2 rondas.','Se pasa solo'],['Cegado','Hace la mitad de daño esta ronda.','Fin de la ronda'],['Sueño','Pierde turnos hasta recibir daño o que le despierten.','Recibir daño']];
+  const ESTADOS=[['Sangrando','1 de daño por nivel al final de la ronda (máx. 3).','Fuerza (12) o vendas'],['Ardiendo','1 de daño por nivel al final de la ronda.','Destreza (12) o bálsamo'],['Envenenado','1 de daño por nivel al final de la ronda.','Fuerza (12) o antídoto'],['Aturdido','Pierde su siguiente acción. Incluye Congelado, Paralizado, Inmovilizado y Dormido.','Se pasa solo'],['Corroído','−1 Armadura por aplicación.','Descanso largo'],['Pánico','Desventaja en sus tiradas. Incluye Confusión.','Se pasa tras su siguiente turno o con un calmante'],['Encanto','No puede atacar a la fuente.','Control (12) o recibir daño de ella'],['Furia','+2 al daño y ventaja cuerpo a cuerpo durante 2 rondas.','Se pasa solo'],['Cegado','Hace la mitad de daño esta ronda.','Fin de la ronda'],['Sueño','Pierde turnos hasta recibir daño o que le despierten.','Recibir daño']];
   BUILD.dj=function(){
     const P=panel('dj','Pantalla del DJ');if(P.done)return P;P.done=1;
     const D=LS.get('lo-dj',{pct:0,n1:'',n2:'',n3:''});
@@ -1334,7 +1334,7 @@
     return S;
   }
   // resumen para la vista previa
-  function resumen(S){const C=FD().classes.find(c=>c.n===S.cls)||{mod:[0,0,0],arm:0,inv:8,hab:[]};const at=[0,1,2].map(i=>1+S.pts[i]+C.mod[i]+(i===2&&S.look==='no'?1:0));
+  function resumen(S){const C=FD().classes.find(c=>c.n===S.cls)||{mod:[0,0,0],arm:0,inv:8,hab:[]};const at=[0,1,2].map(i=>Math.max(1,Math.min(8,1+S.pts[i]+C.mod[i]+(i===2&&S.look==='no'?1:0))));
     const nB=(S.colB||[]).filter(x=>x.n).length;const pg=12+2*at[0]+2*nB;const ar=Math.min(3,C.arm+['cuerpo','cabeza','pies'].reduce((a,k)=>a+(+S.equip[k].a||0),0));
     const inv=S.inv.filter(o=>o.n);const hab=C.hab.filter(h=>S.abil[h.n]);
     return '<div class="fe"><div class="fe-im">'+(clsImg(S.cls)?'<img src="'+clsImg(S.cls)+'" alt="">':'')+'</div><div class="fe-d"><h3>'+esc(S.name)+'</h3><p class="fe-sub">'+esc(S.cls)+' · '+(S.look==='si'?'Contaminado (ha mirado)':'Superviviente (no ha mirado)')+' · '+esc(S.age)+' años · '+esc(S.job)+'</p>'
@@ -1484,7 +1484,7 @@
     if(toques.length>=7){toques=[];h.dataset.imposible=IMPOS[Math.floor(Math.random()*IMPOS.length)];h.classList.add('lo-placa-rara');if(LO.llamar)LO.llamar();setTimeout(()=>h.classList.remove('lo-placa-rara'),1400)}},true);
 
   /* --- 3. día 15: la pintada cambia --- */
-  window.LO_PINTADA=n=>{const p=$('.pintada');if(!p)return;if(n>=15){p.classList.add('final');p.innerHTML='YA ESTÁ<br>AQUÍ<small>— día 15 de 15 —</small>'}else{p.classList.remove('final');p.innerHTML='NO MIRES<br>FUERA<small>— día '+n+' de 15 —</small>'}};
+  window.LO_PINTADA=n=>{const p=$('.pintada');if(!p)return;if(n>=15){p.classList.add('final');p.innerHTML='YA ESTÁ<br>AQUÍ<small>— día 15 de 15 —</small>'}else{p.classList.remove('final');p.innerHTML='NO MIRES <br>FUERA<small>— día '+n+' de 15 —</small>'}};
   setTimeout(()=>{const n=+(localStorage.getItem('lo-dia')||1)||1;if(n>=15)LO_PINTADA(n)},400);
 
   /* --- 4. diez veces seguidas mirando fuera: el ojo --- */
@@ -1572,7 +1572,10 @@
     requestAnimationFrame(()=>{dispatchEvent(new Event('resize'));dispatchEvent(new Event('scroll'))});setTimeout(()=>dispatchEvent(new Event('scroll')),500);if(!sinScroll)irY(g?cab:indice);
   }
   const cabeza=el=>el.tagName==='SECTION'&&el.querySelector('.sec-head')||el;
-  function irY(el){if(!el)return;el=cabeza(el);const f=()=>{const y=el.getBoundingClientRect().top+scrollY-(el.classList.contains('sec-head')?92:74);window.scrollTo({top:Math.max(0,y),behavior:'instant'})};requestAnimationFrame(()=>requestAnimationFrame(f));setTimeout(f,160);setTimeout(f,420)}
+  function irY(el){if(!el)return;el=cabeza(el);const f=()=>{const y=el.getBoundingClientRect().top+scrollY-(el.classList.contains('sec-head')?92:74);window.scrollTo({top:Math.max(0,y),behavior:'instant'})};requestAnimationFrame(()=>requestAnimationFrame(f));setTimeout(f,160);setTimeout(f,420);
+    // las imágenes que cargan después empujan el texto: se recoloca salvo que ya se haya movido la persona o haya otro salto
+    const n=irY.n=(irY.n||0)+1;let quieto=true;const para=()=>{quieto=false};const EV=['wheel','touchstart','keydown','pointerdown'];EV.forEach(x=>addEventListener(x,para,{passive:true}));
+    [900,1600,2400].forEach(t=>setTimeout(()=>{if(quieto&&irY.n===n)f();if(t===2400)EV.forEach(x=>removeEventListener(x,para))},t))}
   // historial: cada salto deja una entrada y recuerda por dónde ibas, para que atrás y adelante funcionen
   function apunta(h){if(location.hash==='#'+h)return;try{history.replaceState({y:scrollY},'');history.pushState(null,'','#'+h)}catch(e){location.hash=h;return}
     dispatchEvent(new HashChangeEvent('hashchange'))}
@@ -1583,7 +1586,7 @@
     const v=!h?'inicio':h.startsWith('v-')?h.slice(2):t&&(vistaDe(t)||DE[h]);if(!v)return;
     if((v==='inicio'?null:v)!==actual)vista(v,true);
     const f=()=>scrollTo({top:y!=null?y:t?Math.max(0,cabeza(t).getBoundingClientRect().top+scrollY-92):0,behavior:'instant'});
-    f();if(y!=null){requestAnimationFrame(f);setTimeout(f,120)}});
+    f();if(y!=null){irY.n=(irY.n||0)+1;requestAnimationFrame(f);setTimeout(f,120)}else if(t)irY(t)});
   function vistaDe(el){const s=el&&el.closest&&el.closest('section');return s?DE[s.id]:null}
   window.LO_VISTA=vista;
   window.LO_IR_A=function(el){const v=vistaDe(el);if(v&&v!==actual)vista(v,true)};
@@ -1713,8 +1716,8 @@
      2. CREADOR DE ENEMIGOS + BESTIARIO CUSTOM
      ===================================================================== */
   const KEY='lo-enemigos-custom';
-  const DT=['Contundente','Cortante','Punzante','Ácido','Fuego','Frío','Eléctrico','Ballístico','Explosivo','Psíquico'];
-  const TAG={Contundente:'blunt',Cortante:'slash',Punzante:'pierce','Ácido':'acid',Fuego:'fire','Frío':'cold','Eléctrico':'elec','Ballístico':'bullet',Explosivo:'explo','Psíquico':'psych'};
+  const DT=['Contundente','Cortante','Punzante','Ácido','Fuego','Frío','Eléctrico','Balístico','Explosivo','Psíquico'];
+  const TAG={Contundente:'blunt',Cortante:'slash',Punzante:'pierce','Ácido':'acid',Fuego:'fire','Frío':'cold','Eléctrico':'elec','Balístico':'bullet',Explosivo:'explo','Psíquico':'psych'};
   const ST=['Sangrando','Ardiendo','Envenenado','Aturdido','Corroído','Pánico','Encanto'];
   const DADOS=['1d3','1d4','1d6','1d8','1d10','1d12','2d6','2d8','2d10'];
   const ACT={basico:'Ataque básico',c2:'Cada 2 turnos',c3:'Cada 3 turnos',c4:'Cada 4 turnos',once:'Una vez por combate',pasiva:'Pasiva'};
