@@ -41,7 +41,9 @@
   }
   addEventListener('scroll',()=>{if(!tic){tic=true;requestAnimationFrame(()=>requestAnimationFrame(marca))}},{passive:true});
   function seguir(){const a=$('#seguir');if(!a)return;let id=null;try{id=localStorage.getItem('lo-ultimo')}catch(e){}
-    const ok=id&&ET[id]&&document.getElementById(id)&&visible(id);a.hidden=!ok;if(ok){a.href='#'+id;a.textContent='Seguir por '+nombre(id)}}
+    /* si ya hay un botón para ese apartado, no se repite */
+    const rep=id&&a.parentNode.querySelector('a[href="#'+id+'"]:not(#seguir)');
+    const ok=id&&!rep&&ET[id]&&document.getElementById(id)&&visible(id);a.hidden=!ok;if(ok){a.href='#'+id;a.textContent='Seguir leyendo: '+nombre(id)}}
 
   /* ---------- Bestiario: plantas y buscador ---------- */
   const PISOS=[['Planta 3',/^(pasillo|apt3)/],['Planta 2',/^(p2|apt2)/],['Planta 1',/^p1/],['Planta baja',/^gf-/],['Sótano',/^basement-/],['Otros lugares',/^other-(?!roof)/],['Jefes finales',/^other-roof/],['Custom',/^custom/]];

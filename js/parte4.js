@@ -8,6 +8,12 @@ const ACOMP=[{"id": "npc-aster", "n": "Aster", "cl": "Observador", "pg": 10, "ar
 ACOMP.forEach(a=>{if(!a.hab)return;const c=Object.values(CLS).find(x=>x.n===a.cl);if(c&&!c.skills.some(s=>s.n===a.hab.n))c.skills.push({n:a.hab.n,d:a.hab.d,p:a.hab.p,acomp:a.n,mis:a.hab.mis})});
 IT.push({n:'Cinta americana',k:'repair',uses:'1',d:'Repara un arma rota (una vez por arma).'});
 const CURE_FIX={'Gotas para los ojos':['Cegado'],'Sales aromáticas':['Pánico'],'Desinfectante':[],'Alcohol desinfectante':[],'Bálsamo curador':['Sangrando','Ardiendo'],'Antídoto':['Envenenado'],'Vendas':['Sangrando'],'Botiquín básico':['Sangrando']};
+// objetos cuyo tipo de daño o alcance no coincidía con su propia descripción
+const OBJ_FIX={'Explosivo artesanal':{dt:'Explosivo',area:true},'Granada de fragmentación':{dt:'Explosivo',area:true},'Bomba de coágulo':{dt:'Explosivo',area:true},'Súper explosivo':{dt:'Explosivo',area:true},'Tenedor de mesa':{dt:'Cortante'},'Dardo arrojadizo':{dt:'Cortante',dice:'1d8'}};
+IT.forEach(i=>{for(const k in OBJ_FIX)if(i.n.startsWith(k))Object.assign(i,OBJ_FIX[k])});
+// fuera la tabla de recompensas; y las fases sueltas llevan el nombre de su enemigo
+for(let k=EN.length;k--;)if(EN[k].n==='Recompensas del Tejado')EN.splice(k,1);
+EN.forEach(e=>{if(/^(Fase \d|Cuerpo$|Cola$|Segmento)/.test(e.n)){const m=/^(Fase \d) · (.+)$/.exec(e.n);e.n=m?m[2]+' ('+m[1].toLowerCase()+')':e.z.split(' (')[0].split(' / ').pop()+' · '+e.n.charAt(0).toLowerCase()+e.n.slice(1)}});
 IT.forEach(i=>{for(const k in CURE_FIX)if(i.n.startsWith(k))i.cures=CURE_FIX[k];});
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿?¡!]/g,'').trim();
 const rnd=n=>1+Math.floor(Math.random()*n);
