@@ -1,0 +1,4 @@
+/* Letra de píxel legible para títulos y botones. size-adjust la iguala al tamaño de la anterior. */
+@font-face{font-family:'Pixel LO';font-style:normal;font-weight:100 900;font-display:swap;size-adjust:122%;
+  src:url(https://fonts.gstatic.com/s/jersey10/v4/GftH7vZKsggXMf9n_J5n_5jh.woff2) format('woff2');}
+:root{--cond:'Pixel LO','Pixelify Sans','Courier New',monospace!important;--pixel:var(--cond)!important}

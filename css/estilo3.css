@@ -1,0 +1,119 @@
+/* ═══ REDISEÑO 3 · portada-ventana, panel del ascensor, bestiario por plantas ═══ */
+html{scroll-behavior:auto;font-synthesis:none}
+body{overflow-x:clip}
+section,[id^="final-"],[id^="mision-"]{scroll-margin-top:74px}
+h1,h2,h3,h4{text-wrap:balance}
+p,li{text-wrap:pretty}
+#npcs .npc-card h4,#shop-modal .shop-t,#crafteo .cr-plus,#crafteo .cr-arrow{font-family:var(--cond)}
+.sec-head h2,.vc-tit h2{letter-spacing:.02em}
+.page{padding-bottom:120px}
+
+/* ── Portada: la ventana del salón ── */
+.page .hero{display:block;width:100vw;margin-left:calc(50% - 50vw);padding:0;border:0;text-align:left}
+.ventana{position:relative;height:clamp(330px,60vh,600px);overflow:hidden;background:#150c0c;border-bottom:14px solid #2b1c12;box-shadow:inset 0 -4px 0 #000,0 4px 0 #000,0 26px 40px -10px rgba(0,0,0,.9)}
+.ventana .city-banner{position:absolute;inset:0;margin:0;border:0;box-shadow:none!important;overflow:hidden!important}
+.ventana .city-banner img{width:100%;height:100%;max-height:none;object-fit:cover;object-position:center 55%}
+.ventana .city-banner::after{background:radial-gradient(ellipse at 42% 48%,rgba(8,5,6,.8) 0,rgba(8,5,6,.5) 38%,rgba(8,5,6,.12) 72%),linear-gradient(180deg,rgba(8,5,6,.35),transparent 30%,transparent 70%,rgba(8,5,6,.75))}
+.ventana .logo-h1{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-62%,-50%);width:min(52vw,72vh,600px)}
+.ventana .hero-logo{width:100%}
+.ventana .win-eye{position:absolute;z-index:1;margin:0;right:13%;top:12%;width:clamp(130px,17vw,240px)}
+.cortina{position:absolute;z-index:3;top:0;bottom:0;width:13%;box-shadow:0 0 0 3px #070605,0 0 40px 10px rgba(0,0,0,.6);
+  background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 18%,transparent 65%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#7a1c25 0 10px,#8e1b24 10px 18px,#5c131b 18px 26px,#3f0c13 26px 32px)}
+.cortina.izq{left:0;transform-origin:left;animation:descorre 1.2s .2s steps(14) both}
+.cortina.der{right:0;transform-origin:right;animation:descorre 1.2s .2s steps(14) both}
+@keyframes descorre{from{transform:scaleX(3.9)}to{transform:none}}
+.barra-cortina{position:absolute;z-index:4;left:0;right:0;top:0;height:12px;background:linear-gradient(#5a3a22,#2b1c12);border-bottom:3px solid #000}
+.alfeizar{position:relative;max-width:1120px;margin:0 auto;padding:34px 24px 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:center}
+.alfeizar .hero-sub{margin:0;max-width:56ch}
+.alfeizar .pintada{position:static;grid-column:2;grid-row:1/3;margin:0;transform:rotate(-5deg)}
+.portada-ir{display:flex;flex-wrap:wrap;gap:12px}
+.portada-ir a{font-family:var(--cond);font-size:18px;line-height:1.2;color:var(--bright);background:#1a1614;border:2px solid #070605;box-shadow:0 0 0 2px var(--dim),4px 4px 0 #000;padding:11px 18px;text-decoration:none}
+.portada-ir a.pri{background:var(--blood);box-shadow:0 0 0 2px var(--lamp),4px 4px 0 #000}
+.portada-ir a:hover{box-shadow:0 0 0 2px var(--lamp),6px 6px 0 #000;transform:translate(-2px,-2px)}
+.portada-ir a:active{transform:translate(2px,2px);box-shadow:0 0 0 2px var(--lamp),1px 1px 0 #000}
+.portada-ir a[hidden]{display:none}
+
+/* ── Índice: cuatro puertas ── */
+body[data-vista="inicio"] .page{max-width:1120px;padding-top:0}
+body[data-vista="inicio"] .indice{padding-top:26px}
+@media(min-width:900px){
+  .vistas4{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  .v4{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:12px 12px 16px}
+  .v4-im{width:100%;height:auto;aspect-ratio:1}
+}
+.v4-t b{font-size:27px;line-height:1.1}
+.v4-t small{font-size:15px}
+.v4-t em{font-size:14px;letter-spacing:.04em;text-transform:none}
+.v4-im img{filter:brightness(.82);transition:filter .15s steps(3)}
+.v4:hover .v4-im img,.v4:focus-visible .v4-im img{filter:brightness(1.25)}
+.lo-online-t small{color:var(--text)!important}
+
+/* ── Panel del ascensor: índice fijo de cada parte ── */
+#ascensor{display:none}
+@media(min-width:1200px){
+  body.con-ascensor{--asc:236px;padding-left:var(--asc)}
+  body.con-ascensor #nav{margin-left:calc(var(--asc) * -1)}
+  body.con-ascensor #ascensor{display:flex}
+  body.con-ascensor .page{max-width:960px}
+  body.con-ascensor #sim{width:min(1320px,calc(100vw - var(--asc) - 64px))}
+  body.con-ascensor .vc-top{display:none}
+  body.con-ascensor .lo-ventana{left:calc(var(--asc) + 14px)}
+  body.con-ascensor .lo-dados{left:calc(var(--asc) + 14px)}
+}
+#ascensor{position:fixed;z-index:52;left:0;top:54px;bottom:0;width:236px;flex-direction:column;background:#14100e;border-right:3px solid #070605;box-shadow:2px 0 0 var(--border)}
+.asc-partes{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 12px 12px;border-bottom:2px solid #070605;box-shadow:0 1px 0 var(--border)}
+.asc-partes a{font-family:var(--cond);font-size:15px;line-height:1.15;text-align:center;color:var(--muted);text-decoration:none;padding:8px 4px;background:#1c1714;border:2px solid #070605;box-shadow:0 0 0 1px var(--border)}
+.asc-partes a:hover{color:var(--bright);box-shadow:0 0 0 1px var(--lamp)}
+.asc-partes a.on{background:var(--blood);color:var(--bright)}
+.asc-lista{flex:1;overflow:auto;padding:10px 0 14px;margin:0;list-style:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--blood) #0c0b0a}
+.asc-lista a{display:flex;align-items:center;gap:11px;padding:4px 14px 4px 12px;min-height:36px;color:var(--text);text-decoration:none;font-size:15px;line-height:1.2}
+.asc-lista i{flex:none;width:28px;height:28px;display:grid;place-items:center;font:400 15px/1 var(--cond);color:var(--muted);background:#0c0a09;border:2px solid #070605;box-shadow:0 0 0 1px var(--dim)}
+.asc-lista a:hover{background:#211a16;color:var(--bright)}
+.asc-lista a.on{color:var(--lamp);background:#241c14}
+.asc-lista a.on i{background:var(--lamp);color:#1a1405;box-shadow:0 0 0 1px #000,0 0 14px 1px rgba(242,193,78,.55)}
+
+/* ── Pasar al apartado siguiente ── */
+.lo-sig{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:44px 0 10px;clear:both}
+.lo-sig a{display:block;background:#16110e;border:2px solid #070605;box-shadow:0 0 0 2px var(--border),4px 4px 0 #000;padding:12px 16px;text-decoration:none;color:var(--bright);font-family:var(--cond);font-size:20px;line-height:1.2}
+.lo-sig a small{display:block;font-family:var(--sans);font-size:13px;color:var(--muted);margin-bottom:2px}
+.lo-sig a.sig{text-align:right;grid-column:2}
+.lo-sig a:hover{box-shadow:0 0 0 2px var(--lamp),4px 4px 0 #000;color:var(--lamp)}
+
+/* ── Bestiario: buscador y plantas ── */
+.bes{margin:24px 0 14px;background:#120e0c;border:2px solid #070605;box-shadow:0 0 0 2px var(--border),4px 4px 0 #000;padding:14px}
+.bes-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.bes input,.bes select{font:inherit;font-size:16px;color:var(--bright);background:#0a0807;border:2px solid var(--dim);padding:9px 12px;min-width:0;border-radius:0}
+.bes input::placeholder{color:var(--muted)}
+.bes input:focus,.bes select:focus{border-color:var(--lamp);outline:none}
+.bes-r{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:12px;max-height:340px;overflow:auto}
+.bes-r:empty{display:none}
+.bes-r button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:#1a1614;color:var(--text);border:1px solid var(--border);padding:6px;font-family:var(--sans)}
+.bes-r button:hover{border-color:var(--lamp)}
+.bes-r img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;background:#0a0807}
+.bes-r b{display:block;font:400 17px/1.15 var(--cond);color:var(--bright)}
+.bes-r small{display:block;font-size:12.5px;line-height:1.3;color:var(--muted)}
+.bes-n{grid-column:1/-1;margin:0;font-size:14px;color:var(--muted)}
+.bes-p{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.bes-p button{font-family:var(--cond);font-size:17px;line-height:1.2;color:var(--text);background:#1c1714;border:2px solid #070605;box-shadow:0 0 0 1px var(--dim),3px 3px 0 #000;padding:8px 13px}
+.bes-p button:hover{box-shadow:0 0 0 1px var(--lamp),3px 3px 0 #000}
+.bes-p button[aria-pressed="true"]{background:var(--lamp);color:#1a1405;box-shadow:0 0 0 1px #000,0 0 16px rgba(242,193,78,.35)}
+#zone-tabs .class-tab.otra-planta{display:none}
+
+/* ── Móvil ── */
+@media(max-width:899px){
+  .ventana{height:clamp(300px,52vh,460px)}
+  .ventana .logo-h1{width:min(74vw,440px);transform:translate(-50%,-50%);top:56%}
+  .ventana .win-eye{right:15%;top:8%;width:92px}
+  .cortina{width:9%}
+  .alfeizar{grid-template-columns:1fr;padding:26px 20px 10px}
+  .alfeizar .pintada{grid-column:1;grid-row:auto;justify-self:center;margin-top:6px}
+}
+@media(max-width:760px){
+  #navbtn{font-size:0!important;gap:0!important;min-width:44px;min-height:40px;justify-content:center}
+  #navcur{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bes-f{grid-template-columns:1fr}
+  .lo-sig a{font-size:18px;padding:12px}
+  .portada-ir a{flex:1 1 auto;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.cortina{animation:none!important}.portada-ir a,.v4{transition:none}}
+@media print{#ascensor,.lo-sig,.bes{display:none!important}body.con-ascensor{padding-left:0}}
