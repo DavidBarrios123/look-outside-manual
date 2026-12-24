@@ -84,19 +84,24 @@ window.LO_FIJOS={"1": "Empieza el encierro. Sybil habla por el agujero de la par
     num.textContent=movil?('Página '+Math.min(pos+1,n)+' / '+n):(pos===0?'Portada':pos>=n?'Fin':'Páginas '+(2*pos)+'–'+(2*pos+1));}
   function pasa(d){const n=hojas().length;if(!n)return;let q=Math.max(0,Math.min(n,pos+d));if(movil&&q>=n)q=n-1;if(q===pos)return;if(fin)fin();
     const i=d>0?pos:q;pos=q;pinta();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)riza(hojas()[i],d>0,!movil&&(i===0||i===n-1))}
-  // La hoja se parte en tiras encadenadas: el borde exterior va por delante del lomo y el papel se curva
+  // La hoja se parte en tiras: el borde exterior va por delante del lomo y el papel se curva.
+  // Cada tira se coloca por su cuenta y se pinta sobre la anterior (sin preserve-3d): así el navegador no las corta y no quedan rayas
   function riza(hoja,ida,dura){
-    const w=hoja.offsetWidth,h=hoja.offsetHeight,N=dura?1:12,tw=w/N,R3=document.createElement('div');R3.className='lb-rizo';
-    const cara=hoja.children[0],dorso=hoja.children[1],T=[];let pa=R3;
-    for(let k=0;k<N;k++){const t=document.createElement('div');t.className='lb-tira';t.style.cssText='width:'+tw+'px;left:'+(k?tw:0)+'px';
+    const w=hoja.offsetWidth,h=hoja.offsetHeight,N=dura?1:20,tw=w/N,R3=document.createElement('div');R3.className='lb-rizo';
+    const cara=hoja.children[0],dorso=hoja.children[1],T=[],ox=movil?w/2:0;
+    for(let k=0;k<N;k++){const t=document.createElement('div');t.className='lb-tira';t.style.width=tw+'px';
       [[cara,'f',-k*tw],[dorso,'d',-(N-1-k)*tw]].forEach(([c,l,x])=>{const s=document.createElement('div');s.className='lb-lado '+l;const y=c.cloneNode(true);y.style.cssText='width:'+w+'px;height:'+h+'px;left:'+x+'px!important';y.style.setProperty('left',x+'px','important');s.append(y,document.createElement('i'));t.appendChild(s)});
-      pa.appendChild(t);pa=t;T.push(t)}
-    const so=document.createElement('div');so.className='lb-sombra';hoja.style.visibility='hidden';B.append(so,R3);
+      R3.appendChild(t);T.push(t)}
+    const so=document.createElement('div');so.className='lb-sombra';hoja.style.visibility='hidden';B.append(so,R3);const tapa=dura?(hoja.previousElementSibling&&hoja.previousElementSibling.classList.contains('lb-hoja')?'tapa-fin':'tapa-ini'):'';if(tapa)B.classList.add(tapa);
     const D=dura?800:950,ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,lag=dura?0:.32;let t0=0,raf=0,tm=0;
-    const cierra=()=>{cancelAnimationFrame(raf);clearTimeout(tm);R3.remove();so.remove();hoja.style.visibility=movil&&hoja.classList.contains('vuelta')?'hidden':'';fin=null};
-    const paso=now=>{if(!t0)t0=now;const t=Math.min(1,(now-t0)/D);let prev=0;
+    const cierra=()=>{cancelAnimationFrame(raf);clearTimeout(tm);R3.remove();so.remove();if(tapa)B.classList.remove(tapa);hoja.style.visibility=movil&&hoja.classList.contains('vuelta')?'hidden':'';fin=null};
+    const paso=now=>{if(!t0)t0=now;const t=Math.min(1,(now-t0)/D);let x=0,z=0,X=0;const A=[];
       for(let k=0;k<N;k++){const lead=N>1?k/(N-1):1;const e=ease(Math.max(0,Math.min(1,(t*(1+lag)-lag*(1-lead)))));const a=-180*(ida?e:1-e);
-        T[k].style.transform='rotateY('+(a-prev).toFixed(2)+'deg)';prev=a;const luz=Math.sin(-a*Math.PI/180)*.38;T[k].children[0].lastChild.style.opacity=luz;T[k].children[1].lastChild.style.opacity=luz*.75}
+        T[k].style.transform='translate3d('+x.toFixed(2)+'px,0,'+z.toFixed(2)+'px) rotateY('+a.toFixed(2)+'deg)';A.push(a);
+        x+=tw*Math.cos(a*Math.PI/180);z-=tw*Math.sin(a*Math.PI/180);const X1=(x-ox)*2200/(2200-z)+ox,de=X1>=X;X=X1;T[k].children[0].style.display=de?'':'none';T[k].children[1].style.display=de?'none':''}
+      // sombra en degradado: cada tira empieza en el tono con el que acaba la anterior, para que no se vean los cortes
+      const luz=(k,f)=>{const a=(A[Math.max(0,k-1)]+A[Math.min(N-1,k)])/2;return 'rgba(18,8,5,'+(Math.sin(-a*Math.PI/180)*f).toFixed(4)+')'};
+      for(let k=0;k<N;k++){T[k].children[0].lastChild.style.background='linear-gradient(90deg,'+luz(k,.38)+' 0,'+luz(k+1,.38)+' '+tw+'px)';T[k].children[1].lastChild.style.background='linear-gradient(90deg,'+luz(k+1,.285)+' 0,'+luz(k,.285)+' '+tw+'px)'}
       so.style.opacity=Math.sin(t*Math.PI)*.8;if(t<1)raf=requestAnimationFrame(paso);else cierra()};
     fin=cierra;tm=setTimeout(cierra,D+900);paso(performance.now())}
   B.style.transition='transform .9s cubic-bezier(.45,.05,.3,1)';

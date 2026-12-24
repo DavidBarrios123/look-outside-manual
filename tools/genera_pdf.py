@@ -535,6 +535,9 @@ def main():
         if nueva == pag: break
         pag = nueva
     shutil.move(tmp, SALIDA)
+    if 'LO_PDF' not in os.environ:  # el botón de la portada dice cuánto pesa
+        ix = os.path.join(RAIZ, 'index.html'); w = open(ix, encoding='utf8', newline='').read()
+        open(ix, 'w', encoding='utf8', newline='').write(re.sub(r'(Descargar en PDF <small>\()\d+', lambda m: m[1] + str(round(os.path.getsize(SALIDA) / 1048576)), w))
     print(f'{SALIDA}: {total} páginas · {L.n_enemigos} enemigos · {L.n_npc} vecinos · {L.n_mis} misiones')
     srv.shutdown()
 

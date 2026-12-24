@@ -167,17 +167,17 @@ body[data-vista="inicio"] .indice{padding-top:26px}
 /* ═══ EL LIBRO: hoja que se curva, cantos y sombra ═══ */
 .lb .lb-hoja{transition:none}
 .lb .lb-libro:after{content:"";position:absolute;z-index:0;top:3px;bottom:3px;left:calc(50% - 50% - var(--izq,0px));right:calc(0px - var(--der,0px));background:repeating-linear-gradient(90deg,#cdb98f 0 1px,#8a6f4b 1px 3px);pointer-events:none}
-.lb .lb-libro.cerrado:after{left:50%}.lb .lb-libro.final:after{right:50%}
-.lb-rizo{position:absolute;top:0;left:50%;width:50%;height:100%;z-index:60;transform-style:preserve-3d;pointer-events:none}
-.lb-tira{position:absolute;top:0;height:100%;transform-origin:left center;transform-style:preserve-3d;will-change:transform}
-.lb-lado{position:absolute;top:0;left:0;bottom:0;width:calc(100% + .7px);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.lb-lado.d{transform:rotateY(180deg);left:-.7px}
+.lb .lb-libro.cerrado:after,.lb .lb-libro.tapa-ini:after{left:50%}.lb .lb-libro.final:after,.lb .lb-libro.tapa-fin:after{right:50%}
+.lb-rizo{position:absolute;top:0;left:50%;width:50%;height:100%;z-index:60;perspective:2200px;perspective-origin:0 50%;pointer-events:none}
+.lb-tira{position:absolute;top:0;left:0;height:100%;transform-origin:left center;will-change:transform}
+.lb-lado{position:absolute;top:0;left:0;bottom:0;width:calc(100% + 2px);overflow:hidden}
+.lb-lado.d{transform:scaleX(-1);left:-2px}
 .lb-lado .lb-cara{inset:auto!important;top:0!important;transform:none!important;backface-visibility:visible!important;-webkit-backface-visibility:visible!important}
-.lb-lado i{position:absolute;inset:0;background:#120805;opacity:0}
+.lb-lado i{position:absolute;inset:0}
 .lb-sombra{position:absolute;top:0;bottom:0;left:0;right:0;z-index:55;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent 20%,rgba(20,8,4,.55) 48%,rgba(20,8,4,.55) 52%,transparent 80%)}
 .lb-libro:not(.cerrado):not(.final) .lb-hoja:not(.vuelta) .lb-cara:not(.dorso)::before{content:"";position:absolute;right:0;bottom:0;width:0;height:0;z-index:3;border-style:solid;border-width:0;border-color:#cdb98f #120805 #120805 #cdb98f;transition:border-width .15s steps(4)}
 .lb-libro:hover .lb-hoja:not(.vuelta) .lb-cara:not(.dorso)::before{border-width:15px}
-@media(max-width:760px){.lb-rizo{left:0;width:100%}.lb .lb-libro:after{display:none}}
+@media(max-width:760px){.page{overflow-x:clip}.lb-rizo{left:0;width:100%;perspective-origin:50% 50%}.lb .lb-libro:after{display:none}}
 @media(max-width:760px){.lb .lb-hoja .lb-cara{overflow-y:auto;overscroll-behavior:auto}}
 
 /* ═══ Cabeceras de sección: pantalla de combate (escenas en js/cabeceras.js) ═══ */
