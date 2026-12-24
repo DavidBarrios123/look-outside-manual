@@ -966,7 +966,7 @@
     d.addEventListener('click',e=>{if(e.target===d)cierra(id)});
     PAN[id]={el:d,body:d.querySelector('.lo-pan-body')};return PAN[id];
   }
-  function abre(id){if(document.body.classList.contains('modo-jugador')&&['dj','cal','solo'].includes(id))return;const P=BUILD[id]&&BUILD[id]();if(!P)return;Object.keys(PAN).forEach(k=>{if(k!==id)PAN[k].el.hidden=true});P.el.hidden=false;document.body.style.overflow='hidden';P.el.querySelector('.lo-pan-x').focus();}
+  function abre(id){if(document.body.classList.contains('modo-jugador')&&['dj','cal'].includes(id))return;const P=BUILD[id]&&BUILD[id]();if(!P)return;Object.keys(PAN).forEach(k=>{if(k!==id)PAN[k].el.hidden=true});P.el.hidden=false;document.body.style.overflow='hidden';P.el.querySelector('.lo-pan-x').focus();}
   function cierra(id){if(PAN[id])PAN[id].el.hidden=true;document.body.style.overflow='';}
   addEventListener('keydown',e=>{if(e.key==='Escape')Object.keys(PAN).forEach(cierra)});
   window.LO_ABRE=abre;window.LO_PANEL={panel,cierra};window.LO_BUILD=BUILD;
@@ -1181,7 +1181,7 @@
   const amen=e=>e.pg+3*avgD(e.dmg)*(e.hits||1);
   const esJefe=e=>!!e.jefe||/jefe|boss/i.test((e.z||'')+' '+(e.n||''))||e.pg>=60;
   const RANG={facil:[.5,.75,'Fácil'],normal:[.8,1.1,'Normal'],dificil:[1.15,1.45,'Difícil']};
-  window.LO_ENC={amen,zonas};
+  window.LO_ENC={amen};
   window.LO_ENC_RESET=()=>{ZONAS=null;montaEncuentros()};
   function montaEncuentros(){const g=$('#enc-gen');if(!g)return;const Z=zonas();const sel=$('#enc-zona');
     sel.innerHTML=Z.map((z,i)=>'<option value="'+i+'">'+esc(z.n)+' · '+z.L.length+' enemigos</option>').join('');

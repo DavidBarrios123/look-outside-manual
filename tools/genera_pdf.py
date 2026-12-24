@@ -11,7 +11,7 @@ import base64, hashlib, html, http.server, json, os, re, shutil, subprocess, sys
 from bs4 import BeautifulSoup, NavigableString
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SALIDA = os.path.join(RAIZ, 'look-outside-manual.pdf')
+SALIDA = os.environ.get('LO_PDF') or os.path.join(RAIZ, 'look-outside-manual.pdf')
 CHROMES = [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
            r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium',
            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
@@ -60,7 +60,7 @@ const TABLES=saca('TABLES',t2),ITEMS=saca('ITEMS',t2),DINERO_TABLE=saca('DINERO_
 const D={S,P,G,cant,exp:LO_EXP,zimg:window.LO_ZIMG||{},nimg:window.LO_NIMG||{},grupos:LO_GRUPOS,etiq:LO_ETIQ,tablas:TABLES,items:ITEMS,dinero:DINERO_TABLE,iimg:typeof IIMG!=='undefined'?IIMG:saca('IIMG',t2),cats:CAT_LABELS,
  lb:JSON.parse(document.getElementById('lb-pags').textContent),ico:Object.fromEntries([...document.querySelectorAll('#navpanel a[href^="#"] img')].map(i=>[i.closest('a').getAttribute('href').slice(1),i.src])),
  ventana:document.querySelector('.ventana').innerHTML,fdata:LO_FDATA,
- npc:Object.fromEntries([...document.querySelectorAll('.npc-card[id]')].map(c=>[c.id,(c.querySelector('.npc-por img')||{}).src||'']))};
+ efull:window.LO_EFULL||{},npc:Object.fromEntries([...document.querySelectorAll('.npc-card[id]')].map(c=>[c.id,(c.querySelector('.npc-por img')||{}).src||'']))};
 await fetch('/__datos',{method:'POST',body:JSON.stringify(D)});document.documentElement.innerHTML='ok'}catch(e){await fetch('/__error',{method:'POST',body:e.stack||''+e})}})();
 """
 
@@ -98,7 +98,7 @@ FUERA = '''script,style,button,input,select,textarea,form,.lo-sig,.to-index,.ec-
 PAPEL = [  # (empieza por, qué se imprime en su lugar; None = se quita)
     ('Pulsa una planta para ver', None), ('¿Qué puedo fabricar con', None), ('Elige un ingrediente', None),
     ('En la partida online, el DJ lanza cualquiera', None),
-    ('Los NPCs están agrupados', 'Los vecinos están agrupados por el papel que cumplen. Cada ficha lleva su retrato, su cuerpo entero y, si las tiene, sus otras formas. Las misiones tienen capítulo propio.'),
+    ('Los NPCs están agrupados', 'Los vecinos están agrupados por el papel que cumplen. Cada ficha lleva su cuerpo entero y, debajo, sus otras formas si las tiene. Las misiones tienen capítulo propio.'),
     ('Las misiones salen de las historias', 'Las misiones salen de las historias del edificio. Cada una dice quién la da, qué hay que hacer y qué cambia según lo que decida el grupo.'),
     ('Rellena lo que necesites', 'Copia esta plantilla y rellena lo que necesites. Para el resto, toma como guía un enemigo parecido del bestiario.'),
     ('Para cuando los jugadores llaman', 'Para cuando los jugadores llaman a una puerta que no tenías preparada: nombre, aspecto, lo que quiere, lo que ofrece, lo que oculta y cómo cambia si alguien mira fuera.')]
@@ -138,8 +138,7 @@ class Libro:
         for x in s.select('.ico-img,.h-ico'):
             if not x.decomposed: x.decompose()
         for x in s.find_all('a'):
-            h = x.get('href', '')
-            if h.startswith('http') and 'miraheze' in h and x.parent and x.parent.name == 'div' and 'Wiki' in x.get_text(): x['class'] = ['wiki']
+            if re.search(r'miraheze|fandom', x.get('href', '')) and '↗' in x.get_text(): x.decompose()
         for x in s.find_all(style=True):  # los colores en línea están pensados para fondo oscuro
             x['style'] = ';'.join(p for p in x['style'].split(';') if p.split(':')[0].strip() in ('--cc', 'grid-template-columns'))
         return s
@@ -164,6 +163,25 @@ class Libro:
         return s, lema
 
 
+def escenas():
+    """Las cabeceras de la web (js/cabeceras.js): habitación, color de la luz y criaturas de cada sección."""
+    js = open(os.path.join(RAIZ, 'js', 'cabeceras.js'), encoding='utf8').read(); R = {}
+    for sid, sala, luz, bichos in re.findall(r"(\w+):\['(\w+)','(#\w+)',\[(.*?)\]\](?:,|\s)", js):
+        R[sid] = (f'/partida/bg/Back2_{sala}.png', luz, [({'E': '/img/e/', 'N': '/img/n/s_'}[c] + n + '.png', *map(int, (x, a, h))) for c, n, x, a, h in re.findall(r"\[([EN])\+'(\w+)',(\d+),(\d+),(\d+)\]", bichos + ']')])
+    return R
+
+
+def bichos(L, k): return ''.join(f'<img class="bicho" src="{s}" style="right:{x * k * .8 - 14:.1f}mm;height:{a * k:.1f}mm;bottom:-{h * k:.1f}mm">' for s, x, a, h in reversed(L))
+
+
+def cabecera(sid, alt, chica, grande, k=.32):
+    sala, luz, B = ESC.get(sid) or ESC[alt]
+    return f'<div class="cap-cab" id="cap-{sid}" style="background-image:url({sala})"><i class="luz" style="background:{luz}"></i>{bichos(B, k)}<div><small>{chica}</small><h1>{grande}</h1></div></div>'
+
+
+ESC = escenas()
+
+
 # ───────────────────────── capítulos ─────────────────────────
 MANUAL = [('resumen', 'Cómo se juega'), ('ficha', 'Crear un personaje'), ('tiradas', 'Tiradas y atributos'), ('combate', 'Combate'), ('estados', 'Estados alterados'), ('estres', 'Estrés'),
           ('energia', 'Energía'), ('fallout', 'Colapsos'), ('clases', 'Clases'), ('progresion', 'Progresión'), ('inventario', 'Inventario'), ('armas', 'Armas'), ('armaduras', 'Armaduras'),
@@ -178,14 +196,14 @@ def cap_reglas(L):
                 nom = txt(p.select_one('.card-title')); p['class'] = ['clase']; p['id'] = L.id('clase-' + nom)
                 fig = p.select_one('.clase-ref'); c = p.select_one('.card'); sub = txt(p.select_one('.card-sub'))
                 for x in p.select('.card-title,.card-sub'): x.decompose()
-                cab = sopa(f'<div class="clase-cab">{fig if fig else ""}<div><small>{E(sub)}</small><h3>{E(nom)}</h3></div></div>')
+                cab = sopa(f'{fig if fig else ""}<div class="clase-cab"><small>{E(sub)}</small><h3>{E(nom)}</h3></div>')
                 if fig: fig.decompose()
-                c.insert(0, cab); L.indice.append((nom + ' (clase)', p['id']))
+                c.insert(0, cab); c.select_one('.clase-ref') and c.select_one('.clase-ref').__setitem__('style', 'background-image:url(/partida/bg/Back2_NormRoom.png)'); L.indice.append((nom + ' (clase)', p['id']))
             for a in s.select('.ability'):
                 if '5 Energía' in txt(a.select_one('.ability-cost')): a['class'] = a['class'] + ['defin']
         if sid in ('armas', 'armaduras', 'objetos', 'crafteo'):
             for h in s.select('th.ithumb'): h.string = ''
-        L.cap(sid, t, str(s), lema, 'ancho' if sid in ('armas', 'armaduras', 'objetos', 'crafteo') else '')
+        L.cap(sid, t, str(s), lema)
 
 
 def cap_historia(L):
@@ -234,6 +252,13 @@ def cap_zonas(L):
 PISOS = [('Planta 3', r'^(pasillo|apt3)'), ('Planta 2', r'^(p2|apt2)'), ('Planta 1', r'^(p1|apt1)'), ('Planta baja', r'^gf-'), ('Sótano', r'^basement-'), ('Otros lugares', r'^other-(?!roof)'), ('Planta 4', r'^p?4|floor4'), ('Tejado', r'roof|tejado')]
 
 
+FONDO = [  # habitación que se ve detrás de cada criatura, según la zona
+    (r'pasillo|elevator|stairwell|office', 'NormCorridor'), (r'apt38|meatworld|pit|p1ratnest', 'SkinCorridor'), (r'apt37|apt21|p1apt12', 'StripeYellowRoom'), (r'apt31|roof|glitch|tomb', 'Glitchworld'), (r'apt32|frederic', 'RedDiamondRoom'),
+    (r'apt34|apt20|rafta', 'BlueRoom'), (r'apt27|womensbath', 'BathroomRoom'), (r'apt28|landlord', 'BrownCorridor'), (r'apt25|p1apt11', 'TaxidermyA'), (r'sanitation', 'Restroom'), (r'sewers|fungal', 'FloodedRoom'),
+    (r'arthropod|storage|boiler|convenience|mutt|p1apt18', 'BasementRoom'), (r'poweroutage|parking|floor4', 'DarkCorridor')]
+LARGA = 1100  # letras a partir de las cuales una ficha no cabe cómoda en una página y se deja partir
+
+
 def cap_enemigos(L):
     crudo = sopa(L.D['S']['enemigos']); nombres = {}
     for b in crudo.select('#zone-tabs [onclick]'):
@@ -252,24 +277,47 @@ def cap_enemigos(L):
             c['id'] = L.id('enemigo-' + lim); L.indice.append((re.sub(r'\s+(Jefe|Minijefe)( .*)?$', '', lim), c['id']))
             if re.search(r'\bjefe\b', lim, re.I): c['class'] = c['class'] + ['jefe']
             c.attrs = {k: v for k, v in c.attrs.items() if k in ('id', 'class')}
+            for x in c.select('.enemy-header .boss-badge'): x.decompose()
+            im = c.select_one('.eimg'); alt = (im.img.get('alt') or '').strip() if im and im.img else ''; full = L.D['efull'].get(alt)
+            if len(txt(c)) > LARGA or c.select_one('table'): c['class'] = c['class'] + ['larga']
+            sala = next((f for q, f in FONDO if re.search(q, zid)), 'NormRoom')
+            src = L.img(full) if full else im.img['src'] if im and im.img else ''
+            if im: im.decompose()
+            cu = c.select_one('.enemy-body')
+            if src and cu:
+                caja = sopa(f'<div class="e-cuerpo"><div class="e-fig" style="background-image:url(/partida/bg/Back2_{sala}.png)"><img src="{src}" alt="{E(alt)}"></div></div>'); cu.insert_before(caja); c.select_one('.e-cuerpo').append(cu.extract())
+            if 'larga' in c['class']:  # la cabecera arrastra consigo la figura: no se quedan en páginas distintas
+                ca = c.select_one('.enemy-header'); an = sopa('<div class="ancla"><i></i></div>'); ca.insert_before(an); an = c.select_one('.ancla'); an.insert(0, ca.extract())
         for x in p.select('.hz-sep'): x['class'] = ['horror']
         h.append(f'<div class="zona-b"><h2 id="{i}">{E(nom)}</h2>{p.decode_contents()}</div>')
     L.cap('enemigos', 'Bestiario', str(s) + ''.join(h), lema, 'bestiario')
 
 
 def cap_npcs(L):
-    s, lema = L.suelto('npcs'); L.n_npc = 0
+    s, lema = L.suelto('npcs'); L.n_npc = 0; L.figura = {}
     for x in s.select('.door-fig'): x.decompose()
     crudo = sopa(L.D['S']['npcs'])
     formas = {c['id']: [(txt(b), b.get('data-n')) for b in c.select('.npc-fm')] for c in crudo.select('.npc-card[id]')}
     for c in s.select('.npc-card'):
         L.n_npc += 1
         L.indice.append((txt(c.select_one('h4')), c['id']))
-        fig = c.select_one('.npc-full')
-        if fig:
-            F = [f for f in formas.get(c['id'], []) if f[1]]
+        fig = c.select_one('.npc-full'); cu = c.select_one('.npc-body'); tx = c.select_one('.npc-txt'); tags = c.get('data-c', '')
+        F = [(L.img(L.D['nimg'].get(n) or 'img/n/' + n + '.png'), q) for q, n in formas.get(c['id'], []) if n]
+        if not F and fig: F = [(i['src'], '') for i in fig.select('img')]
+        tienda = c.select_one('.shop-data')
+        if tienda and cu: cu.append(tienda.extract())
+        if tienda or len(txt(c)) > 1900: c['class'] = c['class'] + ['larga']
+        if F and cu and tx:
+            c['class'] = c['class'] + ['con-fig']; L.figura[c['id']] = F[0][0]
+            if fig: fig.decompose()
+            sala = 'DarkCorridor' if 'enemigo' in tags else 'NormCorridor' if 'puerta' in tags or 'vendedor' in tags else 'NormRoom'
+            caja = sopa(f'<div class="n-cuerpo"><div class="e-fig" style="background-image:url(/partida/bg/Back2_{sala}.png)"><img src="{F[0][0]}"></div></div>'); tx.insert_before(caja); der = sopa('<div class="n-der"></div>').div; c.select_one('.n-cuerpo').append(der); der.append(tx.extract())
+            if 'larga' not in c['class'] and c.select_one('.npc-aco'): der.append(c.select_one('.npc-aco').extract())
             if len(F) > 1:
-                fig.clear(); fig.append(sopa(''.join(f'<span><img src="{L.img(L.D["nimg"].get(n) or "img/n/" + n + ".png")}"><small>{E(t)}</small></span>' for t, n in F)))
+                fo = sopa('<div class="n-formas">' + ''.join(f'<span><img src="{s}"><small>{E(q)}</small></span>' for s, q in F[1:]) + '</div>')
+                if c.select_one('.npc-aco') or len(F) > 3: c.select_one('.n-cuerpo').insert_after(fo)
+                else: der.append(fo)
+        else: c['class'] = c['class'] + ['sin-fig']
         t = c.select_one('.shop-data')
         if t: t.insert(0, sopa('<h5>Su tienda</h5>'))
     L.cap('npcs', 'Vecinos y visitas', str(s), lema, 'npcs')
@@ -277,6 +325,8 @@ def cap_npcs(L):
 
 def cap_misiones(L):
     s, lema = L.suelto('misiones'); L.n_mis = len(s.select('.ms-card'))
+    for x in s.select('.ms-pjs'):
+        if not x.find('a') and not x.find('img'): x.decompose()  # en la web lo rellena un script
     for c in s.select('.ms-card'): L.indice.append((txt(c.select_one('h4')) + ' (misión)', c['id']))
     L.cap('misiones', 'Misiones', str(s), lema)
     s, lema = L.suelto('eventos'); L.cap('eventos', 'Eventos', str(s), lema)
@@ -287,8 +337,8 @@ def cap_sesion(L):
     for p in L.D['lb'][1:]:
         s = sopa(p)
         for i in s.find_all('img'):
-            if i.get('data-eneimg'): i['src'] = retratos.get(i['data-eneimg'], '')
-            elif i.get('data-npcimg'): i['src'] = L.D['npc'].get(i['data-npcimg'], '')
+            if i.get('data-eneimg'): i['src'] = L.D['efull'].get(i['data-eneimg']) or retratos.get(i['data-eneimg'], '')
+            elif i.get('data-npcimg'): i['src'] = L.figura.get(i['data-npcimg']) or L.D['npc'].get(i['data-npcimg'], '')
             elif i.get('data-zimg'): i['src'] = L.D['zimg'].get(i['data-zimg']) or f'img/z/{i["data-zimg"]}.png'
             elif i.get('data-n'): i['src'] = L.D['nimg'].get(i['data-n']) or f'img/n/{i["data-n"]}.png'
         for b in s.select('button'): b.unwrap()
@@ -327,7 +377,7 @@ def cap_mesa(L):
     L.cap('loot', 'Tablas de botín', ''.join(h), 'Dieciocho salas, dieciocho tablas: registra, tira y reza para que haya vendas.', 'loot')
 
     def tabla(t, V):
-        return f'<div class="azar"><h4>{E(t)} <small>1d{len(V)}</small></h4><ol>{"".join("<li>" + E(str(v)) + "</li>" for v in V)}</ol></div>'
+        return f'<div class="azar{" corta" if max(len(str(v)) for v in V) < 17 else ""}"><h4>{E(t)} <small>1d{len(V)}</small></h4><ol>{"".join("<li>" + E(str(v)) + "</li>" for v in V)}</ol></div>'
     G = D['G']; s, lema = L.suelto('vecinos')
     N = {'nom': 'Nombre', 'ape': 'Apellido', 'asp': 'Aspecto', 'ofi': 'A qué se dedicaba', 'quiere': 'Qué quiere', 'ofrece': 'Qué ofrece', 'oculta': 'Qué oculta', 'cambia': 'Cómo cambia si alguien mira fuera', 'mira': 'Cómo cambia si alguien mira fuera'}
     for x in s.find_all('h3'): x.decompose()
@@ -348,22 +398,41 @@ def cap_mesa(L):
 
 def cap_apendices(L):
     s, lema = L.suelto('glosario'); L.cap('glosario', 'Glosario', str(s), lema)
-    s, lema = L.suelto('reglas'); L.cap('reglas', 'Reglas rápidas', str(s), lema)
-    li = lambda n: '<i class="raya"></i>' * n
-    campo = lambda t, k='': f'<div class="campo {k}"><small>{t}</small></div>'
-    hoja = f'''<div class="hoja"><h2 id="{L.id('hoja-personaje')}">Expediente de inquilino</h2>
-<div class="h-fila f3">{campo('Nombre')}{campo('Jugador')}{campo('Edad')}{campo('Ocupación')}{campo('Apartamento')}{campo('Clase')}</div>
-<div class="h-fila f3 atr">{''.join(f'<div class="ojo"><b>{a}</b><span></span></div>' for a in ('Fuerza', 'Destreza', 'Control'))}</div>
-<div class="h-fila f4">{campo('PG / máx. (12 + 2×Fuerza)', 'g')}{campo('Estrés / Control', 'g')}{campo('Armadura (máx. 3)', 'g')}<div class="campo g"><small>Energía</small><div class="ener">{'<i></i>' * 5}</div></div></div>
-<div class="h-fila f2"><div class="caja"><h4>Habilidades (2 + días 4, 7, 10 y 13)</h4>{li(7)}</div><div class="caja"><h4>Armas y daño</h4>{li(7)}</div></div>
-<div class="h-fila f2"><div class="caja"><h4>Inventario (8 espacios)</h4><div class="huecos">{''.join(f'<span>{i}</span>' for i in range(1, 11))}</div></div><div class="caja"><h4>Equipo puesto</h4>{campo('Cuerpo')}{campo('Cabeza')}{campo('Pies')}{campo('Accesorio')}</div></div>
-<div class="h-fila f2"><div class="caja"><h4>Colapsos (A: 3 · B: 6)</h4>{li(5)}</div><div class="caja"><h4>Quién eras · miedos · vínculos</h4>{li(5)}</div></div>
-<p class="mira">☐ No he mirado &nbsp;&nbsp; ☐ He mirado</p></div>'''
-    grupo = f'''<div class="hoja"><h2 id="{L.id('hoja-grupo')}">Hoja de grupo</h2><table class="vacia"><thead><tr><th>Personaje</th><th>Clase</th><th>PG</th><th>Estrés</th><th>Energía</th><th>Notas</th></tr></thead><tbody>{'<tr>' + '<td></td>' * 6 + '</tr>'}{('<tr>' + '<td></td>' * 6 + '</tr>') * 5}</tbody></table>
-<div class="h-fila f2"><div class="caja"><h4>Jefes derrotados (puntos con 1, 3, 6, 10 y 15)</h4><div class="huecos j">{''.join(f'<span class="{"pt" if i in (1, 3, 6, 10, 15) else ""}">{i}</span>' for i in range(1, 16))}</div></div><div class="caja"><h4>Ofrendas y misiones</h4>{li(5)}</div></div>
-<div class="h-fila f2"><div class="caja"><h4>Vecinos</h4>{li(7)}</div><div class="caja"><h4>Despensa y taller</h4>{li(7)}</div></div></div>'''
-    cal = f'''<div class="hoja"><h2 id="{L.id('calendario')}">Los 15 días</h2><div class="dias">{''.join(f'<div><b>{d}</b><small>{"Nueva habilidad" if d in (4, 7, 10, 13) else "Presagios" if d >= 12 else ""}</small><em>{"".join("<i></i>" for _ in range(10))}</em></div>' for d in range(1, 16))}</div><p>Cada casilla es un 10 % del día: sala pequeña 1, mediana 2, grande 4; descanso corto 1, largo 3.</p></div>'''
-    L.cap('hojas', 'Hojas de juego', cal + hoja + grupo, 'Fotocopia estas páginas o imprímelas sueltas.', 'hojas')
+    s, lema = L.suelto('reglas'); lema = re.sub(r'en una sola hoja que puedes imprimir', 'junto y a mano', lema); L.cap('reglas', 'Reglas rápidas', str(s), lema)
+    ico = lambda k: L.img(L.D['ico'].get(k, ''))
+    cab = lambda sid, chica, t, esc: f'<div class="h-cab" style="background-image:url({ESC[esc][0]})">{bichos(ESC[esc][2], .19)}<div><small>{chica}</small><h2 id="{L.id(sid)}">{t}</h2></div></div>'
+    campo = lambda t, k='': f'<div class="campo {k}"><b>{t}</b><i></i></div>'
+    lin = lambda n, celdas, k='': f'<div class="lin {k}">' + ('<div>' + '<i></i>' * celdas + '</div>') * n + '</div>'
+    num = lambda a, b, fin=0: ''.join(f'<div{" class=fin" if i == fin else ""}><span class="num">{i}</span><i></i></div>' for i in range(a, b + 1))
+    ojo = '<svg viewBox="0 0 60 28" shape-rendering="crispEdges"><path fill="#000" d="M18 0h24v2h6v2h5v3h4v4h3v6h-3v4h-4v3h-5v2h-6v2H18v-2h-6v-2H7v-3H3v-4H0v-6h3V7h4V4h5V2h6z"/><path fill="#e9dcc0" d="M18 2h24v2h6v3h5v4h4v6h-4v4h-5v3h-6v2H18v-2h-6v-3H7v-4H3v-6h4V7h5V4h6z"/><path fill="#7d1620" d="M7 12h5v1h3v1H9v1H7zM53 15h-5v-1h-3v-1h6v-1h2z"/><path fill="#22366f" d="M24 2h12v2h3v3h2v14h-2v3h-3v2H24v-2h-3v-3h-2V7h2V4h3z"/><path fill="#5b8fd0" d="M25 4h10v2h2v3h2v10h-2v3h-2v2H25v-2h-2v-3h-2V9h2V6h2z"/><path fill="#f6eedb" d="M26 6h8v2h2v3h1v6h-1v3h-2v2h-8v-2h-2v-3h-1v-6h1V8h2z"/></svg>'
+    tela = '<svg viewBox="0 0 8 60" preserveAspectRatio="none" shape-rendering="crispEdges"><path fill="#6d131c" d="M0 0h8v60H0z"/><path fill="#4d0c13" d="M0 0h1v60H0zM4 0h1v60H4z"/><path fill="#8e1b24" d="M2 0h1v60H2zM6 0h1v60H6z"/></svg>'
+    est = lambda f, n: f'<span><i></i><img src="/partida/est/{f}_1.png">{n}</span>'
+    fila = lambda k, n: f'<div><img src="{k}"><span>{n}</span><i></i><i></i></div>'
+    hoja = f'''<div class="hoja">{cab('hoja-personaje', 'Expediente de inquilino', 'Hoja de personaje', 'ficha')}
+<div class="h-lado"><div class="retrato">{tela}{tela}<small>Tu retrato</small></div><div class="h-datos">{campo('Nombre', 'e')}{campo('Jugador')}{campo('Clase')}{campo('Ocupación', 't')}{campo('Apartamento', 't')}{campo('Edad', 't')}<div class="casillas e"><span><i></i>No he mirado (Control +1)</span><span><i></i>He mirado (una mutación)</span></div></div></div>
+<div class="h-atr">{''.join(f'<div><b>{a}</b>{ojo}</div>' for a in ('Fuerza', 'Destreza', 'Control'))}</div>
+<div class="h-vit"><div class="hv"><b>Puntos de Golpe</b><div class="par"><i></i>/<i></i></div><small>Máximo: 12 + 2 × Fuerza</small></div><div class="hv"><b>Estrés</b><div class="pips">{'<i></i>' * 12}</div><small>Límite: Control + 2. Al llegar, Colapso y vuelta a 0</small></div><div class="hv"><b>Armadura</b><div class="par"><i></i></div><small>Máximo 3</small></div><div class="hv"><b>Energía</b><div class="rombos">{'<i></i>' * 5}</div><small>Definitiva: gasta las 5</small></div></div>
+<div class="bloque" style="flex:none"><div class="est">{est('sang', 'Sangrando')}{est('ard', 'Ardiendo')}{est('env', 'Envenenado')}{est('atur', 'Aturdido')}{est('corr', 'Corroído')}{est('panico', 'Pánico')}{est('cegado', 'Cegado')}{est('caido', 'Caído')}</div></div>
+<div class="bloque crece"><h4>Habilidades<small>2 al empezar; otra los días 4, 7, 10 y 13. La dorada es la definitiva, desde el día 9</small></h4><div class="lin c-num">{num(1, 7, 7)}</div></div></div>
+<div class="hoja">{cab('hoja-mochila', 'Expediente de inquilino', 'Lo que llevas encima', 'objetos')}
+<div class="bloque" style="flex:1"><h4>Armas<small>nombre, daño, tipo y efecto o usos</small></h4><div class="lin c-arm">{('<div>' + '<i></i>' * 4 + '</div>') * 4}</div></div>
+<div class="bloque" style="flex:none"><h4>Puesto<small>pieza y armadura que da</small></h4><div class="puesto">{fila(ico('armaduras'), 'Cuerpo')}{fila(ico('clases'), 'Cabeza')}{fila(ico('tiempo'), 'Pies')}{fila(ico('objetos'), 'Accesorio')}</div></div>
+<div class="bloque" style="flex:1.7"><h4>Mochila<small>8 espacios; los de borde discontinuo, solo si tu clase o tu equipo los da</small></h4><div class="mochila">{''.join(f'<div class="{"extra" if i > 8 else ""}"><b>{i}</b></div>' for i in range(1, 13))}</div></div>
+<div class="h-dos" style="flex:none"><div class="bloque"><h4>Acompañante<small>nombre, PG y daño</small></h4>{lin(2, 1)}</div><div class="bloque"><h4>Dinero</h4>{lin(2, 1)}</div></div></div>
+<div class="hoja">{cab('hoja-colapsos', 'Expediente de inquilino', 'Lo que te ha pasado', 'fallout')}
+<div class="bloque" style="flex:.6"><h4>Colapsos de la mente<small>tabla A, máximo 3</small></h4><div class="lin c-num">{num(1, 3)}</div></div>
+<div class="bloque" style="flex:1.1"><h4>Colapsos del cuerpo<small>tabla B, máximo 6; cada uno suma 2 PG</small></h4><div class="lin c-num">{num(1, 6)}</div></div>
+<div class="bloque" style="flex:.7"><h4>Quién eras antes</h4>{lin(4, 1)}</div>
+<div class="h-dos" style="flex:.7"><div class="bloque"><h4>Miedos y manías</h4>{lin(4, 1)}</div><div class="bloque"><h4>Vínculos con vecinos</h4>{lin(4, 1)}</div></div>
+<div class="bloque" style="flex:.7"><h4>Notas</h4>{lin(4, 1)}</div></div>'''
+    grupo = f'''<div class="hoja">{cab('hoja-grupo', 'Apartamento 33', 'Hoja de grupo', 'clases')}
+<div class="bloque" style="flex:1.5"><div class="t-grupo">{''.join(f'<b>{x}</b>' for x in ('Personaje', 'Clase', 'PG', 'Estrés', 'Energía', 'Notas'))}{'<i></i>' * 36}</div></div>
+<div class="bloque" style="flex:none"><h4>Jefes derrotados<small>en los dorados, todos ganáis un punto de atributo</small></h4><div class="jefes">{''.join(f'<span class="{"pt" if i in (1, 3, 6, 10, 15) else ""}">{i}</span>' for i in range(1, 16))}</div></div>
+<div class="bloque crece" style="flex:.6"><h4>Ofrendas para el ritual</h4><div class="lin c-num">{num(1, 4)}</div></div>
+<div class="bloque crece" style="flex:.8"><h4>Misiones abiertas</h4>{lin(5, 1)}</div>
+<div class="h-dos" style="flex:.9"><div class="bloque"><h4>Vecinos acogidos</h4>{lin(5, 1)}</div><div class="bloque"><h4>Despensa y taller</h4>{lin(5, 1)}</div></div></div>'''
+    cal = f'''<div class="hoja">{cab('calendario', 'Cuenta atrás', 'Los 15 días', 'tiempo')}<div class="dias">{''.join(f'<div class="{"hab" if d in (4, 7, 10, 13) else "pre" if d >= 12 else ""}"><b>{d}</b><small>{"Nueva habilidad" if d in (4, 7, 10, 13) else "Presagios" if d >= 12 else "Habilidad definitiva" if d == 9 else ""}</small><em>{"".join("<i></i>" for _ in range(10))}</em></div>' for d in range(1, 16))}</div><p class="h-pie">Cada casilla es un 10 % del día: sala pequeña 1, mediana 2, grande 4; descanso corto 1, largo 3.</p></div>'''
+    L.cap('hojas', 'Hojas de juego', hoja + grupo + cal, '', 'hojas')
 
 
 PARTES = [('I', 'Manual del jugador', 'Todo lo que hace falta para sentarse a la mesa: el personaje, las tiradas, el combate y lo que llevas en la mochila.', [x[0] for x in MANUAL]),
@@ -410,8 +479,8 @@ def monta(L, pag):
     for n, tit, des, ids in PARTES:
         h.append(f'<div class="parte" id="parte-{n}">{cielo}<div class="puerta"><span>{n}</span></div><h1>{tit}</h1><p>{des}</p></div>')
         for i in ids:
-            c = caps[i]; ico = f'<img src="{c["ico"]}">' if c['ico'] else ''
-            h.append(f'<div class="cap c{k} {c["k"]}"><div class="cap-cab" id="cap-{i}">{ico}<div><small>Apartamento {k + 1:02d}</small><h1>{E(c["t"])}</h1></div></div>' + (f'<div class="lema">{c["lema"]}</div>' if c['lema'] else '') + f'<div class="cuerpo">{c["c"]}</div></div>')
+            c = caps[i]
+            h.append(f'<div class="cap c{k} {c["k"]}"' + (f' id="cap-{i}">' if i == 'hojas' else '>' + cabecera(i, 'libro', f'Apartamento {k + 1:02d}', E(c['t']))) + (f'<div class="lema">{c["lema"]}</div>' if c['lema'] else '') + f'<div class="cuerpo">{c["c"]}</div></div>')
             k += 1
     al = {}
     for t0, i in sorted(set(L.indice), key=lambda x: ident(x[0])):
