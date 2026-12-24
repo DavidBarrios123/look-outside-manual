@@ -1096,7 +1096,7 @@
     const tieneFicha=!!localStorage.getItem('lookoutside_ficha_v1');const guard=(window.LO_FICHAS?LO_FICHAS.lista():[]);
     let h='<div class="herr"><button class="sbtn" data-g="nuevo">+ Jugador vacío</button><button class="sbtn" data-g="ficha"'+(tieneFicha?'':' disabled')+'>+ Desde la ficha de este navegador</button>'
       +'<button class="sbtn" data-g="guard"'+(guard.length?'':' disabled')+'>+ Desde fichas guardadas</button><button class="sbtn pri" data-g="imp">Importar archivo (.json o .pdf)</button><input type="file" id="g-file" accept=".json,.pdf,application/json,application/pdf" multiple hidden>'
-      +(G.length?'<button class="sbtn ghost" data-g="borrar">Vaciar</button>':'')+'</div><p class="hint" id="g-msg">Los PDF deben ser de la ficha impresa con «Imprimir / PDF» de este manual. Todo se guarda en este navegador.</p><div class="g-grid">';
+      +(G.length?'<button class="sbtn ghost" data-g="borrar">Vaciar</button>':'')+'</div><p class="hint" id="g-msg">Los PDF deben ser de la ficha guardada con «Guardar PDF / imprimir» de este manual. Todo se guarda en este navegador.</p><div class="g-grid">';
     if(!G.length)h+='<p class="hint">Aún no hay nadie en el grupo.</p>';
     G.forEach((g,i)=>{const pct=Math.max(0,Math.min(100,g.hp/g.max*100));
       h+='<div class="g-c'+(g.hp<=0?' caido':'')+'" data-i="'+i+'"><div class="g-h"><input class="g-n" data-f="name" value="'+esc(g.name)+'"><input class="g-cls" data-f="cls" value="'+esc(g.cls)+'" placeholder="Clase"><button class="g-x" data-g="del" title="Quitar">✕</button></div>'
