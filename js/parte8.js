@@ -17,15 +17,6 @@
   }
   // Apariciones esporádicas de enemigos del juego en los márgenes + botón para invocarlas
   var activas=[],pool=null;
-  function analiza(im){try{var w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(im,0,0);
-      var d=x.getImageData(0,0,w,h).data,vac=0,tot=0,minx=w,maxx=0,miny=h,maxy=0,X,Y;
-      for(Y=0;Y<h;Y++)for(X=0;X<w;X++){var a=d[(Y*w+X)*4+3];tot++;if(a<16){vac++;continue;}if(X<minx)minx=X;if(X>maxx)maxx=X;if(Y<miny)miny=Y;if(Y>maxy)maxy=Y;}
-      var esq=[0,(w-1)*4,((h-1)*w)*4,((h-1)*w+w-1)*4].every(function(p){return d[p+3]<16;});
-      if(!esq||vac/tot<.25)return null;
-      var bw=maxx-minx+1,bh=maxy-miny+1,base=0,banda=Math.max(2,Math.round(bh*.12));
-      for(Y=maxy-banda+1;Y<=maxy;Y++)for(X=minx;X<=maxx;X++)if(d[(Y*w+X)*4+3]>=16)base++;
-      var lleno=base/(bw*banda);
-      return {bw:bw,bh:bh,modo:(lleno>.3||bw/bh>1.35)?'abajo':'lado'};}catch(e){return null;}}
   // Para forzar el lado de un enemigo concreto: 'Nombre':'abajo' o 'Nombre':'lado'
   // Ajustes por enemigo: quitar, modo ('abajo'/'lado'), girar en cada lado y cuánto asoman (0 = mucho, 1 = poco)
   var AJUSTES={
@@ -41,15 +32,22 @@
     'Hand Mutant':{asoma:.6},
     'Head Mutant':{modo:'lado',asoma:.9}
   };
-  var LADOS={};
-  function cargaPool(){if(pool)return pool;var vistos={};pool=[];
-    document.querySelectorAll('#enemigos img.eimg, #enemigos .eimg img, #enemigos img').forEach(function(im){
-      if(!im.src||vistos[im.src]||!im.naturalWidth||Math.max(im.naturalWidth,im.naturalHeight)<100||im.closest('.sec-head')||im.closest('figure'))return;vistos[im.src]=1;var aj=AJUSTES[im.alt]||{};if(aj.quitar)return;var an=analiza(im);if(!an)return;pool.push({src:im.src,w:im.naturalWidth,h:im.naturalHeight,alt:im.alt||'',modo:(aj.modo||an.modo),aj:aj});});
+  // Los que valen para asomarse: retrato grande y sin fondo. Va escrito a mano porque los retratos no se cargan hasta verlos
+  var VALEN={abajo:'Toothling|Tuque|Face Worm|Head Mutant|Borrador|Enrevesado|Grasper|Facehead|Scuttling|Rascal|Scamp|Furnace Tick|Spore Brain|Small Husk|Mad Husk|Finger Worm|Large Worm|Centipede Arm|Worm Foot|Great Worm|Tall Face Worm',
+    lado:'Hideface|Derivativo|A medio hacer|Indulgente|Piranha|Summer|Jon|Small Tick|Worm|Leg Worm|Tingler|Long Face Worm|Hand Mutant'};
+  function cargaPool(){if(pool)return pool;var vistos={},modos={};pool=[];
+    Object.keys(VALEN).forEach(function(m){VALEN[m].split('|').forEach(function(n){modos[n]=m;});});
+    document.querySelectorAll('#enemigos .eimg img').forEach(function(im){var m=modos[im.alt],aj=AJUSTES[im.alt]||{};
+      if(!m||!im.src||vistos[im.src]||aj.quitar)return;vistos[im.src]=1;pool.push({src:im.src,alt:im.alt,modo:aj.modo||m,aj:aj});});
     return pool;}
+  function prepara(e,listo){if(e.w)return listo(true);var im=new Image();
+    im.onload=function(){e.w=im.naturalWidth;e.h=im.naturalHeight;listo(true);};im.onerror=function(){listo(false);};im.src=e.src;}
   function margen(){var page=document.querySelector('.page'),r=page?page.getBoundingClientRect():{left:innerWidth/2-440,right:innerWidth/2+440};return{izq:r.left,der:innerWidth-r.right};}
-  function aparece(izq,forzar){
-    var lista=cargaPool();if(!lista.length)return false;
+  function aparece(izq,forzar,van){van=van||0;
+    var lista=cargaPool();if(!lista.length||van>3)return;
     var usados=activas.map(function(a){return a.src;}),e,t=0;do{e=lista[Math.floor(Math.random()*lista.length)];}while(usados.indexOf(e.src)>=0&&t++<20);
+    prepara(e,function(vale){if(vale)sale(e,izq,forzar);else aparece(izq,forzar,van+1);});}
+  function sale(e,izq,forzar){
     var m=margen(),hueco=izq?m.izq:m.der,esc=Math.min(2,Math.max(1,Math.round(190/Math.max(e.w,e.h))));
     while(esc>1&&e.w*esc>hueco-24)esc--;
     var w=e.w*esc,h=e.h*esc,modo=e.modo;
@@ -67,7 +65,7 @@
       var dentro=(20+asoma*38+Math.random()*(22-asoma*14)).toFixed(0);
       im.style.setProperty('--fuera',(izq?'translateX(-105%)':'translateX(105%)')+esp);im.style.setProperty('--dentro',(izq?'translateX(-'+dentro+'%)':'translateX('+dentro+'%)')+esp);}
     document.body.appendChild(im);
-    var a={im:im,src:e.src};activas.push(a);
+    var a={im:im,src:e.src,forzada:!!forzar};activas.push(a);
     im.addEventListener('click',function(){retira(a);});
     requestAnimationFrame(function(){requestAnimationFrame(function(){im.classList.add('dentro');});});
     a.timer=setTimeout(function(){retira(a);},3800+Math.random()*2500);return true;}
@@ -83,7 +81,7 @@
   var nav=document.getElementById('nav');
   if(nav&&!document.getElementById('btn-aparicion')){var b=document.createElement('button');b.id='btn-aparicion';b.type='button';b.title='Hacer que aparezca algo en los márgenes';
     b.innerHTML='Mirar fuera';
-    b.addEventListener('click',function(){activas.slice().forEach(retira);setTimeout(function(){var n0=activas.length;invoca(true);activas.forEach(function(a){a.forzada=true;});},activas.length?400:0);});
+    b.addEventListener('click',function(){activas.slice().forEach(retira);setTimeout(function(){invoca(true);},activas.length?400:0);});
     nav.appendChild(b);
     if(!movil){var t=document.createElement('button');t.id='btn-auto';t.type='button';
       var pinta=function(){t.textContent=auto?'Aleatorio: sí':'Aleatorio: no';t.setAttribute('aria-pressed',auto?'true':'false');t.title=auto?'Los enemigos aparecen solos de vez en cuando. Pulsa para desactivarlo.':'Los enemigos solo aparecen con el botón. Pulsa para activarlo.';t.classList.toggle('apagado',!auto);};
@@ -786,7 +784,7 @@
   pExt.appendChild(el('div','lo-pop-t','Acciones'));
   accion('Mirar fuera','Haz que un enemigo se asome ahora mismo',function(){if(window.LO_CUENTA_MIRAR&&window.LO_CUENTA_MIRAR())return;if(btnMirar)btnMirar.click();});
   function cierraPops(){[pDia,pExt].forEach(function(p){p.classList.remove('abierto');});bExt.setAttribute('aria-expanded','false');}
-  function abrePop(p,b){var ab=!p.classList.contains('abierto');cierraPops();if(!ab)return;var r=b.getBoundingClientRect();p.style.top=(r.bottom+8)+'px';p.style.right=Math.max(8,innerWidth-r.right)+'px';p.classList.add('abierto');if(p===pExt)bExt.setAttribute('aria-expanded','true');}
+  function abrePop(p,b){var ab=!p.classList.contains('abierto');cierraPops();if(!ab)return;var r=b.getBoundingClientRect();p.style.top=(r.bottom+8)+'px';p.style.setProperty('--top',(r.bottom+8)+'px');p.scrollTop=0;p.style.right=Math.max(8,innerWidth-r.right)+'px';p.classList.add('abierto');if(p===pExt)bExt.setAttribute('aria-expanded','true');}
   bDia.onclick=function(e){e.stopPropagation();abrePop(pDia,bDia);};bExt.onclick=function(e){e.stopPropagation();abrePop(pExt,bExt);};
   document.addEventListener('click',function(e){if(!pDia.contains(e.target)&&!pExt.contains(e.target))cierraPops();});
   addEventListener('keydown',function(e){if(e.key==='Escape'){cierraPops();cierraBuscador();cierraFicha();if(modos.linterna){ponLinterna(false);optLint.classList.remove('on');}}});

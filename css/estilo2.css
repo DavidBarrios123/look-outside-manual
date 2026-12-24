@@ -308,7 +308,7 @@ body.lo-golpe .page,body.lo-golpe main{animation:loGolpe .9s steps(2) 1;}
 #btn-aparicion{margin-left:6px;}
 @media(max-width:760px){.lo-txt{display:none}.lo-btn{padding:7px 8px}.lo-dia .lo-raya{display:none}.lo-zona{gap:4px}}
 
-.lo-pop{position:fixed;z-index:300;width:min(340px,calc(100vw - 16px));background:#16110e;border:2px solid #070605;box-shadow:0 0 0 2px var(--blood),6px 6px 0 #000;padding:12px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .15s,transform .15s,visibility 0s .15s;}
+.lo-pop{position:fixed;z-index:300;width:min(340px,calc(100vw - 16px));background:#16110e;border:2px solid #070605;box-shadow:0 0 0 2px var(--blood),6px 6px 0 #000;padding:12px;box-sizing:border-box;max-height:calc(100vh - var(--top,60px) - 14px);max-height:calc(100dvh - var(--top,60px) - 14px);overflow-y:auto;overscroll-behavior:contain;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .15s,transform .15s,visibility 0s .15s;}
 .lo-pop.abierto{opacity:1;visibility:visible;transform:none;transition:opacity .15s,transform .15s;}
 .lo-pop-t{font-family:var(--cond);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--lamp);margin:4px 2px 8px;}
 .lo-pop-t:not(:first-child){margin-top:12px;}
