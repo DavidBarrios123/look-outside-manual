@@ -11,9 +11,9 @@ const CB_ARMA = {
   'Bates de metal dobles': { g: 2 }, 'Machetes dobles': { g: 2, st: 'Sangrando', pct: 50 }, 'Tijeras teñidas': { g: 2, min2: 1 }, 'Garras de rata': { g: 2 }, 'Garras de duende': { g: 2 }, 'Patas anteniformes': { g: 2 }, 'Estoques dobles': { g: 2, uno: 1 },
   'SMG especial': { g: 3 }, 'SMG': { g: 2 }, 'Máquina de escribir Babylon': { g: 3, u: ['Ráfaga de palabras', { todos: 1 }] }, 'Ametralladora Gatling': { g: 4, reparte: 1 }, 'Rifle de gran calibre': { g: 2 }, 'Gusano de 9 colas': { g: 3, distintos: 1 }, 'Tridente hadal': { distintos: 1, g: 3, divide: 1 },
   'Escopeta': { area: 1 }, 'Lanzallamas': { area: 1, veg: 1 }, 'Rociador de ácido': { st: 'Corroído' }, 'Chill Touch': { st: 'Ralentizado', hielo: 1 },
-  'Cuchillo carnicero de Hellen': { st: 'Sangrando', veg: 1 }, 'Motosierra': { st: 'Sangrando' }, 'Cuchilla de alcantarilla': { st: 'Envenenado' }, 'Slagblade': { st: 'Sangrando' }, 'Hellsword': { st: 'Ardiendo', veg: 1 }, 'Púa de carámbano': { st: 'Ralentizado' }, 'Lanza de limo': { st: 'Ralentizado', mx: 'Envenenado' },
+  'Cuchillo carnicero de Hellen': { st: 'Sangrando', veg: 1 }, 'Motosierra': { st: 'Sangrando' }, 'Cuchilla de alcantarilla': { st: 'Envenenado' }, 'Slagblade': { st: 'Sangrando' }, 'Hellsword': { st: 'Ardiendo', veg: 1, dt2: 'Fuego' }, 'Púa de carámbano': { st: 'Ralentizado' }, 'Lanza de limo': { st: 'Ralentizado', mx: 'Envenenado' },
   'Gran espada azul': { st: 'Ralentizado', u: ['Arco de hielo', { todos: 1 }] }, 'Cuchillo mosquito': { st: 'Sangrando', pct: 40, drena: 1 },
-  'Bastón paralizante': { pri: 'Aturdido' }, 'Daga venenosa': { pri: 'Envenenado' }, 'Látigo de serpiente': { pri: 'Envenenado' },
+  'Bastón paralizante': { pri: 'Aturdido', dt2: 'Eléctrico' }, 'Electropincho': { dt2: 'Eléctrico' }, 'Furnace Edge': { dt2: 'Fuego' }, 'Daga venenosa': { pri: 'Envenenado' }, 'Látigo de serpiente': { pri: 'Envenenado' },
   'Sierra para huesos': { casi: 'Sangrando' }, 'Cimitarra de dientes': { casi: 'Sangrando', psi: 1 }, 'Cuchillo de dientes': { casi: 'Sangrando' }, 'Látigo dentado': { casi: 'Sangrando' }, 'Revólver de mandíbula': { casi: 'Sangrando' }, 'Rifle de dientes': { casi: 'Sangrando' }, 'Cuchillo de chef': { cinco: 'Sangrando' },
   'Maza': { mx: 'Aturdido' }, 'Club de mandíbulas': { mx: 'Sangrando', psi: 1 }, 'Martillo musgoso': { mx: 'Envenenado' }, '¿Espada grande?': { mx: 'Envenenado', falla1: 1 }, 'Rastrillo': { mx: 'Sangrando' }, 'Horca': { mx: 'Sangrando' }, 'Cuchillo de pan': { mx: 'Sangrando' }, 'Látigo de cola de rata': { mx: 'Aturdido' }, 'Esquirla de hielo': { mx: 'Aturdido' }, 'Porra de policía': { mxMitad: 'Aturdido' },
   'Rodillo': { ign: 1 }, 'Daga etérea': { ign: 1, priV: 1 }, 'Fusil de guerra': { ign: 1, vFondo: 1 }, 'Gran aguja': { ign: 9, x2: 1 }, 'Daga de columna': { ign: 9 }, 'Estoque': { x2: 1 }, 'Machete': { veg: 1 }, 'Tijeras de jardinería': { veg: 1 },
@@ -25,6 +25,8 @@ const _cbA = {};
 /* extras de un arma por su nombre: el más largo que encaje */
 function cbExtra(n) { if (_cbA[n]) return _cbA[n]; const q = cbN(n); let m = ''; for (const k in CB_ARMA) if (q.startsWith(cbN(k)) && k.length > m.length && !(k === 'Martillo' && q !== 'martillo') && !(k === 'Escopeta' && q !== 'escopeta') && !(k === 'Katana' && q !== 'katana')) m = k; return _cbA[n] = m ? CB_ARMA[m] : {} }
 const cbObj = n => { const q = cbN(String(n || '').split(' / ')[0]).replace(/\(.*\)/, '').trim(); return q ? D.objetos.find(o => { const p = cbN(o.n.split(' / ')[0]).replace(/\(.*\)/, '').trim(); return p === q || (p.length > 4 && q.startsWith(p)) || (q.length > 4 && p.startsWith(q)) }) || null : null };
+/* lo fabricado en el 33 lleva sus propios efectos */
+const cbDe = s => s.coc ? { n: s.n, k: s.coc.d ? 'heal' : s.coc.en ? 'energy' : 'cure', dice: s.coc.d || null, amt: s.coc.en, amt_e: s.coc.en, cures: s.coc.cura || [], uses: '1', d: s.e || '' } : cbObj(s.n);
 const cbComida = o => o && o.k === 'heal' && !/venda|botiqu|kit|spray|espray|medic|analg|ant[ií]d|sutur|t[oó]nico|elixir|estimul|pastilla|jeringa/i.test(o.n);
 
 /* ---------- habilidades de clase ----------
@@ -41,7 +43,7 @@ const CB_HAB = {
   'Placaje': { p: ['e'], f: c => { if (!c.cae('Fuerza')) c.calma('cae al suelo y pierde su próximo ataque.') } },
   'Montaña humana': { f: c => { c.u.mont = 1; c.m('se convierte en una montaña: recibe todos los ataques a la mitad y no baja de 1 PG.') } },
   'Trampa improvisada': { f: c => { c.u.trampa = 1; c.m('prepara una trampa: el primer enemigo que le ataque tira Destreza o recibe 1d10 y queda Aturdido.') } },
-  'Modificar arma': { p: ['x'], x: lista('Fuego', 'Ácido'), f: c => { c.u.mod = { dt: c.x, q: 3 }; c.m('modifica su arma: 3 ataques cuerpo a cuerpo de ' + c.x + '.') } },
+  'Modificar arma': { p: ['x'], x: lista('Fuego', 'Ácido', 'Eléctrico'), f: c => { c.u.mod = { dt: c.x, q: 3 }; c.m('modifica su arma: 3 ataques cuerpo a cuerpo de ' + c.x + '.') } },
   'Centro de mando': { p: ['w', 'a', 'e'], ped: 'misma', f: c => { c.arma(); if (!c.e.muerto) { const w = armasDe(c.fa).find(x => cbN(x.n) === cbN(c.w.n)); if (w) c.C.golpeArma(c.ap, w, c.e, { via: ' (Centro de mando)' }) } } },
   'Cable pelado': { p: ['e'], f: c => { const r = c.dano('1d6', 'Eléctrico'); if (r > 3 && !c.e.muerto) c.st('Paralizado') } },
   'Barricada': { f: c => { E.combate.barr = E.combate.ronda; c.m('levanta una barricada: esta ronda los ataques cuerpo a cuerpo no llegan al Fondo.') } },
@@ -67,8 +69,8 @@ const CB_HAB = {
   'Regalo envenenado': { p: ['s', 'e'], ob: 'attack', f: c => { const s = c.f.inv[c.a.slot]; if (c.salva(2)) { c.C.usaObjeto(c.pid, c.a.slot, { obj: c.e.k, solo: 1 }) } else c.m('ofrece ' + s.n + ' a ' + c.e.n + ', pero no lo acepta.') } },
   'Distribución de emergencia': { p: ['s', 'a'], ob: 'cura', f: c => { c.C.usaObjeto(c.pid, c.a.slot, { obj: c.ap }); c.u.reparto = (c.u.reparto || 0) + 1; if (c.u.reparto < 3) { c.gratis = 1; c.sin = 1; c.m('puede repartir ' + (3 - c.u.reparto) + ' objeto(s) más sin gastar Energía.') } else c.u.reparto = 0 } },
   'Lanzar la mochila': { p: ['e'], f: c => c.dano('1d6', 'Contundente', Math.min(4, c.f.inv.filter(s => s.n && s.n.trim()).length)) },
-  'La gran mudanza': { p: ['x'], x: () => D.objetos.filter(o => o.k !== 'repair').map(o => [o.n, o.n.split(' / ')[0]]), f: c => { let i = c.f.inv.findIndex(s => !s.n); if (i < 0) { c.f.inv.push(slotd()); i = c.f.inv.length - 1 } c.f.inv[i] = { ...slotd(), n: c.x, k: 'objeto' }; c.m('saca de la mochila ' + c.x + '.') } },
-  'Microsueño': { f: c => { c.f.energy = Math.min(energiaMax, (+c.f.energy || 0) + 2); c.m('echa un microsueño: +2 Energía.'); c.C.estres(c.pid, 3) } },
+  'La gran mudanza': { p: ['x'], x: () => D.objetos.filter(o => o.k !== 'repair' && o.k !== 'mod').map(o => [o.n, o.n.split(' / ')[0]]), f: c => { let i = c.f.inv.findIndex(s => !s.n); if (i < 0) { c.f.inv.push(slotd()); i = c.f.inv.length - 1 } c.f.inv[i] = { ...slotd(), n: c.x, k: 'objeto' }; c.m('saca de la mochila ' + c.x + '.') } },
+  'Microsueño': { f: c => { c.f.energy = Math.min(energiaMax, (+c.f.energy || 0) + 2); c.m('echa un microsueño: +2 Energía.'); c.C.estres(c.pid, 2) } },
   'Colapso controlado': { f: c => { c.f.energy = Math.min(energiaMax, (+c.f.energy || 0) + 2); c.f.stress = Math.max(0, (+c.f.stress || 0) - 1); c.u.dis = 1; c.m('se deja caer: +2 Energía, −1 Estrés y desventaja en las tiradas físicas.') } },
   'Ojeras de acero': { f: c => { c.u.sinEst = E.combate.ronda; c.m('aprieta los dientes: esta ronda ignora el Estrés.') } },
   'Tres días despierto': { f: c => { c.u.tres = 1;['panico', 'atur', 'sueno'].forEach(k => c.f.st[k] = false); c.m('lleva tres días despierto: dos acciones por turno hasta el final del combate.') } },
@@ -81,8 +83,8 @@ const CB_HAB = {
   'Escándalo': { f: c => { c.C.vivosEne().forEach(e => e.dis = 1); c.m('monta un escándalo: los enemigos atacan con desventaja en su próximo turno.') } },
   'Ventosa': { p: ['e'], f: c => { if (!c.cae('Fuerza')) c.st('Inmovilizado') } },
   'Cierre del edificio': { f: c => { E.combate.salida = 1; c.todos('Aturdido', null, 'sella la zona: el grupo puede huir sin tirada.') } },
-  'Caldo caliente': { p: ['a'], f: c => c.menosEstres(rnd(4)) },
-  'Susurro tranquilo': { p: ['a'], f: c => { c.menosEstres(rnd(4)); c.C.estres(c.pid, 1) } },
+  'Caldo caliente': { p: ['a'], f: c => c.menosEstres(2) },
+  'Susurro tranquilo': { p: ['a'], f: c => { c.menosEstres(2); c.C.estres(c.pid, 1) } },
   'Salpicadura de aceite': { p: ['e'], f: c => { c.dano('1d6', 'Fuego'); if (!c.e.muerto) c.st('Ardiendo') } },
   'Picar fino': { p: ['w', 'e'], dt: 'Cortante', f: c => { if (c.arma() && !c.e.muerto) { const d = parseDado(c.w.d) || { n: 1, k: 0 }; c.C.golpeArma(c.pid, { ...c.w, d: String(Math.max(1, d.n + d.k)), slot: -1 }, c.e, { via: ' (segundo corte)' }) } } },
   'Tapa de cazuela': { f: c => { c.u.tapa = 1; c.m('levanta la tapa: el próximo ataque contra su posición hace la mitad.') } },
@@ -92,7 +94,7 @@ const CB_HAB = {
   'Estática': { f: c => c.C.vivosEne().forEach(e => { const n = e.st.panico ? rnd(4) : 1; c.m('llena de estática a ' + e.n + ': ' + n + ' de daño.'); c.C.danoEne(e, n, c.pid) }) },
   'Silencio': { p: ['a'], f: c => { c.ua.silen = 1; c.fa.st.panico = c.fa.st.encanto = false; c.m('deja a ' + c.na + ' en silencio: inmune a Pánico y Encanto en este combate.') } },
   'Contrafase': { p: ['e'], f: c => { c.e.nosp = 1; c.m('emite una contrafase: ' + c.e.n + ' no podrá usar su habilidad especial en su próximo turno.') } },
-  'Abrir la frecuencia': { f: c => { c.C.vivosEne().forEach(e => { const n = rnd(6) + rnd(6); c.m('alcanza a ' + e.n + ': ' + n + ' de daño.'); c.C.danoEne(e, n, c.pid); if (!e.muerto) c.C.ponEstadoEne(e, 'Pánico') }); c.f.stress = Math.max(+c.f.stress || 0, atributos(c.f)[2] - 1) } },
+  'Abrir la frecuencia': { f: c => { c.C.vivosEne().forEach(e => { const n = rnd(6) + rnd(6); c.m('alcanza a ' + e.n + ': ' + n + ' de daño.'); c.C.danoEne(e, n, c.pid); if (!e.muerto) c.C.ponEstadoEne(e, 'Pánico') }); c.f.stress = Math.max(+c.f.stress || 0, limEst(c.f) - 1) } },
   'Esto me sirve': { p: ['w', 'e'], f: c => { c.arma(); c.m('le quita a ' + c.e.n + ' algo que llevaba encima. El DJ dice qué es.') } },
   'Mano rápida': { p: ['e'], f: c => c.m(c.salva(1) ? 'le roba un objeto a ' + c.e.n + '. El DJ dice qué es.' : 'no consigue robar nada.') },
   'Lo primero que pilla': { p: ['e'], f: c => c.dano('1d4', 'Contundente') },
@@ -107,12 +109,12 @@ const CB_HAB = {
   'Desinfección total': { f: c => c.C.vivosEne().forEach(e => { if (cbPlaga(e.n) && e.pgMax <= 15) { c.m('acaba con ' + e.n + '.'); c.C.danoEne(e, e.pg, c.pid) } else { for (let i = 0; i < 3; i++) c.C.ponEstadoEne(e, 'Envenenado', i < 2); c.C.ponEstadoEne(e, 'Corroído') } }) },
   'Hablar no cuesta nada': { p: ['e'], f: c => { if (c.salva(2)) c.calma('se para a escuchar: no ataca esta ronda.'); else c.m('habla con ' + c.e.n + ', pero no le convence.') } },
   'Llamada en la oscuridad': { p: ['e'], f: c => { if ((D.eneN[c.e.eid] || {}).jefe) return c.no('No funciona con un jefe.'); if (c.salva(2)) c.calma('se calma y no ataca este turno.'); else c.m('llama a ' + c.e.n + ', pero no responde.') } },
-  'Ánimo, que tú puedes': { p: ['a'], f: c => { c.ua.adv = 1; c.m('anima a ' + c.na + ': ventaja en su próxima tirada.') } },
+  'Ánimo, que tú puedes': { p: ['a'], g: 1, f: c => { c.ua.adv = 1; c.m('anima a ' + c.na + ': ventaja en su próxima tirada.') } },
   'Lengua afilada': { p: ['e'], f: c => c.st('Pánico') },
   'Distraer': { p: ['a'], ped: 'otro', f: c => { c.ua.extra = 1; c.m('distrae a los enemigos: ' + c.na + ' puede cambiar de posición o usar un objeto sin gastar su acción.') } },
   'Sembrar cizaña': { p: ['e'], f: c => { if (!c.cae('Control')) { c.e.ciza = 1; c.m(c.e.n + ' atacará a otro enemigo en su próximo turno.') } } },
   'Proyección de horror': { p: ['e'], f: c => { if (!c.cae('Control')) c.st('Aturdido') } },
-  'Absorber estrés ajeno': { p: ['a'], ped: 'otro', f: c => { const s = +c.fa.stress || 0; if (!s) return c.no('Ese aliado no tiene Estrés.'); c.fa.stress = 0; c.m('toma ' + s + ' de Estrés de ' + c.na + '.'); c.C.estres(c.pid, s) } },
+  'Absorber estrés ajeno': { p: ['a'], ped: 'otro', f: c => { const s = Math.min(3, +c.fa.stress || 0), hoy = +E.campana.dia || 1; if (!s) return c.no('Ese aliado no tiene Estrés.'); if (c.f.absDia === hoy) return c.no('Ya la has usado hoy.'); c.f.absDia = hoy; c.fa.stress -= s; c.m('toma ' + s + ' de Estrés de ' + c.na + '.'); c.C.estres(c.pid, s) } },
   'Grito que no es suyo': { f: c => c.todos('Pánico', null, 'grita con una voz que no es suya.') },
   'Forma prestada': { f: c => { if (c.u.forma) return c.no('Ya la estás usando.'); c.u.forma = 1; c.m('toma una forma prestada: +2 al daño cuerpo a cuerpo y −1 Armadura hasta el final del combate.') } },
   'Mostrar la verdadera forma': { f: c => { c.u.verdad = 1; ESTADOS.forEach(([k]) => c.f.st[k] = typeof c.f.st[k] === 'number' ? 0 : false); c.m('muestra su verdadera forma: +4 a todo su daño, Armadura 3 e inmune a los estados hasta el final del combate.') } },
@@ -131,7 +133,7 @@ const cbHabs = f => { const cl = claseDe(f); return (cl ? cl.hab.filter(x => x.t
 function cbNoHab(f, pid, h) {
   const x = cbHab(h.n), C = E.combate, j = C && C.jug.find(q => q.pid === pid), u = (j && j.u) || {};
   if (x.fuera) return 'Se usa fuera de combate: díselo al DJ.'; if (x.sola) return x.sola;
-  if (h.t === 'U') { if ((+f.day || 1) < 9) return 'Se desbloquea el día 9.'; if (nColB(f) < 1) return 'Necesita al menos 1 Colapso de la tabla B.'; if (f.ultUsed) return 'Solo se usa una vez en toda la campaña.'; if ((+f.energy || 0) < 5) return 'Necesita las 5 de Energía.' }
+  if (h.t === 'U') { if (!ultDia(f)) return 'Se desbloquea el día 9 si ya has sufrido algún Colapso, o el día 12 si no.'; if (f.ultUsed) return 'Solo se usa una vez en toda la campaña.'; if ((+f.energy || 0) < 5) return 'Necesita las 5 de Energía.' }
   else if ((+f.energy || 0) < 1 && !(cbN(h.n).startsWith('distribucion') && u.reparto)) return 'No te queda Energía.';
   if (x.una && u['v_' + cbN(h.n)]) return 'Solo una vez por combate.';
   if (x.cri && !(C.com || []).some(q => q.pid === pid && q.cri != null && (!q.caido || x.muertas))) return 'No te queda ninguna criatura en pie.';
@@ -139,7 +141,7 @@ function cbNoHab(f, pid, h) {
   if (x.p && x.p.includes('w') && !armasDe(f).some(w => cbLlega(f, w, x))) return x.dt ? 'Necesitas un arma de daño ' + x.dt + ' que llegue desde tu posición.' : 'Ninguna arma llega desde tu posición.';
   return '';
 }
-const cbVale = (t, s) => { if (t === 'todo') return true; const o = cbObj(s.n); return !!o && (t === 'attack' ? o.k === 'attack' : ['heal', 'energy', 'cure', 'revive'].includes(o.k)) };
+const cbVale = (t, s) => { if (t === 'todo') return true; const o = cbDe(s); return !!o && (t === 'attack' ? o.k === 'attack' : ['heal', 'energy', 'cure', 'revive'].includes(o.k)) };
 const cbLlega = (f, w, x = {}) => !w.rota && !((f.pos || 'Frente') === 'Fondo' && alcance(w) === 'cac') && (!x.dt || w.tipo === x.dt) && !(x.cac && alcance(w) === 'dist');
 
 const Combate = {
@@ -157,7 +159,7 @@ const Combate = {
   especiales(e) { return (e.acc || []).filter(x => !x.basico && !x.pasiva && !(x.una && e.usd && e.usd[x.n])) },
   fichaEne(eid, x) {
     const en = D.eneN[eid] || {};
-    return { k: 'e' + uid(4), tid: null, eid, n: en.n || '?', full: en.full || '', ic: en.ic || '', pg: en.pg, pgMax: en.pg, ar: en.ar || 0, dmg: en.dmg || '1d4', dt: en.dt || 'Contundente', w: en.w || [], r: en.r || [], rng: !!en.rng, hits: en.hits || 1, fx: en.fx || [], acc: en.acc || [], inm: en.inm || [], sp: en.sp || '', pas: en.pas || {}, nx: en.nx, thr: en.thr || 0, st: {}, muerto: false, hecho: false, ...x };
+    return { k: 'e' + uid(4), tid: null, eid, n: en.n || '?', full: en.full || '', ic: en.ic || '', jefe: !!en.jefe && en.pg >= 60, pg: en.pg, pgMax: en.pg, ar: en.ar || 0, dmg: en.dmg || '1d4', dt: en.dt || 'Contundente', w: en.w || [], r: en.r || [], rng: !!en.rng, hits: en.hits || 1, fx: en.fx || [], acc: en.acc || [], inm: en.inm || [], sp: en.sp || '', pas: en.pas || {}, nx: en.nx, thr: en.thr || 0, st: {}, muerto: false, hecho: false, ...x };
   },
   deToken(t) { return this.fichaEne(t.eid, { tid: t.id, n: t.n, pg: t.pg ?? (D.eneN[t.eid] || {}).pg, pgMax: t.pgMax ?? (D.eneN[t.eid] || {}).pg, st: { ...(t.est || {}) } }) },
   /* un enemigo que va en grupo trae a los suyos, que no tienen ficha propia en el mapa */
@@ -194,7 +196,7 @@ const Combate = {
     const C = E.combate; if (!C) return;
     C.jug.forEach(j => { const f = this.f(j.pid), u = j.u || {}; if (!f) return;
       if (C.fase === 'fin' && C.fin !== 'derrota' && cbTiene(f, 'Carne que se cierra') && nColB(f) >= 2 && !f.st.caido) f.pg = Math.min(pgMax(f), pgDe(f) + 1);
-      if (u.tres) this.estres(j.pid, rnd(6)); if (u.verdad) { f.colLib = (+f.colLib || 0) + 1; DJ.log({ tipo: 'evento', clase: 'colapso', txt: this.nom(j.pid) + ' ha mostrado su verdadera forma: gana un Colapso (elígelo en la ficha).' }) }
+      if (u.tres) this.estres(j.pid, 2); if (u.verdad && nColB(f) + (+f.colLib || 0) < 6) { f.colLib = (+f.colLib || 0) + 1; DJ.log({ tipo: 'evento', clase: 'colapso', txt: this.nom(j.pid) + ' ha mostrado su verdadera forma: gana un Colapso (elígelo en la ficha).' }) }
       if (u.auto) { f.st.caido = true; f.pg = 0 }
       ['atur', 'sueno', 'encanto', 'furia', 'cegado', 'ralent', 'panico'].forEach(k => f.st[k] = false) });
     C.ene.forEach(e => { const t = E.tokens[e.tid]; if (!t) return; t.pg = Math.max(0, e.pg); t.pgMax = e.pgMax; if (e.eid !== t.eid) { t.eid = e.eid; t.n = e.n } t.est = {}; if (!e.muerto) CB_DOT.forEach(k => { if (e.st[k]) t.est[k] = e.st[k] });
@@ -211,7 +213,7 @@ const Combate = {
   salv(pid, i, dc, vent) {
     const f = this.f(pid), u = this.u(pid), a = atributos(f)[i] + (i === 1 && cbTiene(f, 'Puro hueso') && armadura(f) === 0 ? 1 : 0); let d = dc;
     const mal = f.st.panico || (i === 0 && f.st.env > 0) || (i < 2 && u.dis), bien = vent || u.adv; if (u.adv) u.adv = 0;
-    if (mal && !bien) d = Math.max(16, dc); else if (bien && !mal) d = Math.min(8, dc);
+    if (mal && !bien) d = dc + 4; else if (bien && !mal) d = dc - 4;
     let r = rnd(20); if (r + a < d && cbTiene(f, 'Ya lo vi antes') && !u.rep) { u.rep = 1; r = rnd(20); this.m(this.nom(pid) + ' ya lo vio antes: repite la tirada.') }
     return { r, tot: r + a, ok: r === 20 || (r !== 1 && r + a >= d), dc: d };
   },
@@ -220,9 +222,9 @@ const Combate = {
   estres(pid, n, horror) {
     const f = this.f(pid), u = this.u(pid); if (!f || n <= 0) return; const nm = this.nom(pid);
     if (u.sinEst === E.combate.ronda) { this.m(nm + ' ignora el Estrés (Ojeras de acero).'); return }
-    if (f.cls === 'Sintonizado') n++;
+    const hoy = +E.campana.dia || 1; if (f.cls === 'Sintonizado' && f.sinDia !== hoy) { f.sinDia = hoy; n++ }
     if (cbTiene(f, 'Velada gótica') && pgDe(f) < pgMax(f) / 2) n--; if (n <= 0) return;
-    if (cbTiene(f, 'Resistencia al Estrés') && !u.resE) { u.resE = 1; this.m(nm + ' ignora ' + n + ' de Estrés (Resistencia al Estrés).'); return }
+    if (cbTiene(f, 'Resistencia al Estrés') && f.resDia !== hoy) { f.resDia = hoy; this.m(nm + ' ignora ' + n + ' de Estrés (Resistencia al Estrés).'); return }
     if (horror && cbTiene(f, 'Resistencia al pánico') && this.salv(pid, 2, 12).ok) n = Math.floor(n / 2); if (n <= 0) { this.m(nm + ' mantiene la calma.'); return }
     f.stress = (+f.stress || 0) + n; this.m(nm + ' gana ' + n + ' de Estrés.'); this.efecto('p:' + pid, '+' + n + ' E', 'est'); DJ.revisaColapso(pid);
   },
@@ -271,7 +273,7 @@ const Combate = {
     const nat = t.total, max = nat >= t.max && t.max > 1; let v = nat, txt = n + ' ataca a ' + e.n + ' con ' + w.n + (o.via || '') + det + ': saca ' + v;
     if (X.falla1 && nat === 1) { this.m(txt + ' y falla.'); return { nat, max: false } }
     if (X.mxDado && max) { const t2 = tira(); v += t2.total; txt += ' y suma otro dado (' + t2.total + ')' }
-    const [v2, tt] = this.porTipo(e, v, dt); v = v2; txt += tt;
+    const dtR = X.dt2 && !e.w.includes(dt) && e.w.includes(X.dt2) ? X.dt2 : dt, [v2, tt] = this.porTipo(e, v, dtR); v = v2; txt += tt;
     if (X.veg && cbVegetal(e.n)) { v *= 2; txt += ', ×2 contra vegetales' } if (X.x2 && (e.st.atur || e.st.sueno)) { v *= 2; txt += ', ×2 porque no puede moverse' }
     const B = []; if (f.st.furia && cac) B.push([2, 'Furia']); if (u.verdad) B.push([4, 'verdadera forma']); if (u.forma && cac) B.push([2, 'forma prestada']); if (cbTiene(f, 'Plagas, no monstruos') && cbPlaga(e.n)) B.push([1, 'plaga']); if (e.alin) B.push([2, 'astros']); if (u.bestia) B.push([u.bestia, 'bestia']);
     if (u.resiente === w.n) { B.push([-1, 'mango resentido']); u.resiente = '' } if (cbTiene(f, 'Partida a dobles') && e.gR === C.ronda && e.gP !== pid) B.push([1, 'a dobles']);
@@ -280,7 +282,7 @@ const Combate = {
     delete e.marca; delete e.foto; delete e.alin; u.pw = ''; v = Math.max(1, v - ar); if (f.st.cegado) { v = Math.max(1, Math.floor(v / 2)); txt += ', a la mitad por Cegado' } v = this.reduce(e, v, dt); if (o.div) v = Math.max(1, Math.round(v / o.div));
     this.m(txt + '. ' + v + ' de daño.'); this.danoEne(e, v, pid);
     if (!e.muerto) { const S = new Set(); if (base.onmax && max) S.add(base.onmax); if (X.mx && max) S.add(X.mx); if (X.casi && nat >= t.max - 1) S.add(X.casi); if (X.cinco && nat >= 5) S.add(X.cinco); if (X.mxMitad && max && e.pg < e.pgMax / 2) S.add(X.mxMitad); if (X.pri && pri) S.add(X.pri); if (X.st && rnd(100) <= (X.pct || 100)) S.add(X.hielo && e.st.ralent ? 'Congelado' : X.st);
-      (base.fx || []).forEach(q => { if (rnd(100) <= q.pct) S.add(q.st) }); if (u.mod && u.mod.q > 0 && cac && rnd(100) <= 50) S.add(u.mod.dt === 'Fuego' ? 'Ardiendo' : 'Corroído'); if (max && /tu ataque saca su máximo, el objetivo queda Envenenado/.test(this.txtEq(f))) S.add('Envenenado');
+      (base.fx || []).forEach(q => { if (rnd(100) <= q.pct) S.add(q.st) }); if (u.mod && u.mod.q > 0 && !u.mod.un && cac && u.mod.dt !== 'Eléctrico' && rnd(100) <= 50) S.add(u.mod.dt === 'Fuego' ? 'Ardiendo' : 'Corroído'); if (max && /tu ataque saca su máximo, el objetivo queda Envenenado/.test(this.txtEq(f))) S.add('Envenenado');
       if (w.mx && max) S.add(w.mx); S.forEach(q => { if (this.ponEstadoEne(e, q) && X.drena && q === 'Sangrando') { f.pg = Math.min(pgMax(f), pgDe(f) + 1); this.efecto('p:' + pid, '+1', 'cura') } }) }
     if (u.mod && cac && u.mod.q > 0) u.mod.q--; if (X.mxV && max) u.vArma = w.n; if (X.resiente && nat === 1) u.resiente = w.n;
     if (tt.includes('×2') && cbTiene(f, 'Dos por uno') && !u.dosU) { u.dosU = 1; u.sigAdv = 1; this.m(n + ' atacará con ventaja la próxima vez (Dos por uno).') }
@@ -311,7 +313,7 @@ const Combate = {
   /* ---------- daño a los jugadores ---------- */
   danoPJ(pid, n, psiq, e) {
     const f = this.f(pid), u = this.u(pid), nm = this.nom(pid); if (!f) return;
-    if (psiq) { this.estres(pid, Math.max(1, Math.floor(n / 2)), true); return } if (n <= 0 || u.muerto) return;
+    if (psiq) { this.estres(pid, n >= 6 ? 2 : 1, true); return } if (n <= 0 || u.muerto) return;
     if (u.auto) { this.efecto('p:' + pid, '-' + n, 'pg'); return }
     if (f.st.caido) { if (cbTiene(f, 'El visitante me conoce') && !((E.campana.visit || {})[pid])) { (E.campana.visit = E.campana.visit || {})[pid] = 1; if (this.salv(pid, 2, 12).ok) { f.st.caido = false; f.pg = 1; this.m('El Visitante conoce a ' + nm + ' y lo devuelve a 1 PG. El DJ decide el precio.'); return } } u.muerto = 1; this.m(nm + ' estaba Caído y recibe otro golpe: muere.'); DJ.log({ tipo: 'evento', txt: nm + ' muere en combate.' }); return }
     f.pg = Math.max(0, pgDe(f) - n); this.efecto('p:' + pid, '-' + n, 'pg'); f.st.sueno = false; if (e && u.encE === e.k) f.st.encanto = false; if (f.pg > 0) return;
@@ -342,7 +344,7 @@ const Combate = {
     if (!L.length) { const cai = C.jug.filter(j => this.f(j.pid) && !j.huido && !(j.u || {}).muerto).map(j => j.pid); L = cai }
     // las criaturas del Cuidador con «Ya somos muchos» y quien lleve el Pickelhaube atraen los golpes
     const pr = L.filter(x => { if (String(x).startsWith('c:')) { const q = cs.find(y => cid(y) === x); if (!q || q.cri == null) return false; const f = this.f(q.pid), n = cs.filter(y => y.pid === q.pid && y.cri != null).length; return cbTiene(f, 'Ya somos muchos') && n >= (f.compMode === 'una' ? 1 : 2) } return /te eligen primero como objetivo/.test(this.txtEq(this.f(x))) && (this.f(x).pos || 'Frente') === 'Frente' });
-    if (pr.length) L = pr; return L.length ? [L[rnd(L.length) - 1]] : [];
+    if (pr.length) L = pr; if (e.seg && L.length > 1) L = L.filter(x => x !== e.ultT); if (!L.length) return []; e.ultT = L[rnd(L.length) - 1]; return [e.ultT];
   },
   /* un ataque o habilidad de un enemigo sobre alguien */
   golpea(e, ac, pid) {
@@ -386,13 +388,14 @@ const Combate = {
   },
 
   /* ---------- objetos ---------- */
-  gasta(f, i) { const s = f.inv[i], o = cbObj(s.n), n = o ? Math.max(1, +o.uses || 1) : 1; if (n > 1) { s.us = (s.us == null ? n : +s.us) - 1; if (s.us > 0) return s.us } f.inv[i] = slotd(); return 0 },
+  gasta(f, i) { if (f.inv[i].pila && f.inv[i].usos > 1) return --f.inv[i].usos; const s = f.inv[i], o = cbObj(s.n), n = /tanque/i.test(s.n) ? 4 : o ? Math.max(1, +o.uses || 1) : 1; if (n > 1) { s.us = (s.us == null ? n : +s.us) - 1; if (s.us > 0) return s.us } f.inv[i] = slotd(); return 0 },
   usaObjeto(pid, i, a) {
-    const f = this.f(pid), s = f.inv[i], C = E.combate; if (!s || !s.n) return false; const ob = cbObj(s.n), n = this.nom(pid), sn = s.n; let gasta = true;
+    const f = this.f(pid), s = f.inv[i], C = E.combate; if (!s || !s.n) return false; const ob = cbDe(s), n = this.nom(pid), sn = s.n; let gasta = true;
     if (ob && ob.k === 'attack') {
       const e = C.ene.find(x => x.k === a.obj && !x.muerto); if (!e) return false; let L = [e]; if (!a.solo) { if (ob.area) L = this.vivosEne(); else if (ob.n3) L = [e, ...this.vivosEne().filter(x => x !== e)].slice(0, ob.n3) } this.m(n + ' lanza ' + sn + '.');
       const t = ob.dice ? tiraDado(ob.dice) : null; L.forEach(q => { if (t) { let [v, tt] = this.porTipo(q, t.total, ob.dt); if (ob.save && this.eneSalva(q, ob.save)) v = Math.max(1, Math.floor(v / 2)); v = this.reduce(q, Math.max(1, v - this.armEne(q)), ob.dt); this.m(q.n + ' recibe ' + v + ' de daño' + tt + '.'); this.danoEne(q, v, pid) } (ob.fx || []).forEach(x => { if (rnd(100) <= x.pct) this.ponEstadoEne(q, x.st) }) });
       if (cbTiene(f, 'No lo voy a necesitar') && rnd(6) >= 5) { gasta = false; this.m(sn + ' vuelve a aparecer en la mochila.') }
+    } else if (ob && ob.k === 'mod') { this.u(pid).mod = { dt: ob.dt, q: 3, un: 1 }; this.m(n + ' prepara su arma con ' + sn + ': sus 3 próximos ataques cuerpo a cuerpo hacen daño ' + ob.dt + '.')
     } else if (ob && ob.k === 'repair') { const w = armasDe(f).find(x => x.rota); if (!w) { DJ.aJug(pid, { t: 'aviso', txt: 'No llevas ningún arma rota.' }); return false } f.inv[w.slot].rota = false; f.inv[w.slot].ones = 0; this.m(n + ' repara ' + w.n + '.') }
     else {
       const ap = a.obj && this.f(a.obj) ? a.obj : pid, fo = this.f(ap), L = []; if (ob && ob.k === 'revive' && !fo.st.caido) { DJ.aJug(pid, { t: 'aviso', txt: this.nom(ap) + ' no está Caído.' }); return false }
@@ -474,11 +477,13 @@ const Combate = {
   },
 
   /* ---------- turno de los enemigos ---------- */
+  /* con 3 jugadores o más, un jefe actúa otra vez al final de la ronda */
+  repite(e) { return !!e.jefe && !e.muerto && !e.seg && E.combate.jug.filter(j => !j.huido && !(j.u || {}).muerto).length >= 3 },
   basico(e) { const b = (e.acc || []).find(x => x.basico), ac = { ...(b || {}), basico: true, n: (b && b.n) || 'Ataque', d: (b && b.d) || e.dmg, t: (b && b.d && b.t) || e.dt }; const ya = ac.st; ac.fx = [...(ac.fx || []), ...(e.fx || []).filter(q => q && q.st && ESTADO_DE[q.st] !== ESTADO_DE[ya] && !(ac.fx || []).some(z => z.st === q.st))]; return ac },
   turnoEne(a) {
     const C = E.combate, e = C.ene.find(x => x.k === a.k); if (!e || e.muerto || e.hecho || C.fase === 'fin') return; if (C.fase !== 'ene') C.fase = 'ene';
-    const fin = () => { e.disA = 0; e.nosp = 0; delete e.st.panico; e.hecho = true; this.trasEne() }, P = e.pas || {};
-    if (P.regen && !e.sinReg && e.pg < e.pgMax && !(P.regenSin && e.st[P.regenSin])) { const c = Math.min(P.regen, e.pgMax - e.pg); e.pg += c; this.efecto('e:' + e.k, '+' + c, 'cura'); this.m(e.n + ' se regenera: +' + c + ' PG.') }
+    const fin = () => { e.disA = 0; e.nosp = 0; delete e.st.panico; if (this.repite(e)) { e.seg = 1; this.m(e.n + ' es un jefe: atacará otra vez al final de la ronda.') } else e.hecho = true; this.trasEne() }, P = e.pas || {};
+    if (P.regen && !e.seg && !e.sinReg && e.pg < e.pgMax && !(P.regenSin && e.st[P.regenSin])) { const c = Math.min(P.regen, e.pgMax - e.pg); e.pg += c; this.efecto('e:' + e.k, '+' + c, 'cura'); this.m(e.n + ' se regenera: +' + c + ' PG.') }
     e.disA = e.dis || 0; e.dis = 0; if (e.st.atur || e.st.sueno) { const s = e.st.sueno && !e.st.atur; delete e.st.atur; this.m(e.n + (s ? ' está dormido' : ' está aturdido') + ' y pierde el turno.'); return fin() }
     if (e.calma) { e.calma = 0; this.m(e.n + ' no ataca este turno.'); return fin() } if (a.op === 'enePasa') { this.m(e.n + ' no hace nada.'); return fin() }
     if (e.ciza) { e.ciza = 0; const L = this.vivosEne().filter(x => x !== e); if (L.length) { const v = L[rnd(L.length) - 1], d = Math.max(1, (tiraDado(e.dmg) || { total: 1 }).total - this.armEne(v)); this.m(e.n + ' ataca a ' + v.n + ': ' + d + ' de daño.'); this.danoEne(v, d); return fin() } }
@@ -517,11 +522,12 @@ const Combate = {
   },
   trasEne() { const C = E.combate; if (!this.vivosEne().length || !this.activos().length) return this.tras(); if (C.ene.every(e => e.muerto || e.hecho)) this.m(C.auto ? 'Todos los enemigos han actuado.' : 'Todos los enemigos han actuado. El DJ cierra la ronda.'); DJ.cambio(true) },
   /* enemigos que faltan por actuar; los ralentizados, al final */
-  turnoDe() { const L = E.combate.ene.filter(x => !x.muerto && !x.hecho); return L.find(x => !x.st.ralent) || L[0] || null },
+  turnoDe() { const L = E.combate.ene.filter(x => !x.muerto && !x.hecho); return L.find(x => !x.seg && !x.st.ralent) || L.find(x => !x.seg) || L[0] || null },
   programaAuto() {
     const C = E.combate; if (!C || !C.auto || C.fase !== 'ene' || this._autoT) return;
     this._autoT = setTimeout(() => {
       this._autoT = null; const C = E.combate; if (!C || !C.auto || C.fase !== 'ene') return; const e = this.turnoDe(); if (!e) return this.finRonda(); const L = this.especiales(e);
+      if (e.seg) return this.turnoEne({ op: 'eneAtaca', k: e.k });
       let i = L.findIndex(x => x.cada && C.ronda % x.cada === 0); if (i < 0) i = L.findIndex(x => x.act && rnd(100) <= x.act); this.turnoEne(i >= 0 ? { op: 'eneEspecial', k: e.k, i } : { op: 'eneAtaca', k: e.k });
     }, 1300);
   },
@@ -529,7 +535,7 @@ const Combate = {
     const C = E.combate; if (C.fase === 'fin') return; const R = C.ronda;
     C.jug.forEach(j => { const f = this.f(j.pid), u = this.u(j.pid); if (!f || j.huido) return; const d = (+f.st.sang || 0) + (+f.st.ard || 0) + (+f.st.env || 0); if (d > 0 && !f.st.caido) { this.m(this.nom(j.pid) + ' pierde ' + d + ' PG por sus estados.'); this.danoPJ(j.pid, d) } for (const k in u.hasta || {}) if (u.hasta[k] <= R) { f.st[k] = false; delete u.hasta[k] } });
     C.ene.forEach(e => { if (e.muerto) return; const d = (+e.st.sang || 0) + (+e.st.ard || 0) + (+e.st.env || 0); if (d > 0) { this.m(e.n + ' pierde ' + d + ' PG por sus estados.'); this.danoEne(e, d) } for (const k in e.hasta || {}) if (e.hasta[k] <= R) { delete e.st[k]; delete e.hasta[k] } });
-    C.ronda++; C.fase = 'jug'; C.ene.forEach(e => e.hecho = false); (C.com || []).forEach(q => q.hecho = false);
+    C.ronda++; C.fase = 'jug'; C.ene.forEach(e => { e.hecho = false; e.seg = 0; e.ultT = '' }); (C.com || []).forEach(q => q.hecho = false);
     C.jug.forEach(j => { const u = this.u(j.pid); j.hecho = false; j.fl = false; u.seg = 0; u.extra = 0; u.pega = 0; u.reparto = 0; if (u.pierde > 0) { u.pierde--; j.hecho = true; if (this.enPie(j)) this.m(this.nom(j.pid) + ' sigue agotado y pierde el turno.') } });
     if (this.vivosEne().length && this.activos().length) this.m('Ronda ' + C.ronda + '. Turno de los jugadores.'); this.tras();
   },
@@ -623,7 +629,7 @@ const Combate = {
       if (C.fase === 'jug') { const L = this.activos().filter(j => !j.hecho); h = T('Turno de los jugadores') + N(L.length || this.comsPend().length ? 'Faltan: ' + L.map(j => this.nom(j.pid)).concat(this.comsPend().map(q => q.n)).join(', ') : 'Todos han actuado.') + L.map(j => B('dj:por:' + j.pid, 'Actuar por ' + this.nom(j.pid))).join('') + this.comsPend().map(q => B('dj:com:' + q.k, q.n + '…')).join('') + B('dj:faseEne', 'Pasar al turno de los enemigos') }
       else if (C.auto) h = T('Turno automático de los enemigos…') + N('Cada enemigo actúa solo y la ronda se cierra sola.') + B('dj:auto', 'Llevarlos a mano');
       else if (this.modo === 'djObj') h = T('¿A quién?') + this.activos().map(j => B('dj:a:' + j.pid, this.nom(j.pid))).join('') + this.comVivos().map(q => B('dj:a:c:' + q.k, q.n)).join('') + V;
-      else { const e = C.ene.find(x => x.k === this.eneSel && !x.muerto && !x.hecho) || this.turnoDe(); this.eneSel = e ? e.k : null;
+      else { const e = C.ene.find(x => x.k === this.eneSel && !x.muerto && !x.hecho && !x.seg) || this.turnoDe(); this.eneSel = e ? e.k : null;
         h = e ? T(e.n + ' · ' + e.dmg + ' ' + (e.dt || '') + (e.hits > 1 ? ' ×' + e.hits : '') + (e.rng ? ' · a distancia' : '')) + B('dj:ataca', 'Atacar', false, 'objetivo al azar') + B('dj:atacaA', 'Atacar a…') + this.especiales(e).map((x, i) => B('dj:esp:' + i, x.n, !!e.nosp, this.txtAcc(x) + (e.nosp ? ' · anulada este turno' : ''))).join('') + (!this.especiales(e).length && e.sp ? B('dj:especial', 'Habilidad especial', false, 'solo texto') : '') + B('dj:pasa', 'No hace nada') + B('dj:finRonda', 'Cerrar la ronda')
           : T('Todos los enemigos han actuado') + B('dj:finRonda', 'Cerrar la ronda y aplicar estados') }
     } else if (yo && f) {
@@ -634,7 +640,7 @@ const Combate = {
       else if (yo.hecho && !u.extra) h = T('Ya has actuado esta ronda') + N('Falta: ' + (this.activos().filter(j => !j.hecho).map(j => this.nom(j.pid)).concat(this.comsPend().map(q => q.n)).join(', ') || 'nadie')) + volver;
       else if (this.sub === 'armas') h = T('Atacar con…') + armasDe(f).map((w, i) => { const X = cbExtra(w.n), no = w.rota ? 'rota' : !cbLlega(f, w) ? 'no llega desde el Fondo' : '', un = X.u && !w.rota && !(u.unica && u.unica[w.n]); return B('arma:' + i, w.n, !!no, no || w.d + ' ' + w.tipo + ((X.g || 1) > 1 ? ' ×' + X.g : '') + (X.area ? ' a todos' : '')) + (un ? B('unica:' + i, '★ ' + X.u[0], no && !X.u[1].lejos, 'una vez por combate') : '') }).join('') + V;
       else if (this.sub === 'hab') { const L = cbHabs(f); h = T('Habilidades · Energía ' + (f.energy ?? 5)) + (L.map(x => { const no = cbNoHab(f, pid, x); return B('hab:' + x.n, (x.t === 'U' ? '★ ' : '') + x.n, !!no, no || x.d) }).join('') || N('No tienes habilidades activas.')) + V }
-      else if (this.sub === 'obj') h = T('Usar objeto') + (f.inv.map((s, i) => { if (!s.n || !s.n.trim() || s.k === 'arma' || s.k === 'armadura') return ''; const o = cbObj(s.n); return B('obj:' + i, s.n + (s.us ? ' (' + s.us + ')' : ''), false, ((o && o.d) || s.nt || s.e || 'El DJ decide qué hace').slice(0, 90)) }).join('') || N('No llevas ningún objeto que usar.')) + V;
+      else if (this.sub === 'obj') h = T('Usar objeto') + (f.inv.map((s, i) => { if (!s.n || !s.n.trim() || s.k === 'arma' || s.k === 'armadura') return ''; const o = cbDe(s); return B('obj:' + i, s.n + (s.us ? ' (' + s.us + ')' : ''), false, ((o && o.d) || s.nt || s.e || 'El DJ decide qué hace').slice(0, 90)) }).join('') || N('No llevas ningún objeto que usar.')) + V;
       else if (this.sub === 'quitar') h = T('Quitarse un estado (dificultad 12)') + ESTADOS.filter(q => f.st[q[0]] && !['caido', 'corr', 'furia'].includes(q[0])).map(q => B('quitar:' + q[0], q[1], false, 'tira ' + ATR[q[0] === 'ard' ? 1 : CB_DOT.includes(q[0]) ? 0 : 2])).join('') + V;
       else { const po = 'Ir al ' + ((f.pos || 'Frente') === 'Frente' ? 'Fondo' : 'Frente'), rotas = armasDe(f).filter(w => w.rota), dor = C.jug.filter(j => j.pid !== pid && this.f(j.pid) && this.f(j.pid).st.sueno);
         if (yo.hecho) h = T('Acción extra') + B('posicion', po) + B('sub:obj', 'Objeto') + volver;
@@ -649,7 +655,7 @@ const Combate = {
     if (k === 'sub') { this.sub = v; return this.pinta() } if (k === 'v') return this.elige(v);
     if (k === 'arma' || k === 'unica') return this.empieza({ op: 'atacar', arma: +v, ...(k === 'unica' ? { unica: 1 } : {}) }, ['e']);
     if (k === 'hab') { const x = cbHab(v); return this.empieza({ op: 'habilidad', n: v }, x.p || [], x) }
-    if (k === 'obj') { const s = f.inv[+v], o2 = cbObj(s.n); if (o2 && o2.k === 'repair') { const w = armasDe(f).find(x => x.rota); if (!w) return aviso('No llevas ningún arma rota.'); this.sub = null; return this.manda({ op: 'reparar', slot: w.slot }) } const at = o2 && o2.k === 'attack', gastar = o2 ? true : confirm('¿Se gasta «' + s.n + '» al usarlo?'); return this.empieza({ op: 'objeto', slot: +v, gastar }, at ? ['e'] : ['a'], { objeto: 1, ped: o2 && o2.k === 'revive' ? 'caido' : '' }) }
+    if (k === 'obj') { const s = f.inv[+v], o2 = cbDe(s); if (o2 && o2.k === 'repair') { const w = armasDe(f).find(x => x.rota); if (!w) return aviso('No llevas ningún arma rota.'); this.sub = null; return this.manda({ op: 'reparar', slot: w.slot }) } if (o2 && o2.k === 'mod') return this.empieza({ op: 'objeto', slot: +v }, [], { objeto: 1 }); const at = o2 && o2.k === 'attack', gastar = o2 ? true : confirm('¿Se gasta «' + s.n + '» al usarlo?'); return this.empieza({ op: 'objeto', slot: +v, gastar }, at ? ['e'] : ['a'], { objeto: 1, ped: o2 && o2.k === 'revive' ? 'caido' : '' }) }
     if (k === 'quitar') { this.sub = null; return this.manda({ op: 'quitar', k: v }) } if (k === 'reparar') return this.manda({ op: 'reparar', slot: +v }); if (k === 'despertar') return this.manda({ op: 'despertar', obj: v });
     if (k === 'dj') {
       const e = this.eneSel, P = m => Cli.pide({ tipo: 'cmb', ...m });

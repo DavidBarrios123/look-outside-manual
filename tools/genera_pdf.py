@@ -50,7 +50,7 @@ def chrome(*args):
 # Se ejecuta dentro de la página: abre lo que solo sale al pulsar y lo guarda todo en un JSON.
 RECOGE = r"""
 (async()=>{try{const w=t=>new Promise(r=>setTimeout(r,t));await w(2500);
-document.querySelectorAll('.ventana img').forEach(i=>{if(/gif/.test(i.src.slice(0,20))){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);i.src=c.toDataURL()}}); // los GIF animados eternizan la impresión
+document.querySelectorAll('.ventana img').forEach(i=>{if(/gif/.test(i.src.slice(0,20))||/[.]gif$/.test(i.src)){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);i.src=c.toDataURL()}}); // los GIF animados eternizan la impresión
 const S={};document.querySelectorAll('section[id]').forEach(s=>{s.querySelectorAll('img[data-i]').forEach(i=>{if(!i.getAttribute('src')&&typeof IIMG!=='undefined')i.src=IIMG[i.dataset.i]});S[s.id]=s.outerHTML});
 const P={};for(const b of document.querySelectorAll('#ed-mapa .ed-pl')){b.click();await w(30);const p=document.querySelector('#ed-mapa .ed-panel');P[b.dataset.p]=p?p.innerHTML:''}
 const lee=async n=>(await fetch([...document.scripts].find(s=>s.src.includes(n)).src)).text();const t8=await lee('parte8.js'),t2=await lee('parte2.js');
@@ -92,7 +92,7 @@ def sopa(h): return BeautifulSoup(h, 'html.parser')
 
 
 FUERA = '''script,style,button,input,select,textarea,form,.lo-sig,.to-index,.ec-tog,.ec-bar,.class-tabs,.cr-filters,.fo-filter,.npc-tools,.fn-tools,.fn-calc,
-.herr,.bes,#shop-modal,.shop-win,.npc-ver,.ec-grupo,.app-body,.enc-form,.enc-out,.vec-out,.vec-list,.ce-app,.tk-app,#sim,.sec-art,.for-dj,.hz-px,.cr-empty,.rr-pie,.lb,.ex,.ed-mapa,.lo-abrir-ficha,.sr-only,.energy-bar'''
+.herr,.bes,#shop-modal,.shop-win,.npc-ver,.ec-grupo,.app-body,.enc-form,.enc-calc,.fv,.enc-out,.vec-out,.vec-list,.ce-app,.tk-app,#sim,.sec-art,.for-dj,.hz-px,.cr-empty,.rr-pie,.lb,.ex,.ed-mapa,.lo-abrir-ficha,.sr-only,.energy-bar'''
 
 
 PAPEL = [  # (empieza por, qué se imprime en su lugar; None = se quita)

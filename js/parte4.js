@@ -7,13 +7,17 @@ const CLS=D.C,EN=D.E,WP=D.W,IT=D.I.slice(),AR=D.A;
 const ACOMP=[{"id": "npc-aster", "n": "Aster", "cl": "Observador", "pg": 10, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Psíquico", "esp": "Carta del cielo: una vez por combate, revela la debilidad de un enemigo; el siguiente ataque contra él hace +2.", "hab": {"n": "Alineación de los astros", "d": "Elige un enemigo: el siguiente ataque de un aliado contra él ignora su armadura y hace +2 de daño.", "p": false, "mis": "El ritual de los astrónomos"}}, {"id": "npc-audrey", "n": "Audrey", "cl": "Acumulador", "pg": 14, "ar": 1, "d": 4, "dmg": "1d4", "dt": "Contundente", "esp": "Lata de consejo: una vez por combate, un aliado recupera 1d4 PG o pierde 1 de Estrés.", "hab": null}, {"id": "npc-dan", "n": "Dan", "cl": "Cotilla", "pg": 12, "ar": 0, "d": 6, "dmg": "1d6", "dt": "Contundente", "esp": "Sonrisa enorme: un enemigo que lo ataque tira Control (12) o pierde su siguiente acción mirándolo.", "hab": {"n": "Partida a dobles", "d": "Cuando tú y otro aliado (o tu acompañante) golpeáis al mismo enemigo en la misma ronda, el segundo golpe hace +1 de daño.", "p": true, "mis": "La consola de Dan"}}, {"id": "npc-ernest", "n": "Ernest", "cl": "Sintonizado", "pg": 10, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Psíquico", "esp": "Canción del callejón: todos los aliados pierden 1 de Estrés. Al final de su turno su gato araña a un enemigo (1d2).", "hab": {"n": "Estribillo pegadizo", "d": "Tarareas la canción de Ernest: todos los aliados pierden 1 de Estrés y un enemigo tira Control (12); si falla, queda Aturdido y pierde su siguiente acción.", "p": false, "mis": "Rescatar a Ernest"}}, {"id": "npc-hellen", "n": "Hellen", "cl": "Cocinero", "pg": 14, "ar": 0, "d": 6, "dmg": "1d6", "dt": "Cortante", "esp": "Cuchilla de carnicero: si saca el máximo, el enemigo queda Sangrando.", "hab": {"n": "Hierbas del jardín", "d": "Lo que cocinas lleva hierbas de Hellen: cada plato cura 1 PG más y quita Envenenado a quien se lo coma.", "p": true, "mis": "El jardín de Hellen"}}, {"id": "npc-joel", "n": "Joel", "cl": "Ingenioso", "pg": 8, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Contundente", "esp": "Tirachinas: ataca a distancia. Una vez por combate distrae a un enemigo, que ataca a Joel en vez de a otro.", "hab": null}, {"id": "npc-leigh", "n": "Leigh", "cl": "Fracturado", "pg": 16, "ar": 1, "d": 8, "dmg": "1d8", "dt": "Cortante", "esp": "Bestia sonriente: por debajo de la mitad de sus PG, sus ataques hacen +2 pero gana 1 de Estrés el grupo.", "hab": {"n": "La sonrisa de la bestia", "d": "Dejas salir algo de la Grinning Beast: tu siguiente ataque de este combate hace +1d4 de daño y ganas 1 de Estrés.", "p": false, "mis": "El teléfono de Leigh"}}, {"id": "npc-lyle", "n": "Lyle", "cl": "Observador", "pg": 10, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Contundente", "esp": "Flash: un enemigo queda Cegado hasta el final de la ronda (una vez por combate).", "hab": {"n": "Instantánea", "d": "Sacas una foto con la cámara de Lyle: el DJ te dice los PG y las debilidades de un enemigo, y el siguiente ataque de un aliado contra él tiene ventaja.", "p": false, "mis": "Los besos de Lyle"}}, {"id": "npc-monty-y-xaria", "n": "Monty y Xaria", "cl": "Insomne", "pg": 14, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Psíquico", "esp": "A dúo: atacan dos veces con 1d4; si los dos golpes aciertan al mismo enemigo, este tira Control (12) o queda en Pánico.", "hab": {"n": "Velada gótica", "d": "Mientras estés por debajo de la mitad de tus PG, cada vez que ganes Estrés ganas 1 menos.", "p": true, "mis": "Los góticos"}}, {"id": "npc-morton", "n": "Morton", "cl": "Carroñero", "pg": 12, "ar": 1, "d": 6, "dmg": "1d6", "dt": "Contundente", "esp": "Montón de chatarra: lanza basura a un enemigo (1d4, a distancia) en vez de atacar.", "hab": {"n": "Chatarra útil", "d": "Conviertes un trasto del inventario en un arrojadizo improvisado: 1d6 Contundente a cualquier enemigo. El trasto se pierde.", "p": false, "mis": "La chatarra de Morton"}}, {"id": "npc-papineau", "n": "Papineau", "cl": "Conserje", "pg": 18, "ar": 1, "d": 6, "dmg": "1d6", "dt": "Contundente", "esp": "Fregona: barre el suelo; el siguiente ataque cuerpo a cuerpo de un enemigo contra el grupo hace la mitad.", "hab": null}, {"id": "npc-phillippe", "n": "Phillippe", "cl": "Exterminador", "pg": 12, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Ácido", "esp": "Esporas: un enemigo tira Fuerza (12) o queda Envenenado.", "hab": {"n": "Esporas amigas", "d": "Sueltas las esporas que te dio Phillippe: cada enemigo tira Fuerza (12) o queda Envenenado; los aliados no se ven afectados.", "p": false, "mis": "Rescate en la Guarida Fúngica"}}, {"id": "npc-nino-rata", "n": "Niño Rata", "cl": "Cuidador", "pg": 10, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Punzante", "esp": "Mordisco de alcantarilla: si saca el máximo, el enemigo queda Envenenado.", "hab": {"n": "Hermanos de alcantarilla", "d": "Tus criaturas compañeras tienen +2 PG máximos y las ratas del edificio nunca te atacan primero.", "p": true, "mis": "El niño rata"}}, {"id": "npc-las-cucarachas", "n": "Las Cucarachas", "cl": "Acumulador", "pg": 12, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Punzante", "esp": "Enjambre: ataca a dos enemigos distintos con 1d2 cada uno. Resistentes a Contundente.", "hab": null}, {"id": "npc-sophie", "n": "Sophie", "cl": "Cuidador", "pg": 8, "ar": 0, "d": 4, "dmg": "1d4", "dt": "Contundente", "esp": "¿Has visto a mi mamá?: una vez por combate, un aliado Caído se levanta con 1 PG.", "hab": {"n": "Reencuentro", "d": "Una vez por combate: un aliado Caído se levanta con 1d4 PG y pierde 2 de Estrés.", "p": false, "mis": "La niña perdida"}}, {"id": "npc-la-arana", "n": "La Araña", "cl": "Ingenioso", "pg": 14, "ar": 1, "d": 6, "dmg": "1d6", "dt": "Punzante", "esp": "Seda antigua: un enemigo queda Ralentizado hasta el final de la ronda siguiente.", "hab": {"n": "Telaraña antigua", "d": "Tejes un hilo con lo que aprendiste del caparazón: un enemigo tira Destreza (12); si falla, queda atrapado en la tela (Aturdido) y pierde su siguiente acción.", "p": false, "mis": "El encargo del Spider Husk"}}, {"id": "npc-spine", "n": "Spine", "cl": "Resiliente", "pg": 16, "ar": 1, "d": 6, "dmg": "1d6", "dt": "Punzante", "esp": "Espinas: quien la ataque cuerpo a cuerpo recibe 1 de daño. Solo puede luchar en el Meat World.", "hab": null}];
 ACOMP.forEach(a=>{if(!a.hab)return;const c=Object.values(CLS).find(x=>x.n===a.cl);if(c&&!c.skills.some(s=>s.n===a.hab.n))c.skills.push({n:a.hab.n,d:a.hab.d,p:a.hab.p,acomp:a.n,mis:a.hab.mis})});
 IT.push({n:'Cinta americana',k:'repair',uses:'1',d:'Repara un arma rota (una vez por arma).'});
-const CURE_FIX={'Gotas para los ojos':['Cegado'],'Sales aromáticas':['Pánico'],'Desinfectante':[],'Alcohol desinfectante':[],'Bálsamo curador':['Sangrando','Ardiendo'],'Antídoto':['Envenenado'],'Vendas':['Sangrando'],'Botiquín básico':['Sangrando']};
+const CURE_FIX={'Gotas para los ojos':['Cegado'],'Sales aromáticas':['Pánico'],'Desinfectante':['Envenenado'],'Alcohol desinfectante':['Envenenado'],'Bálsamo curador':['Sangrando','Ardiendo'],'Antídoto':['Envenenado'],'Vendas':['Sangrando'],'Botiquín básico':['Sangrando']};
 // objetos cuyo tipo de daño o alcance no coincidía con su propia descripción
 const OBJ_FIX={'Explosivo artesanal':{dt:'Explosivo',area:true},'Granada de fragmentación':{dt:'Explosivo',area:true},'Bomba de coágulo':{dt:'Explosivo',area:true},'Súper explosivo':{dt:'Explosivo',area:true},'Tenedor de mesa':{dt:'Cortante'},'Dardo arrojadizo':{dt:'Cortante',dice:'1d8'}};
 IT.forEach(i=>{for(const k in OBJ_FIX)if(i.n.startsWith(k))Object.assign(i,OBJ_FIX[k])});
 // fuera la tabla de recompensas; y las fases sueltas llevan el nombre de su enemigo
 for(let k=EN.length;k--;)if(EN[k].n==='Recompensas del Tejado')EN.splice(k,1);
 EN.forEach(e=>{if(/^(Fase \d|Cuerpo$|Cola$|Segmento)/.test(e.n)){const m=/^(Fase \d) · (.+)$/.exec(e.n);e.n=m?m[2]+' ('+m[1].toLowerCase()+')':e.z.split(' (')[0].split(' / ').pop()+' · '+e.n.charAt(0).toLowerCase()+e.n.slice(1)}});
+// jefes que actúan dos veces por ronda contra 3 jugadores o más
+const JEFES=new Set(["Taxidermy (fase 1)", "Rogue Taxidermy (fase 3)", "Cuerpo de la Hidra (núcleo central)", "Shutterbug · fase 1", "Shutterbug · fase 2", "Hellride Jefe Principal", "Stargazer (Edwin)", "Pompom", "Taxidermy", "Rogue Taxidermy", "Bestia Sonriente (Grinning Beast · Leigh)", "Hidra (cuerpo)", "Shutterbug (Lyle)", "Shutterbug (Lyle) · fase 2", "Eugene (cuerpo)", "Nestor (cabeza)", "Typewrither", "Typewrither maldito", "Drowning (el Ahogamiento)", "Rey de las Ratas (Fabrice)", "Mano de Gusano", "Face Taker · Fase 3", "Crimson Bloom", "Obsession (La Obsesión)", "La Mano Rastreadora (Crawling Hand)", "Tanque (Tank)", "Sr. Henderson / Excavador de Trincheras (Trench Digger)", "El Conserje (Janitor)", "Dustin", "Famine", "Argot Jefe Opcional", "Boss Tick", "Furnace Jefe Opcional", "Boiler Beast Jefe de Persecución", "Sewer Beast Jefe", "Fangipede Jefe Opcional", "Spore Mother Jefa", "Swordmaster Comatus Jefe Opcional / Aliado", "Cop Car Jefe Opcional", "SWAT Truck Jefe Opcional", "Hellride · exterior", "Elevator Thing Jefe Opcional", "Wilhelmina Jefa", "Olm Jefe de Persecución", "Electrophage Jefe Final", "Underbite Jefe", "Meat Worm Jefe", "Hunger Jefe Final", "***** Jefe Final", "Chorus of One 1 Astrónomo", "Unholy Duet 2 Astrónomos", "Discordant Triune 3 Astrónomos", "Chaos Quartet 4 Astrónomos", "Exalted Four Jefe Final", "Hellride · interior"]);EN.forEach(e=>{e.jefe=JEFES.has(e.n)});
+// untar un arma
+IT.push({n:'Gasolina',k:'mod',dt:'Fuego',uses:'1',d:'Untar un arma: tus 3 próximos ataques cuerpo a cuerpo hacen daño de Fuego.'},{n:'Desatascador',k:'mod',dt:'Ácido',uses:'1',d:'Untar un arma: tus 3 próximos ataques cuerpo a cuerpo hacen daño Ácido.'},{n:'Batería recargable',k:'mod',dt:'Eléctrico',uses:'1',d:'Electrificar un arma: tus 3 próximos ataques cuerpo a cuerpo hacen daño Eléctrico.'});
 IT.forEach(i=>{for(const k in CURE_FIX)if(i.n.startsWith(k))i.cures=CURE_FIX[k];});
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿?¡!]/g,'').trim();
 const rnd=n=>1+Math.floor(Math.random()*n);
@@ -21,6 +25,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const sleep=ms=>new Promise(r=>setTimeout(r,window.SIM_FAST?5:ms));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const DOT=['Sangrando','Ardiendo','Envenenado'];
+const limE=u=>u.a.c+2; // límite de Estrés: Control + 2
+const DT2=w=>/^(Bastón paralizante|Electropincho)/.test(w.n)?'Eléctrico':/^(Hellsword|Furnace Edge)/.test(w.n)?'Fuego':'';
 const ALIAS={Aturdido:['Aturdido','Paralizado','Congelado','Inmovilizado','Dormido','Sueño'],Pánico:['Pánico','Confusión'],Ardiendo:['Ardiendo','Fuego'],Corroído:['Corroído','Ácido'],Envenenado:['Envenenado','Veneno'],Sangrando:['Sangrando'],Cegado:['Cegado'],Ralentizado:['Ralentizado'],Furia:['Furia'],Encanto:['Encanto'],Sueño:['Sueño']};
 function dice(s){const m=/^(\d+)d(\d+)(?:\+(\d+))?$/.exec(s||'1d4')||[0,1,4,0];return{n:+m[1],s:+m[2],b:+(m[3]||0)}}
 function rollD(s){const d=dice(s),r=[];for(let i=0;i<d.n;i++)r.push(rnd(d.s));return{r,t:r.reduce((a,b)=>a+b,0)+d.b,max:d.n*d.s+d.b,s:d.s}}
@@ -120,17 +126,17 @@ function addState(u,st,src){
 function addStress(u,n,horror){
   if(u.kind!=='p'||n<=0)return;
   if(u.noSt===C.round){log(u.name+' (Ojeras de acero) ignora '+n+' de Estrés.','note');return}
-  if(u.cls==='sintonizado')n+=1;
+  if(u.cls==='sintonizado'&&!u.used.sint){u.used.sint=1;n+=1;}
   if(has(u.cfg,'Velada gótica')&&u.hp<u.max/2){n-=1;log(u.name+' (Velada gótica) gana 1 de Estrés menos.','note');if(n<=0)return}
   if(has(u.cfg,'Resistencia al Estrés')&&!u.used.res){u.used.res=1;log(u.name+' ignora el Estrés (Resistencia al Estrés).','note');return}
   if(horror&&has(u.cfg,'Resistencia al pánico')){const t=d20(u.a.c);if(t.total>=t.dc){n=Math.floor(n/2);log(u.name+' supera Control ('+t.total+') y reduce el Estrés a la mitad.','note');}}
-  u.stress+=n;log(u.name+' gana '+n+' de Estrés ('+u.stress+'/'+u.a.c+').','stress');flash(u.id,'+'+n+' Estrés','st');
-  if(u.stress>=u.a.c){log('⚠ '+u.name+' alcanza su Control: se dispara un FALLOUT (tira en las tablas del libro). El Estrés vuelve a 0.','fallout');u.stress=0;}
+  u.stress+=n;log(u.name+' gana '+n+' de Estrés ('+u.stress+'/'+limE(u)+').','stress');flash(u.id,'+'+n+' Estrés','st');
+  if(u.stress>=limE(u)){if(u.used.col){u.stress=limE(u)-1;log(u.name+' ya ha tenido un Colapso hoy: su Estrés se queda en '+u.stress+'.','note');}else{u.used.col=1;log('⚠ '+u.name+' llega a su límite de Estrés: sufre un COLAPSO (tira en las tablas del manual). El Estrés vuelve a 0.','fallout');u.stress=0;}}
 }
 /* ───────── tiradas ───────── */
 function d20(attr,adv,dis,dc0){
   const die=rnd(20),A=!!adv&&!dis,Dd=!!dis&&!adv;
-  return{die,all:[die],total:die+(attr||0),attr:attr||0,mode:A?'ventaja':Dd?'desventaja':'',dc:A?8:Dd?16:(dc0||12)};
+  return{die,all:[die],total:die+(attr||0),attr:attr||0,mode:A?'ventaja':Dd?'desventaja':'',dc:(dc0||12)+(A?-4:Dd?4:0)};
 }
 const dlabel=t=>'d20 '+t.die+(t.attr?(t.attr>0?' + ':' − ')+Math.abs(t.attr):'')+' = '+t.total+' (dificultad '+t.dc+(t.mode?', '+t.mode:'')+')';
 /* ───────── daño ───────── */
@@ -173,7 +179,7 @@ let pendingCounter=null;
 function fall(u){
   u.fallen=true;u.hp=0;
   log('🩸 '+u.name+' queda CAÍDO y sufre una herida crítica (elige el DJ). Si algo le ataca, muere.','kill');
-  addStress(u,rnd(4));
+  addStress(u,2);
   if(has(u.cfg,'El visitante me conoce')&&!u.used.visit){u.used.visit=1;const t=d20(u.a.c);log(u.name+' (El visitante me conoce) tira Control: '+dlabel(t)+'.','note');if(t.total>=t.dc){u.fallen=false;u.hp=1;log('El Visitante devuelve a '+u.name+' a 1 PG.','heal');}}
 }
 function healU(u,n){const o=u.hp;u.hp=Math.min(u.max,u.hp+n);if(u.hp>0)u.fallen=false;if(u.auto)u.auto=0;flash(u.id,'+'+(u.hp-o),'heal');return u.hp-o}
@@ -191,8 +197,8 @@ function calcAttack(u,w,t,o){
   let reroll=false;
   if(has(u.cfg,'Ya lo vi antes')&&!u.used.reroll&&base<=Math.ceil(r.max/4)&&w.fixed==null){u.used.reroll=1;const x=rollD(w.dice);reroll=base+' → '+x.t;rolls.push(...x.r);base=x.t;}
   const natural=base,notes=[];
-  const weak=t.w.includes(dt),res=t.r.includes(dt);
-  if(weak){base*=2;notes.push('Débil a '+dt+' ×2')}
+  const d2=DT2(w),weak2=!!d2&&!t.w.includes(dt)&&t.w.includes(d2),weak=weak2||t.w.includes(dt),res=!weak&&t.r.includes(dt);
+  if(weak){base*=2;notes.push('Débil a '+(weak2?d2:dt)+' ×2')}
   else if(res){base=Math.max(1,Math.floor(base/2));notes.push('Resistente a '+dt+' ÷2')}
   let bonus=0;
   if(u.s['Furia']){bonus+=2;notes.push('+2 Furia')}if(u.ultForm){bonus+=4;notes.push('+4 verdadera forma')}if(u.borrow&&w.melee){bonus+=2;notes.push('+2 forma prestada')}if(has(u.cfg,'Plagas, no monstruos')&&isPest(t)){bonus+=1;notes.push('+1 plaga')}
@@ -226,7 +232,7 @@ function playerHit(u,t,w,o){
     if(w.onmaxhalf&&a.natural>=a.max&&t.hp<t.max/2)addState(t,w.onmaxhalf,w.n);
     if(w.onmax&&a.natural>=a.max)addState(t,w.onmax,w.n);
     (w.fx||[]).forEach(f=>{if(rnd(100)<=f.pct)addState(t,f.st,w.n)});
-    if(u.mod&&u.mod.uses>0&&w.melee){if(rnd(100)<=50)addState(t,u.mod.dt==='Fuego'?'Ardiendo':'Corroído','Arma modificada');u.mod.uses--;}
+    if(u.mod&&u.mod.uses>0&&w.melee){if(!u.mod.un&&u.mod.dt!=='Eléctrico'&&rnd(100)<=50)addState(t,u.mod.dt==='Fuego'?'Ardiendo':'Corroído','Arma modificada');u.mod.uses--;}
   }
   if(w.frag&&w.n!=='Manos vacías'&&!(has(u.cfg,'Manos de cocina')&&/cuchill|sart|navaj|machete|hacha/i.test(w.n))){const lim=has(u.cfg,'Nada se rompe del todo')?3:2;u.ones=u.ones||{};u.ones[w.n]=a.natural===1?(u.ones[w.n]||0)+1:0;if(u.ones[w.n]>=lim){u.ones[w.n]=0;u.broken[w.n]=true;log('🔧 '+w.n+' se rompe ('+lim+' unos seguidos). Repárala con una cinta americana.','warn');}else if(u.ones[w.n]>0)log('⚠ '+w.n+': '+u.ones[w.n]+' uno(s) seguido(s); con '+lim+' se rompe.','warn');}
   if(w.notes&&/Aturdir/.test(w.notes)&&/50%/.test(w.notes)&&t.hp<t.max/2&&!t.dead&&rnd(100)<=50)addState(t,'Aturdido',w.n);
@@ -253,7 +259,7 @@ function companionsAttack(u,t,n,o){
 function endAct(u,free){if(!free){if(u.tres&&!u.second&&!u.lost&&!C.over){u.second=true;log(u.name+' (Tres días despierto) tiene una segunda acción.','note');}else{u.acted=true;C.act++;}}checkEnd();R();}
 function finCombate(){C.P.filter(alive).forEach(u=>{
   if(has(u.cfg,'Carne que se cierra')&&u.fo>=2&&!u.fallen&&u.hp<u.max){u.hp++;log(u.name+' (Carne que se cierra) recupera 1 PG.','heal');}
-  if(u.tres){u.tres=false;addStress(u,rnd(6));}
+  if(u.tres){u.tres=false;addStress(u,2);}
 });}
 function checkEnd(){
   if(C.over)return true;
@@ -271,7 +277,7 @@ async function pickEnemy(txt,filter){
 }
 async function pickAlly(txt,filter,self){
   const L=C.P.filter(u=>alive(u)&&(!filter||filter(u)));
-  const id=await choose(txt||'¿A qué aliado?',L.map(u=>({label:esc(u.name)+(u.fallen?' (Caído)':''),sub:u.hp+'/'+u.max+' PG · Estrés '+u.stress+'/'+u.a.c,val:u.id})));
+  const id=await choose(txt||'¿A qué aliado?',L.map(u=>({label:esc(u.name)+(u.fallen?' (Caído)':''),sub:u.hp+'/'+u.max+' PG · Estrés '+u.stress+'/'+limE(u),val:u.id})));
   return id?unitOf(id):null;
 }
 function pieceAtks(u){const out=[];const cf=u.cfg||u;for(const sl in (cf.armor||{})){const a=AR.find(z=>z.n===cf.armor[sl]&&z.slot===sl);if(!a)continue;const m=/[Dd]a el ataque ([^(]+?) \((\d+d\d+(?:\+\d+)?) ([A-Za-zÁÉÍÓÚáéíóú]+)/.exec(a.eff||'');if(m)out.push({...WP[0],n:m[1].trim(),full:m[1].trim()+' ('+a.n+')',dice:m[2],fixed:null,dt:m[3],melee:true,ext:false,frag:false,notes:'Ataque de '+a.n,src:a.n});}return out}
@@ -329,6 +335,7 @@ async function applyItem(u,it,by,pre){
     setLast({who:by.name,title:by.name+' lanza '+nm,dice:dsp,res:'dado '+r.t+' (daño '+it.dt+') '+(it.area?'· área: '+targets.length+' enemigos':''),out:targets.map(e=>e.name+': '+e.hp+'/'+e.max).join(' · '),ok:true});
     return true;
   }
+  if(it.k==='mod'){by.mod={dt:it.dt,uses:3,un:1};log(by.name+' prepara su arma con '+nm+': 3 ataques cuerpo a cuerpo de '+it.dt+'.','note');return true}
   if(it.k==='repair'){
     const r=await repairW(by);return r===false?false:true;
   }
@@ -341,7 +348,7 @@ async function applyItem(u,it,by,pre){
     if(it.dice){const r=rollD(it.dice);if(has(by.cfg,'Hierbas del jardín')&&!/venda|botiqu|kit|spray|medic|analg|ant[ií]|sutur|t[oó]nico|elixir|estimul|pastilla|jeringa|vendaje|desinfect/i.test(nm)){r.t+=1;if(tg.s['Envenenado'])delete tg.s['Envenenado'];log('(Hierbas del jardín) la comida cura 1 PG más y quita Envenenado.','note');}if(by!==tg&&has(by.cfg,'Buen provecho')&&!/venda|botiqu|kit|spray|medic|analg|ant[ií]|sutur|t[oó]nico|elixir|estimul|pastilla|jeringa|vendaje|desinfect/i.test(nm)){r.t+=2;log('(Buen provecho) la comida cura 2 PG más.','note');}const g=healU(tg,r.t);msg.push('+'+g+' PG (dado '+r.r.join('+')+')');setLast({who:by.name,title:nm+' → '+tg.name,dice:r.r,res:'recupera '+r.t+' PG',out:tg.name+': '+tg.hp+'/'+tg.max+' PG',ok:true});}
     if(it.k==='energy'||it.amt_e){const a=it.amt||it.amt_e||1;tg.en=Math.min(5,tg.en+a);msg.push('+'+a+' Energía');}
     (it.cures||[]).forEach(s=>{if(tg.s[s]){delete tg.s[s];msg.push('quita '+s)}});
-    if(/Pastilla de combate/.test(nm))addStress(tg,rnd(4));if(/Estimulante/.test(nm)){tg.cfg.dis2=true}
+    if(/Pastilla de combate/.test(nm))addStress(tg,2);if(/Estimulante/.test(nm)){tg.cfg.dis2=true}
     log(by.name+' usa '+nm+' en '+tg.name+': '+msg.join(', ')+'.','heal');return true;
   }
   return false;
@@ -391,14 +398,14 @@ const eSave=(t,what)=>{const r=d20(0);log(t.name+' tira '+what+': '+r.die+' vs 1
 const FUERA=['Memoria fotografica','Escucha detras de la puerta','Hurgar en los restos','Fumigar','Mesa para todos','Percepcion alterada','Siempre hay mas','Tengo justo lo que hace falta'];
 async function needW(u,dt,txt){const w=curW(u);if((dt&&w.dt!==dt)||(w.melee&&u.pos==='B'&&!w.ext)){await choose('No puedes',[],{sub:txt});return null}return w}
 window.LO_SIM={EN,CLS,leeFicha:()=>leeFicha(),
-  resumen(F){const p=desdeFicha(F);const d=derived(p);return{name:p.name||'Sin nombre',cls:(CLS[p.cls]||{}).n||'',max:d.hpMax,hp:(F.pg!=null&&F.pg!=='')?Math.min(+F.pg,d.hpMax):d.hpMax,stress:+F.stress||0,ctl:d.a.c,en:F.energy!=null?+F.energy:5,ar:d.ar}},
+  resumen(F){const p=desdeFicha(F);const d=derived(p);return{name:p.name||'Sin nombre',cls:(CLS[p.cls]||{}).n||'',max:d.hpMax,hp:(F.pg!=null&&F.pg!=='')?Math.min(+F.pg,d.hpMax):d.hpMax,stress:+F.stress||0,ctl:d.a.c+2,en:F.energy!=null?+F.energy:5,ar:d.ar}},
   addEnemies(L){L.forEach(i=>{const base=EN[i];if(!base)return;S.enemies.push({id:'e'+(S.uid++),base:i,name:base.n,pg:base.pg,ar:base.ar,dmg:base.dmg,dt:base.dt,hits:base.hits,fx:base.fx,stress:base.stress,w:base.w,r:base.r,ranged:base.ranged,sp:base.sp,ci:base.ci,fi:base.fi||0,atks:base.atks||[],nx:base.nx==null?null:base.nx,thr:base.thr||null})});if(S.view!=='setup')S.view='setup';renumber();render();},
   clearEnemies(){S.enemies=[];render();}};
 async function actSkill(u,skill,free){
   const n=norm(skill.n);const is=k=>n.startsWith(norm(k));
-  if(skill.u){if((+u.cfg.dia||1)<9){await choose('Aún no',[],{sub:'Las habilidades definitivas se desbloquean el día 9.'});return}if(((u.cfg.mirado==='con'?1:0)+(+u.cfg.foExtra||0))<1){await choose('Aún no',[],{sub:'La definitiva necesita al menos 1 Colapso de la Tabla B.'});return}if(u.used.ult){await choose('Ya usada',[],{sub:'La definitiva solo se usa una vez en toda la campaña.'});return}if(u.en<5){await choose('Sin Energía',[],{sub:'La definitiva necesita las 5 Energía.'});return}
+  if(skill.u){if((+u.cfg.dia||1)<(((u.cfg.mirado==='con'?1:0)+(+u.cfg.foExtra||0))>0?9:12)){await choose('Aún no',[],{sub:'La definitiva se desbloquea el día 9 si ya has sufrido algún Colapso, o el día 12 si no.'});return}if(u.used.ult){await choose('Ya usada',[],{sub:'La definitiva solo se usa una vez en toda la campaña.'});return}if(u.en<5){await choose('Sin Energía',[],{sub:'La definitiva necesita las 5 Energía.'});return}
     u.used.ult=1;u.en=0;u.lost=2;let txt=skill.d;
-    if(is('Abrir la frecuencia')){C.E.filter(e=>!e.dead).forEach(e=>{const r=rnd(6)+rnd(6),b=e.hp;hurt(e,r,{src:u});addState(e,'Pánico',skill.n);log(e.name+' recibe '+r+' ('+b+'→'+e.hp+').','atk')});u.stress=Math.max(u.stress,u.a.c-1);}
+    if(is('Abrir la frecuencia')){C.E.filter(e=>!e.dead).forEach(e=>{const r=rnd(6)+rnd(6),b=e.hp;hurt(e,r,{src:u});addState(e,'Pánico',skill.n);log(e.name+' recibe '+r+' ('+b+'→'+e.hp+').','atk')});u.stress=Math.max(u.stress,limE(u)-1);}
     else if(is('Desinfeccion total')){C.E.filter(e=>!e.dead).forEach(e=>{addState(e,'Envenenado',skill.n);addState(e,'Envenenado',skill.n);addState(e,'Envenenado',skill.n);addState(e,'Corroído',skill.n)});}
     else if(is('Banquete final')){C.P.filter(alive).forEach(a=>{a.hp=a.max;a.fallen=false;a.stress=0;a.s={}});}
     else if(is('Cierre del edificio')){C.E.filter(e=>!e.dead).forEach(e=>addState(e,'Aturdido',skill.n));}
@@ -423,17 +430,17 @@ async function actSkill(u,skill,free){
   }else if(is('Primer muro')){u.en--;u.muro=true;log(u.name+' se prepara para absorber el primer ataque dirigido a un aliado.','note');act=false;}
   else if(is('Provocar')){const t=await pickEnemy();if(!t)return;u.en--;const r=d20(0);log(u.name+' provoca a '+t.name+': Control del enemigo '+r.die+' vs 12 → '+(r.die>=12?'resiste':'atacará a '+u.name)+'.','note');if(r.die<12)t.taunt=u.id;setLast({who:u.name,title:'Provocar a '+t.name,dice:r.all,res:'d20 '+r.die+' vs 12',out:r.die>=12?'Resiste':'Te atacará',ok:r.die<12});}
   else if(is('Trampa improvisada')){u.en--;u.trap=true;log(u.name+' prepara una trampa: el primer enemigo que le ataque tirará Destreza (12) o recibirá 1d10 y quedará Aturdido.','note');}
-  else if(is('Modificar arma')){const el=await choose('Efecto elemental',[{label:'Fuego',val:'Fuego'},{label:'Ácido',val:'Ácido'}]);if(!el)return;u.en--;u.mod={dt:el,uses:3};log(u.name+' modifica su arma con '+el+' (3 usos).','note');}
+  else if(is('Modificar arma')){const el=await choose('Efecto elemental',[{label:'Fuego',val:'Fuego'},{label:'Ácido',val:'Ácido'},{label:'Eléctrico',val:'Eléctrico'}]);if(!el)return;u.en--;u.mod={dt:el,uses:3};log(u.name+' modifica su arma con '+el+' (3 usos).','note');}
   else if(is('Centro de mando')){
     const al=await pickAlly('¿Qué aliado ataca contigo?',x=>x!==u&&stand(x)&&x.eq===u.eq&&x.pos===u.pos);if(!al){return}
     const t=await pickEnemy();if(!t)return;u.en--;playerHit(u,t,w);if(!t.dead)playerHit(al,t,curW(al));
   }
   else if(is('Punto debil')){const t=await pickEnemy('¿A quién observar?');if(!t)return;u.en--;u.pw=t.id;log(u.name+' observa a '+t.name+': su próximo ataque contra él ignora armadura.','note');}
-  else if(is('Diagnostico rapido')){const t=await choose('¿A quién?',[...C.P.filter(alive).map(x=>({label:esc(x.name),val:x.id})),...C.E.filter(e=>!e.dead).map(x=>({label:esc(x.name),val:x.id}))]);if(!t)return;const x=unitOf(t);u.en--;log('Diagnóstico de '+x.name+': '+x.hp+'/'+x.max+' PG · armadura '+armorOf(x)+' · estados: '+(Object.keys(x.s).join(', ')||'ninguno')+(x.kind==='p'?' · Estrés '+x.stress+'/'+x.a.c:'')+'.','note');}
+  else if(is('Diagnostico rapido')){const t=await choose('¿A quién?',[...C.P.filter(alive).map(x=>({label:esc(x.name),val:x.id})),...C.E.filter(e=>!e.dead).map(x=>({label:esc(x.name),val:x.id}))]);if(!t)return;const x=unitOf(t);u.en--;log('Diagnóstico de '+x.name+': '+x.hp+'/'+x.max+' PG · armadura '+armorOf(x)+' · estados: '+(Object.keys(x.s).join(', ')||'ninguno')+(x.kind==='p'?' · Estrés '+x.stress+'/'+limE(x):'')+'.','note');}
   else if(is('Instrucciones tacticas')){const al=await pickAlly('¿A quién das instrucciones?',x=>x!==u&&stand(x));if(!al)return;u.en--;al.adv=true;log(u.name+' guía a '+al.name+': ventaja en su próxima acción.','note');}
   else if(is('Calma en el caos')){const al=await pickAlly('¿A quién calmas?',x=>stand(x)&&!u.calmed[x.id]&&x.stress>0);if(!al)return;u.en--;u.calmed[al.id]=1;al.stress--;log(u.name+' calma a '+al.name+': −1 Estrés.','heal');flash(al.id,'−1 Estrés','heal');act=false;}
   else if(is('Proyeccion de horror')){const t=await pickEnemy();if(!t)return;u.en--;const r=d20(0);log(u.name+' proyecta un horror en '+t.name+': Control del enemigo '+r.die+' vs 12 → '+(r.die>=12?'resiste':'Aturdido')+'.','note');if(r.die<12)addState(t,'Aturdido','Proyección');}
-  else if(is('Absorber estres')){const al=await pickAlly('¿Estrés de quién?',x=>x!==u&&alive(x)&&x.stress>0);if(!al)return;u.en--;const s=al.stress;al.stress=0;addStress(u,s);log(u.name+' absorbe '+s+' de Estrés de '+al.name+'.','note');}
+  else if(is('Absorber estres')){if(u.used.abs){await choose('Ya usada',[],{sub:'Solo una vez al día.'});return}const al=await pickAlly('¿Estrés de quién?',x=>x!==u&&alive(x)&&x.stress>0);if(!al)return;u.en--;u.used.abs=1;const s=Math.min(3,al.stress);al.stress-=s;addStress(u,s);log(u.name+' absorbe '+s+' de Estrés de '+al.name+'.','note');}
   else if(is('Llamada en la oscuridad')){const t=await pickEnemy();if(!t)return;u.en--;const r=d20(u.a.c);log(u.name+' llama a '+t.name+': '+dlabel(r)+' → '+(r.total>=r.dc?'se calma':'no funciona')+'.','note');if(r.total>=r.dc)t.calm=1;setLast({who:u.name,title:'Llamada en la oscuridad',dice:r.all,res:dlabel(r),out:r.total>=r.dc?'No atacará este turno':'Falla',ok:r.total>=r.dc});}
   else if(is('Ven aqui')){const t=await pickEnemy();if(!t)return;u.en--;companionsAttack(u,t,1);act=false;}
   else if(is('Comida para todos')){u.en--;u.comp.forEach(c=>c.hp=c.max);log(u.name+' da de comer a sus criaturas: PG completos.','heal');}
@@ -443,7 +450,7 @@ async function actSkill(u,skill,free){
   else if(is('Senuelo')){u.en--;u.decoy=true;log('Una criatura de '+u.name+' hace de señuelo esta ronda.','note');}
   else if(is('Distribucion de emergencia')){
     u.en--;for(let k=0;k<3;k++){
-      const L=u.items.filter(i=>i.q>0&&i.k!=='attack'&&i.k!=='repair');if(!L.length)break;
+      const L=u.items.filter(i=>i.q>0&&i.k!=='attack'&&i.k!=='repair'&&i.k!=='mod');if(!L.length)break;
       const i=await choose('Objeto '+(k+1)+' de 3',[...L.map((x,j)=>({label:esc(x.n)+' ×'+x.q,val:j})),{label:'Terminar',val:-1,cls:'ghost'}],{cancel:false});
       if(i==null||i<0)break;const it=L[i];const ok2=await applyItem(u,it,u);if(ok2!==false)consume(u,it);
     }
@@ -454,14 +461,14 @@ async function actSkill(u,skill,free){
     const r=d20(u.a.c);log(u.name+' ofrece '+L[i].n+' a '+t.name+': '+dlabel(r)+'.','note');
     if(r.total>=r.dc){await applyItem(u,{...L[i],area:false},u,t);consume(u,L[i]);}else log('El enemigo no lo acepta.','note');
   }
-  else if(is('Microsueno')){u.en--;u.en=Math.min(5,u.en+2);addStress(u,3);log(u.name+' echa un microsueño: +2 Energía, +3 Estrés.','note');}
+  else if(is('Microsueno')){u.en--;u.en=Math.min(5,u.en+2);addStress(u,2);log(u.name+' echa un microsueño: +2 Energía, +2 Estrés.','note');}
   else if(is('Colapso controlado')){u.en--;u.en=Math.min(5,u.en+2);u.stress=Math.max(0,u.stress-1);u.dis=true;log(u.name+' colapsa de forma controlada: +2 Energía, −1 Estrés, desventaja física hasta descansar.','note');}
   else if(is('Interferencia')){const t=await pickEnemy();if(!t)return;u.en--;const r=rnd(6),b=t.hp;hurt(t,r,{src:u});setLast({who:u.name,title:'Interferencia',dice:[r],res:r+' de daño (ignora armadura)',out:t.name+': '+b+' → '+t.hp+'/'+t.max+' PG',ok:true,tgt:t.id});log(u.name+' interfiere en la mente de '+t.name+': '+r+' de daño ('+b+'→'+t.hp+').','atk');}
   else if(is('Sintonia rota')){const t=await pickEnemy();if(!t)return;u.en--;addState(t,'Pánico',skill.n);addStress(u,1);}
   else if(is('Estatica')){u.en--;C.E.filter(e=>!e.dead).forEach(e=>{const r=e.s['Pánico']?rnd(4):1,b=e.hp;hurt(e,r,{src:u});log('Estática: '+e.name+' sufre '+r+' ('+b+'→'+e.hp+').','atk')});}
   else if(is('Silencio')){const a=await pickAlly('¿A quién proteges?');if(!a)return;u.en--;delete a.s['Pánico'];delete a.s['Encanto'];log(a.name+' queda en silencio: inmune a Pánico y Encanto este combate.','note');}
   else if(is('Salpicadura de aceite')){const t=await pickEnemy();if(!t)return;u.en--;let r=rnd(6);if(t.w.includes('Fuego'))r*=2;else if(t.r.includes('Fuego'))r=Math.max(1,Math.floor(r/2));const dm=Math.max(1,r-armorOf(t)),b=t.hp;hurt(t,dm,{src:u});addState(t,'Ardiendo',skill.n);log(u.name+' salpica aceite hirviendo a '+t.name+': '+dm+' ('+b+'→'+t.hp+').','atk');}
-  else if(is('Caldo caliente')||is('Susurro tranquilo')){const a=await pickAlly('¿Para quién?');if(!a)return;u.en--;const r=rnd(4);a.stress=Math.max(0,a.stress-r);log(a.name+' se calma: −'+r+' de Estrés ('+a.stress+'/'+a.a.c+').','heal');if(is('Susurro tranquilo'))addStress(u,1);}
+  else if(is('Caldo caliente')||is('Susurro tranquilo')){const a=await pickAlly('¿Para quién?');if(!a)return;u.en--;const r=2;a.stress=Math.max(0,a.stress-r);log(a.name+' se calma: −'+r+' de Estrés ('+a.stress+'/'+limE(a)+').','heal');if(is('Susurro tranquilo'))addStress(u,1);}
   else if(is('Lo primero que pilla')){const t=await pickEnemy();if(!t)return;u.en--;const r=rnd(4),dm=Math.max(1,r-armorOf(t)),b=t.hp;hurt(t,dm,{src:u});log(u.name+' lanza un trasto a '+t.name+': '+dm+' ('+b+'→'+t.hp+').','atk');}
   else if(is('Cortar la luz')){u.en--;C.E.filter(e=>!e.dead).forEach(e=>addState(e,'Cegado',skill.n));log(u.name+' corta la luz: los enemigos quedan Cegados.','note');}
   else if(is('Atajo por el conducto')){const a=await pickAlly('¿Quién cambia de posición?');if(!a)return;u.en--;a.pos=a.pos==='F'?'B':'F';log(a.name+' usa el conducto: pasa al '+(a.pos==='F'?'Frente':'Fondo')+'.','note');act=false;}
@@ -521,9 +528,9 @@ function pickTarget(e,atk){
   const pool=live.length?live:C.P.filter(u=>alive(u));
   if(!pool.length)return null;
   const far=(e.ranged||(atk&&atk.ranged))&&C.cebo!==C.round;let c=far?pool:pool.filter(u=>u.pos==='F');if(!c.length){if(!far&&C.barr===C.round){log(e.name+' no puede pasar la barricada.','note');return null}c=pool;}
+  if(e.seg&&c.length>1){const o=c.filter(u=>u.id!==e.ultT);if(o.length)c=o}
   const pr=c.find(u=>u.comp.filter(x=>x.hp>0).length>=petsMin(u)&&has(u.cfg,'Ya somos muchos'));
-  if(pr&&rnd(100)<=70)return pr;
-  return c[rnd(c.length)-1];
+  const eleg=pr&&rnd(100)<=70?pr:c[rnd(c.length)-1];e.ultT=eleg.id;return eleg;
 }
 function enemyHit(e,t,o){
   o=o||{};
@@ -538,7 +545,7 @@ function enemyHit(e,t,o){
   if(t.kind==='p'&&t.glue&&!(e.ranged||AT.ranged)){t.glue=false;log(nm+' se queda pegado en la trampa de '+t.name+'.','note');addState(e,'Aturdido','Trampa de pegamento');}
   let raw=dd.t;
   if(e.s['Cegado']){raw=Math.max(1,Math.floor(raw/2));}
-  if(EDT==='Psíquico'&&t.kind==='p'){const s=Math.max(1,Math.ceil(raw/2));setLast({who:nm,title:nm+(AT.n?' usa '+AT.n:' ataca')+' a '+t.name+' (psíquico)',dice:dd.r,res:'dado '+raw+' → '+s+' de Estrés (ignora armadura)',out:t.name+': Estrés '+t.stress+'/'+t.a.c,ok:false,tgt:t.id});log(nm+' ataca la mente de '+t.name+': '+s+' de Estrés.','atk');addStress(t,s,true);return}
+  if(EDT==='Psíquico'&&t.kind==='p'){const s=raw>=6?2:1;setLast({who:nm,title:nm+(AT.n?' usa '+AT.n:' ataca')+' a '+t.name+' (psíquico)',dice:dd.r,res:'dado '+raw+' → '+s+' de Estrés (ignora armadura)',out:t.name+': Estrés '+t.stress+'/'+limE(t),ok:false,tgt:t.id});log(nm+' ataca la mente de '+t.name+': '+s+' de Estrés.','atk');addStress(t,s,true);return}
   if(t.kind==='p'){
     if(t.shield){const c=t.comp.find(x=>x.hp>raw);if(c){t.shield=false;c.hp-=raw;log('🐾 '+c.n+' de '+t.name+' absorbe el ataque ('+raw+' de daño).','note');flash(t.id,'absorbido','heal');return}t.shield=false}
     if(t.decoy&&t.comp.some(c=>c.hp>0)&&rnd(20)>=10){const c=t.comp.find(x=>x.hp>0);const dm=Math.max(1,raw-0);c.hp=Math.max(0,c.hp-dm);log('🐾 '+c.n+' (señuelo) recibe '+dm+' de daño de '+nm+' ('+c.hp+'/'+c.max+').','note');return}
@@ -589,8 +596,8 @@ function groupTargets(atk,e){
   const live=C.P.filter(stand);const pool=live.length?live:C.P.filter(alive);
   let g=pool;if(atk.zone)g=pool.filter(u=>u.pos===atk.zone);if(!g.length)g=pool;return g;
 }
-async function enemyAct(e){
-  if(e.dead)return;
+async function enemyAct(e,seg){
+  if(e.dead)return;e.seg=!!seg;const K=C;
   e.disNow=!!e.dis;e.dis=0;const nosp=!!e.nospec;e.nospec=0;
   if(e.turn&&!e.s['Aturdido']&&!e.s['Sueño']){e.turn=0;const o=C.E.filter(x=>!x.dead&&x!==e);if(o.length){const v=o[rnd(o.length)-1],r=rollD(e.dmg),dm=Math.max(1,r.t-armorOf(v)),b=v.hp;hurt(v,dm,{});log('(Sembrar cizaña) '+e.name+' ataca a '+v.name+': '+dm+' ('+b+'→'+v.hp+').','atk');R();return}}
   if(e.s['Aturdido']||e.s['Sueño']){log(e.name+' está '+(e.s['Sueño']?'dormido':'aturdido')+' y pierde su acción.','note');delete e.s['Aturdido'];flash(e.id,'pierde turno','st');return}
@@ -598,7 +605,7 @@ async function enemyAct(e){
   const legacy=!(e.atks&&e.atks.length);
   for(let h=0;h<(e.hits||1);h++){
     let atk,t0;
-    if(h===0){const c=chooseAtk(e);if(nosp&&c.special){log('(Contrafase) '+e.name+' no puede usar «'+c.special.n+'».','note');c.special=null;}atk=c.special&&c.special.dice?c.special:c.basic;
+    if(h===0&&!seg){const c=chooseAtk(e);if(nosp&&c.special){log('(Contrafase) '+e.name+' no puede usar «'+c.special.n+'».','note');c.special=null;}atk=c.special&&c.special.dice?c.special:c.basic;
       t0=pickTarget(e,c.special&&!c.special.dice?c.special:atk);if(!t0)return;
       if(c.special&&!c.special.dice){log('✦ '+e.name+' usa «'+c.special.n+'».','special');applyFx(e.name,c.special.fx,c.special.stress,t0);}
       else if(c.special)log('✦ '+e.name+' usa «'+c.special.n+'» ('+c.special.dice+' '+c.special.dt+(c.special.area?', a varios objetivos':'')+').','special');
@@ -613,15 +620,17 @@ async function enemyAct(e){
       counter();
     }
     R();await sleep(500);
-    if(checkEnd())return;
+    if(C!==K||checkEnd())return;
   }
 }
 async function enemyPhase(){
-  C.busy=true;C.phase='E';C.cur=null;R();
+  if(!C)return;const K=C;C.busy=true;C.phase='E';C.cur=null;R();
   const L=C.E.filter(e=>!e.dead);
   const slow=L.filter(e=>e.s['Ralentizado']),fast=L.filter(e=>!e.s['Ralentizado']);
   log('— Turno de los enemigos —','phase');
-  for(const e of [...fast,...slow]){await enemyAct(e);R();await sleep(450);if(C.over)break;}
+  for(const e of [...fast,...slow]){await enemyAct(e);if(C!==K)return;R();await sleep(450);if(C!==K)return;if(C.over)break;}
+  // con 3 jugadores o más, los jefes atacan otra vez al final de la ronda
+  if(!C.over&&C.P.filter(alive).length>=3)for(const e of L.filter(e=>!e.dead&&(EN[e.base]||{}).jefe)){log(e.name+' es un jefe: ataca otra vez.','special');await enemyAct(e,true);if(C!==K)return;R();await sleep(450);if(C!==K)return;if(C.over)break;}
   C.busy=false;
   if(!C.over){
     if(C.afterE){C.afterE=false;C.skipE=true;startPlayers(null,true);}
@@ -724,7 +733,7 @@ function playerEditor(p){
   +'<h5>Objetos</h5><div class="rowadd"><select id="isel-'+p.id+'">'+IT.map((i,k)=>'<option value="'+k+'">'+esc(i.n)+'</option>').join('')+'</select><button class="sbtn" data-act="addi" data-p="'+p.id+'">+ Añadir</button></div><div class="chips">'
   +p.items.map((i,k)=>'<span class="chip">'+esc(i.n)+' <button data-act="iq" data-p="'+p.id+'" data-k="'+k+'" data-v="-1">−</button><b>'+i.q+'</b><button data-act="iq" data-p="'+p.id+'" data-k="'+k+'" data-v="1">+</button></span>').join('')+'</div>'
   +'<h5>Habilidades <small>('+(c.special?esc(c.special):'sin especial')+')</small></h5><div class="skl">'
-  +c.skills.map(s=>{const on=p.skills.includes(s.n),nU=p.skills.filter(x=>!(c.skills.find(y=>y.n===x)||{}).u).length,dis=s.u?(+p.dia<9||((p.mirado==='con'?1:0)+(+p.foExtra||0))<1):(!on&&nU>=d.nskills);return'<label class="sk'+(on?' on':'')+(s.u?' ult':'')+'"><input type="checkbox" data-p="'+p.id+'" data-f="skill" data-v="'+esc(s.n)+'"'+(on?' checked':'')+(dis&&!on?' disabled':'')+'><span class="ac">'+(s.u?'Definitiva · día 9 · 1 Colapso B · 5 Energía':s.p?'Pasiva':'1 Energía')+'</span> <b>'+esc(s.n)+'</b><small>'+esc(s.d)+(s.acomp?' <em>(Habilidad de acompañante: '+esc(s.acomp)+'. En la campaña se desbloquea al completar «'+esc(s.mis)+'».)</em>':'')+'</small></label>'}).join('')+'</div>'
+  +c.skills.map(s=>{const on=p.skills.includes(s.n),nU=p.skills.filter(x=>!(c.skills.find(y=>y.n===x)||{}).u).length,dis=s.u?(+p.dia<(((p.mirado==='con'?1:0)+(+p.foExtra||0))>0?9:12)):(!on&&nU>=d.nskills);return'<label class="sk'+(on?' on':'')+(s.u?' ult':'')+'"><input type="checkbox" data-p="'+p.id+'" data-f="skill" data-v="'+esc(s.n)+'"'+(on?' checked':'')+(dis&&!on?' disabled':'')+'><span class="ac">'+(s.u?'Definitiva · desde el día 9 · 5 Energía':s.p?'Pasiva':'1 Energía')+'</span> <b>'+esc(s.n)+'</b><small>'+esc(s.d)+(s.acomp?' <em>(Habilidad de acompañante: '+esc(s.acomp)+'. En la campaña se desbloquea al completar «'+esc(s.mis)+'».)</em>':'')+'</small></label>'}).join('')+'</div>'
   +(has(p,'Cuerpo adaptado')?'<label class="inl">Resistencia (Cuerpo adaptado)<select data-p="'+p.id+'" data-f="resist">'+selOpts(['Contundente','Cortante','Punzante','Balístico','Fuego','Frío','Eléctrico','Ácido','Psíquico'],p.resist)+'</select></label>':'')
   +'<div class="rowadd"><button class="sbtn ghost" data-act="done">Cerrar edición</button><button class="sbtn warn" data-act="delp" data-p="'+p.id+'">Eliminar jugador</button></div></div>';
 }
@@ -741,7 +750,7 @@ function unitCardP(u){
   const act=C.cur===u.id&&C.phase==='P'&&!C.over;
   return'<div class="ucard p'+(u.dead?' dead':u.fallen?' fallen':'')+(act?' active':'')+(u.fled?' fled':'')+(u.fl?' fleeing':'')+(C.last&&C.last.tgt===u.id?' hit':'')+'" data-u="'+u.id+'">'+fl(u.id)
     +'<div class="uh"><b>'+esc(u.name)+'</b><span class="tg">'+esc(CLS[u.cls].n)+'</span><span class="tg pos">'+(u.pos==='F'?'Frente':'Fondo')+'</span>'+(u.dead?'<span class="tg res">Muerto</span>':u.fallen?'<span class="tg res">Caído</span>':u.auto>0?'<span class="tg fx">Inercia '+u.auto+'</span>':'')+(u.fl?'<span class="tg fx">Huyendo ✓</span>':'')+'</div>'
-    +bar(u.hp,u.max,'pl')+'<div class="meters"><span>F <b>'+u.a.f+'</b></span><span>D <b>'+u.a.d+'</b></span><span>C <b>'+u.a.c+'</b></span><span>Arm <b>'+armorOf(u)+'</b></span><span class="pips" title="Energía">'+[0,1,2,3,4].map(i=>'<i class="'+(i<u.en?'on':'')+'"></i>').join('')+'</span><span class="stress" title="Estrés">Estrés <b>'+u.stress+'/'+u.a.c+'</b></span></div>'
+    +bar(u.hp,u.max,'pl')+'<div class="meters"><span>F <b>'+u.a.f+'</b></span><span>D <b>'+u.a.d+'</b></span><span>C <b>'+u.a.c+'</b></span><span>Arm <b>'+armorOf(u)+'</b></span><span class="pips" title="Energía">'+[0,1,2,3,4].map(i=>'<i class="'+(i<u.en?'on':'')+'"></i>').join('')+'</span><span class="stress" title="Estrés">Estrés <b>'+u.stress+'/'+limE(u)+'</b></span></div>'
     +'<div class="meters"><span>'+esc(u.eq)+(u.broken[u.eq]?' <em>(rota)</em>':'')+'</span>'+(u.comp.length?'<span>Criaturas: '+u.comp.map(c=>esc(c.n)+' '+c.hp+'/'+c.max).join(' · ')+'</span>':'')+'</div><div class="bd">'+badges(u)+(u.adv?'<span class="sbadge good">▲ Ventaja</span>':'')+(u.trap?'<span class="sbadge good">Trampa</span>':'')+(u.muro?'<span class="sbadge good">Primer muro</span>':'')+'</div></div>';
 }
 function unitCardE(e){
